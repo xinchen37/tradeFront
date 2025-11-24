@@ -1,0 +1,64 @@
+import Slider, { type SliderOwnProps, SliderThumb } from '@mui/material/Slider';
+
+import SliderHandler from '@/assets/icons/slider-handler.svg?react';
+
+function AirbnbThumbComponent(props: React.HTMLAttributes<unknown>) {
+  const { children, ...other } = props;
+  return (
+    <SliderThumb {...other}>
+      {children}
+      <SliderHandler />
+    </SliderThumb>
+  );
+}
+
+type Props = Pick<
+  SliderOwnProps<number>,
+  'marks' | 'min' | 'max' | 'defaultValue' | 'onChange' | 'step'
+>;
+
+export default function LeverageSlider(props: Props) {
+  return (
+    <Slider
+      {...props}
+      size="small"
+      slots={{ thumb: AirbnbThumbComponent }}
+      sx={(t) => ({
+        marginBottom: '13px',
+        '& .MuiSlider-rail': {
+          height: '0.5px',
+          opacity: 1,
+          bgcolor: t.palette.text.disabled,
+        },
+        '& .MuiSlider-track': {
+          height: '0.5px',
+        },
+        '& .MuiSlider-mark': {
+          borderRadius: '0',
+          height: '7px',
+          width: '1px',
+          bgcolor: t.palette.text.disabled,
+          '&.MuiSlider-markActive': {
+            bgcolor: t.palette.primary.main,
+          },
+        },
+        '& .MuiSlider-markLabel': {
+          fontSize: '10px',
+          lineHeight: 1.28,
+          top: '26px',
+          color: t.palette.text.disabled,
+          '&.MuiSlider-markLabelActive': {
+            color: t.palette.primary.main,
+          },
+        },
+        '& .MuiSlider-thumb': {
+          width: 10,
+          height: 24,
+          borderRadius: 0,
+          bgcolor: 'transparent',
+          boxShadow: 'none !important',
+        },
+      })}
+    />
+  );
+}
