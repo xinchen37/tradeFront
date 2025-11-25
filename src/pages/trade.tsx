@@ -10,7 +10,7 @@ import {
 } from 'charting_library';
 import { UDFCompatibleDatafeed } from 'charting_library/datafeeds/udf';
 
-import { fontFamily } from '@/theme/mui-theme';
+import { fontFamily } from '@/theme/typography';
 
 export interface ChartContainerProps {
   symbol: ChartingLibraryWidgetOptions['symbol'];

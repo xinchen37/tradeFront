@@ -2,13 +2,12 @@ import { createTheme } from '@mui/material';
 import darkScrollbar from '@mui/material/darkScrollbar';
 
 import { palette } from '@/theme/palette';
-
-export const fontFamily = ['"IBM Plex Sans"', '"Helvetica"', '"Arial"', 'sans-serif'].join(', ');
+import { typography } from '@/theme/typography';
 
 export const theme = createTheme({
   defaultColorScheme: 'dark',
   typography: {
-    fontFamily: fontFamily,
+    ...typography,
   },
   colorSchemes: {
     dark: {
@@ -44,7 +43,6 @@ export const theme = createTheme({
             fontSize: '14px',
             fontWeight: '500',
             height: '23px',
-            // lightHeight: 1.28,
           },
         },
       },
@@ -56,12 +54,11 @@ export const theme = createTheme({
       styleOverrides: {
         root: {
           textTransform: 'none',
-          fontWeight: '700',
           borderRadius: 8,
-          fontSize: 14,
         },
         sizeLarge: {
           height: '40px',
+          fontSize: '14px',
           minWidth: '176px',
         },
         sizeMedium: {

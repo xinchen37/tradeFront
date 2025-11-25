@@ -7,21 +7,21 @@ import {
   Avatar,
   Box,
   Button,
-  Dialog,
-  DialogContent,
-  DialogTitle,
   // InputLabel,
   // OutlinedInput,
-  TextField,
   Tooltip,
 } from '@mui/material';
 
 import TestIcon from '@/assets/icons/test.svg?react';
+import ClearableTextfield from '@/components/ClearableTextField';
+import Dialog from '@/components/Dialog';
 import LeverageSlider from '@/components/LeverageSlider';
 import OrderbookCompare from '@/components/OrderbookCompare';
 
 export default function Demo() {
   const { t, i18n } = useTranslation('trade');
+
+  const [value, setValue] = useState('demo');
 
   const [show, toggleShow] = useToggle(false);
 
@@ -62,8 +62,11 @@ export default function Demo() {
         </Button>
       </Box>
       <TestIcon className="stroke-primary fill-primary! size-40" />
-      <TextField
+      <ClearableTextfield
         label="Amount"
+        value={value}
+        onChange={(v) => setValue(v)}
+        className="w-full"
         slotProps={{
           input: {
             endAdornment: (
@@ -145,14 +148,19 @@ export default function Demo() {
         </Button>
       </Tooltip>
 
-      <Dialog open={show}>
-        <DialogTitle>Dialog title</DialogTitle>
-        <DialogContent>
-          <p>dialog content dialog content dialog content</p>
-          <p>dialog content dialog content dialog content</p>
-          <p>dialog content dialog content dialog content</p>
-        </DialogContent>
-        <Button onClick={() => toggleShow()}> close </Button>
+      <Dialog
+        title={'Dialog'}
+        footer={
+          <Button size="large" onClick={() => toggleShow(false)}>
+            Close Dialog
+          </Button>
+        }
+        open={show}
+        onClose={() => toggleShow(false)}
+      >
+        <h6>DialogDialogDialog</h6>
+        <h6>DialogDialogDialog</h6>
+        <h6>DialogDialogDialog</h6>
       </Dialog>
     </>
   );

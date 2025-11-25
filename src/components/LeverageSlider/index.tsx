@@ -1,6 +1,6 @@
 import Slider, { type SliderOwnProps, SliderThumb } from '@mui/material/Slider';
 
-import SliderHandler from '@/assets/icons/slider-handler.svg?react';
+import SliderHandler from '@/assets/icons/icon-slider-handler.svg?react';
 
 function AirbnbThumbComponent(props: React.HTMLAttributes<unknown>) {
   const { children, ...other } = props;

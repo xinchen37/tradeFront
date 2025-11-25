@@ -13,9 +13,11 @@
   --font-subtitle2: var(--mui-font-subtitle2);
   --font-body1: var(--mui-font-body1);
   --font-body2: var(--mui-font-body2);
+  --font-body3: var(--mui-font-body3);
   --font-button: var(--mui-font-button);
   --font-caption: var(--mui-font-caption);
   --font-overline: var(--mui-font-overline);
+  --font-tag: var(--mui-font-tag);
 
   --letter-spacing-h1: -0.01562em;
   --letter-spacing-h2: -0.00833em;
