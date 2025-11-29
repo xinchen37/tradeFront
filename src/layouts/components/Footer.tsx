@@ -38,7 +38,7 @@ export default function Header() {
           <Box className="flex gap-x-1" key={i}>
             <Box
               component={'span'}
-              className={`typography-body3 font-medium whitespace-nowrap uppercase ${amplitude >= 0 ? 'text-long-dark' : 'text-short-dark'}`}
+              className={`typography-body3 font-medium whitespace-nowrap uppercase ${amplitude >= 0 ? 'text-long' : 'text-short'}`}
             >
               {label}
             </Box>
@@ -50,7 +50,7 @@ export default function Header() {
             </Box>
             <Box
               component={'span'}
-              className={`typography-body3 font-medium whitespace-nowrap ${amplitude >= 0 ? 'text-long-dark' : 'text-short-dark'}`}
+              className={`typography-body3 font-medium whitespace-nowrap ${amplitude >= 0 ? 'text-long' : 'text-short'}`}
             >
               {amplitude >= 0 ? '+' : ''}
               {3.65}({amplitude})

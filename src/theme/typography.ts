@@ -51,6 +51,7 @@ export const typography: TypographyVariantsOptions = {
     fontWeight: 700,
     fontSize: '14px',
     lineHeight,
+    textTransform: 'none',
   },
   caption: {
     fontSize: '18px',

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import 'react-router';
-import { useToggle } from 'react-use';
 
 import {
   Avatar,
@@ -12,18 +11,16 @@ import {
   Tooltip,
 } from '@mui/material';
 
-import TestIcon from '@/assets/icons/test.svg?react';
 import ClearableTextfield from '@/components/ClearableTextField';
 import Dialog from '@/components/Dialog';
 import LeverageSlider from '@/components/LeverageSlider';
-import OrderbookCompare from '@/components/OrderbookCompare';
 
 export default function Demo() {
   const { t, i18n } = useTranslation('trade');
 
   const [value, setValue] = useState('demo');
 
-  const [show, toggleShow] = useToggle(false);
+  const [show, toggleShow] = useState(false);
 
   const [leverage, setLeverage] = useState(5);
 
@@ -61,7 +58,7 @@ export default function Demo() {
           Sell/Short
         </Button>
       </Box>
-      <TestIcon className="stroke-primary fill-primary! size-40" />
+
       <ClearableTextfield
         label="Amount"
         value={value}
@@ -78,7 +75,6 @@ export default function Demo() {
         }}
       />
 
-      <OrderbookCompare buyRate={0.65} />
       <Box className="mx-10">
         <LeverageSlider
           min={1}
@@ -106,7 +102,7 @@ export default function Demo() {
               label: '20x',
             },
           ]}
-          onChange={(_, v) => setLeverage(v)}
+          onChange={(_, v) => setLeverage(v as number)}
         />
         <Box component={'span'}>leverage:{leverage}</Box>
       </Box>
@@ -138,12 +134,12 @@ export default function Demo() {
               label: '100%',
             },
           ]}
-          onChange={(_, v) => setPercent(v)}
+          onChange={(_, v) => setPercent(v as number)}
         />
         <Box component={'span'}>percent:{percent}</Box>
       </Box>
       <Tooltip title=" Open dialog">
-        <Button onClick={() => toggleShow()} color="secondary">
+        <Button onClick={() => toggleShow(true)} color="secondary">
           Open dialog
         </Button>
       </Tooltip>

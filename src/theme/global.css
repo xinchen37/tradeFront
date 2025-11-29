@@ -80,6 +80,11 @@
   --color-long-dark: rgb(var(--mui-palette-long-darkChannel));
   --color-long-contrast: rgb(var(--mui-palette-long-contrastTextChannel));
 
+  --color-layer: rgb(var(--mui-palette-layer-mainChannel));
+  --color-layer-light: rgb(var(--mui-palette-layer-lightChannel));
+  --color-layer-dark: rgb(var(--mui-palette-layer-darkChannel));
+  --color-layer-contrast: rgb(var(--mui-palette-layer-contrastTextChannel));
+
   --color-short: rgb(var(--mui-palette-short-mainChannel));
   --color-short-light: rgb(var(--mui-palette-short-lightChannel));
   --color-short-dark: rgb(var(--mui-palette-short-darkChannel));

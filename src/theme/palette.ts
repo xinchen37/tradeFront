@@ -6,11 +6,22 @@ declare module '@mui/material/styles' {
     long: PaletteColorOptions;
     short: PaletteColorOptions;
     tertiary: PaletteColorOptions;
+    layer: PaletteColorOptions;
   }
   interface Palette {
     tertiary: PaletteColor;
     long: PaletteColor;
     short: PaletteColor;
+    layer: PaletteColor;
+  }
+}
+
+declare module '@mui/material/Typography' {
+  interface TypographyPropsColorOverrides {
+    long: true;
+    short: true;
+    tertiary: true;
+    layer: true;
   }
 }
 
@@ -19,6 +30,7 @@ declare module '@mui/material/Button' {
     long: true;
     short: true;
     tertiary: true;
+    layer: true;
   }
 }
 
@@ -26,18 +38,18 @@ export const palette: PaletteOptions = {
   mode: 'dark',
   primary: {
     main: '#FDDF1C',
-    dark: '#EDC405',
+    dark: '#cab216',
   },
   secondary: {
     main: '#FFFFFF',
-    dark: '#DCDCDC',
+    dark: '#cccccc',
   },
   tertiary: {
     main: '#333333',
-    dark: '#262626',
+    dark: '#292929',
   },
   success: {
-    main: '#2ABF5C',
+    main: '#30D968',
   },
   error: {
     main: '#FF507E',
@@ -46,6 +58,12 @@ export const palette: PaletteOptions = {
     primary: '#fff',
     secondary: '#999999',
     disabled: '#666666',
+  },
+  layer: {
+    light: '#999999',
+    main: '#666666',
+    dark: '#333333',
+    contrastText: '#111111',
   },
   background: {
     default: '#111111',
@@ -57,12 +75,12 @@ export const palette: PaletteOptions = {
   },
   long: {
     main: '#30D968',
-    dark: '#2ABF5C',
+    dark: '#26ae53',
     contrastText: '#111111',
   },
   short: {
     main: '#FF507E',
-    dark: '#CC4065',
+    dark: '#cc4065',
     contrastText: '#111111',
   },
 };

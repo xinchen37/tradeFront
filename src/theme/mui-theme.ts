@@ -30,6 +30,7 @@ export const theme = createTheme({
         root: {
           '& .MuiOutlinedInput-notchedOutline': {
             borderWidth: '1px !important;',
+            borderRadius: '8px',
           },
           '& .MuiInputLabel-root': {
             fontWeight: '500',
@@ -70,6 +71,7 @@ export const theme = createTheme({
           fontWeight: '500',
           height: '24px',
           padding: '0 8px',
+          minWidth: 0,
         },
       },
     },
@@ -121,6 +123,43 @@ export const theme = createTheme({
         arrow: {
           //@ts-expect-error as SimplePaletteColorOptions
           color: palette.tertiary?.main,
+        },
+      },
+    },
+    MuiTabs: {
+      defaultProps: {
+        textColor: 'secondary',
+        indicatorColor: 'secondary',
+      },
+    },
+    MuiTab: {
+      styleOverrides: {
+        root: {
+          textTransform: 'none',
+          '&:not(.Mui-selected)': {
+            fontWeight: 500,
+          },
+        },
+      },
+    },
+    MuiPopover: {
+      styleOverrides: {
+        paper: {
+          backgroundImage: 'none',
+        },
+      },
+      defaultProps: {
+        anchorOrigin: {
+          vertical: 'bottom',
+          horizontal: 'left',
+        },
+      },
+    },
+    MuiDivider: {
+      styleOverrides: {
+        root: {
+          //@ts-expect-error default border color
+          borderColor: palette.layer.main,
         },
       },
     },

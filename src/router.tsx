@@ -9,7 +9,7 @@ export const router = createBrowserRouter([
       {
         index: true,
         lazy: {
-          Component: async () => (await import('@/pages/Demo')).default,
+          Component: async () => (await import('@/pages/Trade')).default,
         },
         hydrateFallbackElement: <div>loading</div>,
       },

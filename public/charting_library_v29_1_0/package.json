@@ -9,7 +9,7 @@
     },
     "./datafeeds/udf": {
       "types": "./datafeeds/udf/types.d.ts",
-      "default": "./datafeeds/dist/lib/bundle.js"
+      "default": "./datafeeds/udf/lib/udf-compatible-datafeed.js"
     }
   },
   "module": "charting_library/charting_library.esm.js",

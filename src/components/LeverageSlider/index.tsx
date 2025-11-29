@@ -1,4 +1,6 @@
-import Slider, { type SliderOwnProps, SliderThumb } from '@mui/material/Slider';
+import { useMemo } from 'react';
+
+import Slider, { type SliderProps, SliderThumb } from '@mui/material/Slider';
 
 import SliderHandler from '@/assets/icons/icon-slider-handler.svg?react';
 
@@ -12,19 +14,22 @@ function AirbnbThumbComponent(props: React.HTMLAttributes<unknown>) {
   );
 }
 
-type Props = Pick<
-  SliderOwnProps<number>,
-  'marks' | 'min' | 'max' | 'defaultValue' | 'onChange' | 'step'
->;
+export default function LeverageSlider(props: SliderProps) {
+  const hasLabel = useMemo(() => {
+    if (props.marks && Array.isArray(props.marks)) {
+      return props.marks.some((i) => i.label);
+    }
+    return false;
+  }, [props.marks]);
 
-export default function LeverageSlider(props: Props) {
   return (
     <Slider
       {...props}
       size="small"
       slots={{ thumb: AirbnbThumbComponent }}
       sx={(t) => ({
-        marginBottom: '13px',
+        marginBottom: hasLabel ? '13px' : '0',
+        paddingBlock: hasLabel ? '13px' : '19px',
         '& .MuiSlider-rail': {
           height: '0.5px',
           opacity: 1,
