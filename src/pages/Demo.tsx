@@ -14,6 +14,7 @@ import {
 import ClearableTextfield from '@/components/ClearableTextField';
 import Dialog from '@/components/Dialog';
 import LeverageSlider from '@/components/LeverageSlider';
+import RiskRate from '@/components/RiskRate';
 
 export default function Demo() {
   const { t, i18n } = useTranslation('trade');
@@ -158,6 +159,9 @@ export default function Demo() {
         <h6>DialogDialogDialog</h6>
         <h6>DialogDialogDialog</h6>
       </Dialog>
+      <RiskRate rate={0} />
+      <RiskRate rate={0.5} />
+      <RiskRate rate={11} />
     </>
   );
 }
