@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from 'react';
 
-import { Box } from '@mui/material';
+import Box from '@mui/material/Box';
 
 import {
   type ChartingLibraryWidgetOptions,
@@ -10,7 +10,9 @@ import {
 } from 'charting_library';
 import { UDFCompatibleDatafeed } from 'charting_library/datafeeds/udf';
 
-import { fontFamily } from '@/theme/typography';
+import { theme } from '@/theme/mui-theme';
+
+import genCustomCssUrl from './genCustomCss';
 
 export interface ChartContainerProps {
   symbol: ChartingLibraryWidgetOptions['symbol'];
@@ -47,10 +49,9 @@ function Trade() {
   };
 
   useEffect(() => {
+    const custom_css_url = genCustomCssUrl(theme);
     const widgetOptions: ChartingLibraryWidgetOptions = {
       symbol: defaultProps.symbol as string,
-      // BEWARE: no trailing slash is expected in feed URL
-      // datafeed: {},
       datafeed: new UDFCompatibleDatafeed(defaultProps.datafeedUrl),
       interval: defaultProps.interval,
       container: chartContainerRef.current!,
@@ -65,9 +66,24 @@ function Trade() {
       user_id: defaultProps.userId,
       fullscreen: defaultProps.fullscreen,
       autosize: defaultProps.autosize,
-      studies_overrides: defaultProps.studiesOverrides,
-      custom_font_family: fontFamily,
-      custom_css_url: '/tradingview.css',
+      custom_font_family: theme.typography.fontFamily,
+      custom_css_url,
+      studies_overrides: {
+        'volume.volume.color.0': `${theme.palette.short.dark}`,
+        'volume.volume.color.1': `${theme.palette.long.dark}`,
+      },
+      overrides: {
+        MACDPaneSize: 'tiny',
+        volumePaneSize: 'tiny',
+        'paneProperties.backgroundType': 'solid',
+        'paneProperties.background': theme.palette.background.default,
+        'mainSeriesProperties.candleStyle.borderDownColor': theme.palette.short.main,
+        'mainSeriesProperties.candleStyle.downColor': theme.palette.short.main,
+        'mainSeriesProperties.candleStyle.wickDownColor': theme.palette.short.main,
+        'mainSeriesProperties.candleStyle.borderUpColor': theme.palette.long.main,
+        'mainSeriesProperties.candleStyle.upColor': theme.palette.long.main,
+        'mainSeriesProperties.candleStyle.wickUpColor': theme.palette.long.main,
+      },
     };
 
     const tvWidget = new widget(widgetOptions);
@@ -86,12 +102,13 @@ function Trade() {
             },
           }),
         );
-        button.innerHTML = 'Check API g';
+        button.innerHTML = 'Check API';
       });
     });
 
     return () => {
       tvWidget.remove();
+      URL.revokeObjectURL(custom_css_url);
     };
   });
 
