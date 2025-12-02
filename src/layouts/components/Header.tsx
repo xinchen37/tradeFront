@@ -66,7 +66,7 @@ export default function Header() {
   ];
 
   return (
-    <Box className="flex h-14 items-center">
+    <Box className="flex h-14 shrink-0 items-center">
       <Box className="flex items-center gap-x-2 px-5">
         <IconBrand />
         <IconBrandLabel />

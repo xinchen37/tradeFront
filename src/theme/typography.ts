@@ -1,4 +1,4 @@
-import type { TypographyVariantsOptions } from '@mui/material';
+import type { TypographyVariantsOptions } from '@mui/material/styles';
 
 export const fontFamily = ['"IBM Plex Sans"', '"Helvetica"', '"Arial"', 'sans-serif'].join(', ');
 

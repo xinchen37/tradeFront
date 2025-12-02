@@ -1,4 +1,4 @@
-import { createTheme } from '@mui/material';
+import { type PaletteOptions, createTheme } from '@mui/material';
 import darkScrollbar from '@mui/material/darkScrollbar';
 
 import { palette } from '@/theme/palette';
@@ -6,15 +6,15 @@ import { typography } from '@/theme/typography';
 
 export const theme = createTheme({
   defaultColorScheme: 'dark',
+  cssVariables: true,
+  colorSchemes: {
+    dark: {
+      palette: palette as PaletteOptions,
+    },
+  },
   typography: {
     ...typography,
   },
-  colorSchemes: {
-    dark: {
-      palette: palette,
-    },
-  },
-  cssVariables: true,
   components: {
     MuiCssBaseline: {
       styleOverrides: (themeParam) => ({
@@ -39,7 +39,6 @@ export const theme = createTheme({
             },
           },
           '& .MuiInputBase-input': {
-            //@ts-expect-error as SimplePaletteColorOptions
             caretColor: palette.primary.main,
             fontSize: '14px',
             fontWeight: '500',
@@ -81,13 +80,14 @@ export const theme = createTheme({
           // '&': {
           //   backgroundColor: palette.background?.default,
           // },
+          borderRadius: '16px',
         },
         paper: {
           padding: '0 16px 16px',
           backgroundImage: 'none',
           borderWidth: 1,
-          borderColor: palette.text?.disabled,
-          borderRadius: 16,
+          borderColor: palette.layer.main,
+          borderRadius: '16px',
         },
       },
     },
@@ -117,11 +117,9 @@ export const theme = createTheme({
           padding: 8,
           lineHeight: 1.28,
           maxWidth: 308,
-          //@ts-expect-error as SimplePaletteColorOptions
-          backgroundColor: palette.tertiary?.main,
+          backgroundColor: palette.layer.dark,
         },
         arrow: {
-          //@ts-expect-error as SimplePaletteColorOptions
           color: palette.tertiary?.main,
         },
       },
@@ -146,6 +144,7 @@ export const theme = createTheme({
       styleOverrides: {
         paper: {
           backgroundImage: 'none',
+          borderRadius: 16,
         },
       },
       defaultProps: {
@@ -158,7 +157,6 @@ export const theme = createTheme({
     MuiDivider: {
       styleOverrides: {
         root: {
-          //@ts-expect-error default border color
           borderColor: palette.layer.main,
         },
       },

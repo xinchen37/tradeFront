@@ -1,5 +1,5 @@
 // import type { ButtonPropsColorOverrides } from '@mui/material/Button';
-import type { PaletteColor, PaletteColorOptions, PaletteOptions } from '@mui/material/styles';
+import type { PaletteColor, PaletteColorOptions } from '@mui/material/styles';
 
 declare module '@mui/material/styles' {
   interface PaletteOptions {
@@ -34,11 +34,12 @@ declare module '@mui/material/Button' {
   }
 }
 
-export const palette: PaletteOptions = {
+export const palette = {
   mode: 'dark',
   primary: {
     main: '#FDDF1C',
     dark: '#cab216',
+    contrastText: '#111111',
   },
   secondary: {
     main: '#FFFFFF',

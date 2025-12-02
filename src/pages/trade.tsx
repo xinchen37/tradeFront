@@ -12,7 +12,7 @@ export default function Trade() {
       <Box className="flex h-full gap-x-2 p-2">
         <Box className="border-layer flex flex-1 flex-col overflow-hidden rounded-2xl border">
           <Box className="flex h-[735px]">
-            <Box className="flex flex-1 flex-col">
+            <Box className="flex w-[calc(100%-321px)] flex-1 flex-col">
               <TradingChartPanel />
             </Box>
             <Divider orientation="vertical" />

@@ -26,7 +26,6 @@ export default function ChartPanel() {
       <Box className="h-full w-full" hidden={curTabIndex !== ChartTabs.Chart}>
         <TradingViewChart />
       </Box>
-      {/* {curTabIndex === ChartTabs.Chart ? <Box  hidden={ }><TradingViewChart /></Box> : <></>} */}
     </>
   );
 }
