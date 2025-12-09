@@ -33,7 +33,7 @@ export default function LeverageSlider(props: SliderProps) {
         '& .MuiSlider-rail': {
           height: '0.5px',
           opacity: 1,
-          bgcolor: t.palette.text.disabled,
+          bgcolor: t.palette.layer.main,
         },
         '& .MuiSlider-track': {
           height: '0.5px',
@@ -42,7 +42,7 @@ export default function LeverageSlider(props: SliderProps) {
           borderRadius: '0',
           height: '7px',
           width: '1px',
-          bgcolor: t.palette.text.disabled,
+          bgcolor: t.palette.layer.main,
           '&.MuiSlider-markActive': {
             bgcolor: t.palette.primary.main,
           },

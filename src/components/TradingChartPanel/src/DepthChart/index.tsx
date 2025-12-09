@@ -1,0 +1,384 @@
+import { useMemo, useState } from 'react';
+import { Circle, Group, type KonvaNodeEvents, Layer, Path, Stage, Text } from 'react-konva';
+
+import Box from '@mui/material/Box';
+import Typography from '@mui/material/Typography';
+
+import { throttle } from 'radash';
+
+import { theme } from '@/theme/mui-theme';
+
+import ChartFloatTip from './ChartFloatTip';
+import { ResizableContainer, type Size } from './ResizableContainer';
+
+// 深度图数据结构
+export interface IDepthItem {
+  price: number;
+  amount: number;
+  totalAmount: number;
+}
+
+export interface SymbolData {
+  curPrice: number;
+  /** x 轴精度 */
+  fractionDigits?: number;
+  /** y 轴精度 */
+  qtyFractionDigits?: number;
+}
+
+export interface PathColor {
+  stroke: string;
+  fill: string;
+}
+
+export type DepthChartProps = {
+  symbolData: SymbolData;
+  depthData: {
+    buy: IDepthItem[];
+    sell: IDepthItem[];
+  };
+  xScaleHeight?: number;
+  yScaleWidth?: number;
+  buyColor?: PathColor;
+  sellColor?: PathColor;
+};
+
+export default function DepthChart(props: DepthChartProps) {
+  const {
+    xScaleHeight: marginY = 25,
+    yScaleWidth: marginX = 50,
+    symbolData,
+    depthData,
+    buyColor = {
+      fill: theme.palette.long.main + '33', // 0.4透明度
+      stroke: theme.palette.long.main,
+    },
+    sellColor = {
+      fill: theme.palette.short.main + '33', // 0.4透明度
+      stroke: theme.palette.short.main,
+    },
+  } = { ...props };
+
+  const halfScaleSize = 4;
+  const minVisibleCount = 10;
+  const maxVisibleCount = Math.max(depthData.sell.length, depthData.buy.length);
+
+  const { curPrice, fractionDigits = 2, qtyFractionDigits = 4 } = symbolData;
+
+  const [wrapSize, setWrapSize] = useState<Size>({ width: 0, height: 0 });
+
+  const [mouseX, setMouseX] = useState(0);
+
+  const [visibleCount, setVisibleCount] = useState(maxVisibleCount);
+
+  const chartWidth = wrapSize.width - marginX;
+  const chartHeight = wrapSize.height - marginY;
+  const chartHalfWidth = chartWidth / 2;
+
+  /**
+   * 图中可见数据
+   */
+  const visibleBuy = useMemo(() => {
+    return depthData.buy.filter((order) => order.price < curPrice).slice(0, visibleCount);
+  }, [depthData, visibleCount, curPrice]);
+
+  const visibleSell = useMemo(() => {
+    return depthData.sell.filter((order) => order.price > curPrice).slice(-visibleCount);
+  }, [depthData, visibleCount, curPrice]);
+
+  /**
+   * y轴 最大值
+   */
+  const maxY = useMemo(() => {
+    return Math.max(visibleBuy.at(-1)?.totalAmount ?? 0, visibleSell.at(0)?.totalAmount ?? 0) * 1.6;
+  }, [visibleBuy, visibleSell]);
+
+  const xScaleHalfRange = useMemo(() => {
+    let halfRange = 0;
+
+    if (visibleBuy.length) {
+      halfRange = Math.max(halfRange, Math.abs(curPrice - visibleBuy.at(-1)!.price));
+    }
+    if (visibleSell.length) {
+      halfRange = Math.max(halfRange, Math.abs(visibleSell.at(0)!.price - curPrice));
+    }
+    return halfRange;
+  }, [visibleBuy, visibleSell, curPrice]);
+
+  const xScale = useMemo(() => {
+    const interval = xScaleHalfRange / halfScaleSize;
+
+    const buyScales = Array.from({ length: halfScaleSize - 1 }).map((_, i) => {
+      return interval ? curPrice - (halfScaleSize - i - 1) * interval : 0;
+    });
+    const sellScales = Array.from({ length: halfScaleSize - 1 }).map((_, i) => {
+      return interval ? curPrice + interval * (i + 1) : 0;
+    });
+    return [...buyScales, curPrice, ...sellScales];
+  }, [xScaleHalfRange, curPrice]);
+
+  const yScale = useMemo(() => {
+    const size = 10;
+    const interval = maxY / size;
+    const singleScaleHeight = chartHeight / size;
+    return Array.from({ length: size })
+      .map((_, i) => {
+        const curYScale = i * interval;
+        const scaleHeight = singleScaleHeight * i;
+        const y = Number((chartHeight - scaleHeight).toFixed(qtyFractionDigits));
+        return {
+          y,
+          curYScale,
+        };
+      })
+      .filter((i) => i.curYScale > 0);
+  }, [maxY, chartHeight, qtyFractionDigits]);
+
+  const calculatedData = useMemo(() => {
+    const calcGroup = (list: IDepthItem[], reverse: boolean) => {
+      if (!list.length || !maxY) return null;
+
+      let path = '';
+      const data = (reverse ? list.toReversed() : list).map((p, i) => {
+        const x = ((p.price - curPrice) / xScaleHalfRange) * chartHalfWidth + chartHalfWidth;
+
+        const y = Math.max(((maxY - p.totalAmount) / maxY) * chartHeight, marginY);
+        if (i === 0) {
+          path += reverse
+            ? `M-1 ${chartHeight} V${y} `
+            : `M${chartWidth + 1} ${chartHeight} V${y} `;
+        } else if (i === list.length - 1) {
+          path += `H${x} V${y} H${chartHalfWidth} V${chartHeight} `;
+        } else {
+          path += `H${x} V${y} `;
+        }
+
+        return { ...p, x, y };
+      });
+
+      return { data, path };
+    };
+
+    return {
+      buy: calcGroup(visibleBuy, true),
+      sell: calcGroup(visibleSell, false),
+    };
+  }, [
+    visibleBuy,
+    visibleSell,
+    chartWidth,
+    chartHeight,
+    chartHalfWidth,
+    curPrice,
+    marginY,
+    maxY,
+    xScaleHalfRange,
+  ]);
+
+  const mousePath = useMemo(() => {
+    if (!mouseX || mouseX > chartWidth) return null;
+    const mouseXToHalf = Math.abs(mouseX - chartHalfWidth);
+
+    const [leftX, rightX] =
+      mouseX > chartHalfWidth
+        ? [chartHalfWidth - mouseXToHalf, mouseX]
+        : [mouseX, chartHalfWidth + mouseXToHalf];
+
+    const leftData =
+      calculatedData.buy?.data.toReversed().find((p) => leftX > p.x) ??
+      calculatedData.buy?.data.at(0);
+
+    const rightData =
+      calculatedData.sell?.data.toReversed().find((p) => rightX < p.x) ??
+      calculatedData.sell?.data.at(-1);
+    return {
+      left: { ...leftData, x: leftX },
+      right: { ...rightData, x: rightX },
+    };
+  }, [mouseX, chartHalfWidth, calculatedData, chartWidth]);
+
+  const handleMouseMove = useMemo(() => {
+    const callback: KonvaNodeEvents['onMouseMove'] = (e) => {
+      e.evt.preventDefault();
+      setMouseX(e.evt.offsetX);
+    };
+    return throttle({ interval: 30 }, callback);
+  }, [setMouseX]);
+
+  const handleWheel = useMemo(() => {
+    const callback: KonvaNodeEvents['onWheel'] = (e) => {
+      e.evt.preventDefault();
+      // e.evt.stopPropagation();
+      const isUp = e.evt.deltaY < 0;
+      setVisibleCount((count) =>
+        isUp ? Math.min(count + 2, maxVisibleCount) : Math.max(count - 2, minVisibleCount),
+      );
+    };
+    return callback;
+  }, [maxVisibleCount]);
+
+  return (
+    <ResizableContainer onChange={setWrapSize} className="relative h-full w-full">
+      <Stage
+        width={wrapSize.width}
+        height={wrapSize.height}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setMouseX(0)}
+        onWheel={handleWheel}
+      >
+        <Layer>
+          {calculatedData.buy && (
+            <Path
+              data={calculatedData.buy.path}
+              fill={buyColor.fill}
+              stroke={buyColor.stroke}
+              strokeWidth={1}
+            />
+          )}
+          {calculatedData.sell && (
+            <Path
+              data={calculatedData.sell.path}
+              fill={sellColor.fill}
+              stroke={sellColor.stroke}
+              strokeWidth={1}
+            />
+          )}
+
+          <Path
+            data={`M${chartHalfWidth} 0 L${chartHalfWidth} ${chartHeight}`}
+            stroke={theme.palette.layer.dark}
+            strokeWidth={1}
+          />
+          {mousePath?.left && (
+            <Group>
+              <Path
+                data={`M0 ${mousePath.left.y} L${chartHalfWidth} ${mousePath.left.y}`}
+                stroke={buyColor.stroke}
+                dash={[2, 4]}
+                strokeWidth={0.5}
+              />
+              <Path
+                data={`M${mousePath.left.x} 0 L${mousePath.left.x} ${chartHeight}`}
+                stroke={buyColor.stroke}
+                dash={[2, 4]}
+                strokeWidth={0.5}
+              />
+              <Circle x={mousePath.left.x} y={mousePath.left.y} radius={3} fill={buyColor.stroke} />
+            </Group>
+          )}
+          {mousePath?.right && (
+            <Group>
+              <Path
+                data={`M${chartHalfWidth} ${mousePath.right.y} L${chartWidth} ${mousePath.right.y}`}
+                stroke={sellColor.stroke}
+                dash={[2, 4]}
+                strokeWidth={0.5}
+              />
+              <Path
+                data={`M${mousePath.right.x} 0 L${mousePath.right.x} ${chartHeight}`}
+                stroke={sellColor.stroke}
+                dash={[2, 4]}
+                strokeWidth={0.5}
+              />
+              <Circle
+                x={mousePath.right.x}
+                y={mousePath.right.y}
+                radius={3}
+                fill={sellColor.stroke}
+              />
+            </Group>
+          )}
+          <>
+            <Path
+              data={`M0 ${chartHeight} L${chartWidth + marginX} ${chartHeight} L${chartWidth + marginX} ${
+                chartHeight + marginY
+              } L${0} ${chartHeight + marginY} Z`}
+              fill={theme.palette.background.default}
+            />
+            {xScale.map((v, i) => (
+              <Group key={i}>
+                {v > 0 ? (
+                  <>
+                    <Path
+                      stroke={theme.palette.text.secondary}
+                      strokeWidth={1}
+                      data={`M${(chartWidth / (halfScaleSize * 2)) * (i + 1)} ${chartHeight} L${
+                        (chartWidth / (halfScaleSize * 2)) * (i + 1)
+                      } ${chartHeight + 4} Z`}
+                    />
+                    <Text
+                      text={v.toFixed(fractionDigits)}
+                      fill={theme.palette.text.secondary}
+                      fontSize={12}
+                      x={(chartWidth / (halfScaleSize * 2)) * (i + 1)}
+                      y={chartHeight + 4 + 2}
+                      width={chartWidth / (halfScaleSize * 2)}
+                      align="center"
+                      offsetX={chartWidth / (halfScaleSize * 4)}
+                    />
+                  </>
+                ) : null}
+              </Group>
+            ))}
+          </>
+
+          <>
+            <Path
+              data={`M${chartWidth} 0 L${chartWidth + marginX} 0 L${
+                chartWidth + marginX
+              } ${chartHeight} L${chartWidth} ${chartHeight} Z`}
+              fill={theme.palette.background.default}
+            />
+            {yScale.map((v, i) => (
+              <Group key={i}>
+                <Path
+                  data={`M${chartWidth} ${v.y} L${chartWidth + 4} ${v.y} Z`}
+                  stroke={theme.palette.text.secondary}
+                  strokeWidth={1}
+                />
+                <Text
+                  text={v.curYScale.toFixed(qtyFractionDigits)}
+                  fill={theme.palette.text.secondary}
+                  fontSize={12}
+                  x={chartWidth + 4 + 2}
+                  y={+v.y - 5}
+                  verticalAlign="middle"
+                />
+              </Group>
+            ))}
+          </>
+        </Layer>
+      </Stage>
+      <Box className="pointer-events-none absolute inset-0">
+        {mousePath?.left && (
+          <ChartFloatTip
+            sx={{ top: mousePath.left.y, left: mousePath.left.x }}
+            className={
+              Math.abs(mouseX - chartHalfWidth) >= 160
+                ? `translate-x-2.5`
+                : `-translate-x-[calc(100%+10px)]`
+            }
+          >
+            <Typography variant="body3">price: {mousePath.left.price}</Typography>
+            <Typography variant="body3">amount: {mousePath.left.amount}</Typography>
+            <Typography variant="body3">totalAmount: {mousePath.left.totalAmount}</Typography>
+          </ChartFloatTip>
+        )}
+        {mousePath?.right && (
+          <ChartFloatTip
+            sx={{ top: mousePath.right.y, left: mousePath.right.x }}
+            className={
+              Math.abs(mouseX - chartHalfWidth) < 160
+                ? `translate-x-2.5`
+                : `-translate-x-[calc(100%+10px)]`
+            }
+          >
+            <Typography variant="body3">price: {mousePath.right.price}</Typography>
+            <Typography variant="body3">amount: {mousePath.right.amount}</Typography>
+            <Typography variant="body3">totalAmount: {mousePath.right.totalAmount}</Typography>
+          </ChartFloatTip>
+        )}
+      </Box>
+    </ResizableContainer>
+  );
+}

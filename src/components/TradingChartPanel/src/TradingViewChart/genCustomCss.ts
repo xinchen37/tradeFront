@@ -25,10 +25,13 @@ export default function genCustomCssUrl(theme: Theme) {
       --themed-color-container-fill-primary-accent-semi-bold: ${theme.palette.primary.main};
 
       --themed-color-btn-black-primary-default-content: ${theme.palette.primary.contrastText};
+      --themed-color-btn-black-primary-active-content: ${theme.palette.primary.contrastText};
       --themed-color-btn-black-primary-default-border: ${theme.palette.primary.main};
+      --themed-color-btn-black-primary-active-border: ${theme.palette.primary.dark};
       --themed-color-btn-black-primary-hover-border: ${theme.palette.primary.dark};
       --themed-color-btn-black-primary-default-bg: ${theme.palette.primary.main};
       --themed-color-btn-black-primary-hover-bg: ${theme.palette.primary.dark};
+      --themed-color-btn-black-primary-active-bg: ${theme.palette.primary.dark};
 
       --themed-color-btn-black-secondary-default-content: ${theme.palette.secondary.contrastText};
       --themed-color-btn-black-secondary-default-border: ${theme.palette.secondary.main};
@@ -48,6 +51,7 @@ export default function genCustomCssUrl(theme: Theme) {
 
       --themed-color-common-tooltip-text: ${theme.palette.secondary.main};
       --themed-color-common-tooltip-bg: ${theme.palette.layer.dark};
+      --themed-color-background: ${theme.palette.layer.dark};
 
       --ui-lib-checkboxInput-color: ${theme.palette.primary.main};
       --themed-color-container-fill-primary-neutral-bold: ${theme.palette.primary.main};
@@ -93,6 +97,9 @@ export default function genCustomCssUrl(theme: Theme) {
       .common-tooltip__hotkey-text-EJBD96zX {
         margin: 0px;
       }
+      .common-tooltip__hotkey-text-EJBD96zX + .common-tooltip__hotkey-block-EJBD96zX {
+        margin-left: 8px;
+      }
       .common-tooltip__body-EJBD96zX {
         padding: 8px;
       }
@@ -103,7 +110,10 @@ export default function genCustomCssUrl(theme: Theme) {
         border-top-right-radius: 6px !important;
       }
 
-      .closeButton-zLVm6B4t {
+      button,
+      label:has([type='checkbox']),
+      .closeButton-zLVm6B4t,
+      .control-bar__btn {
         cursor: pointer;
       }
       .input-RUSovanF {
