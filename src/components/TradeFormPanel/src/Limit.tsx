@@ -40,8 +40,35 @@ export default function Limit() {
             </Typography>
             <IconClearTextField className="rotate-45 cursor-pointer" />
           </Box>
-          <ClearableTextField label="Price" />
-          <ClearableTextField label="Qty" />
+          <ClearableTextField
+            label="Price"
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <Box className="inline-flex items-center gap-x-2">
+                    <Typography color="primary" className="cursor-pointer font-medium">
+                      Mid
+                    </Typography>
+                    <Divider className="border-layer h-3" orientation="vertical" />
+                    <Typography className="font-medium">USD1</Typography>
+                  </Box>
+                ),
+              },
+            }}
+          />
+          <ClearableTextField
+            label="Qty"
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <Box className="inline-flex cursor-pointer items-center gap-x-2">
+                    <Typography className="font-medium">BTC</Typography>
+                    <IconChevronOutline />
+                  </Box>
+                ),
+              },
+            }}
+          />
         </Box>
         <Box className="flex flex-col">
           <LeverageSlider
