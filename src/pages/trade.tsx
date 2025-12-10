@@ -1,10 +1,10 @@
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 
-import OrderBookPanel from '@/components/OrderBookPanel';
-import PositionsPanel from '@/components/PositionsPanel';
-import TradeFormPanel from '@/components/TradeFormPanel';
-import TradingChartPanel from '@/components/TradingChartPanel';
+import OrderBookPanel from '@/components/Trade/OrderBookPanel';
+import PositionsPanel from '@/components/Trade/PositionsPanel';
+import TradeFormPanel from '@/components/Trade/TradeFormPanel';
+import TradingChartPanel from '@/components/Trade/TradingChartPanel';
 
 export default function Trade() {
   return (

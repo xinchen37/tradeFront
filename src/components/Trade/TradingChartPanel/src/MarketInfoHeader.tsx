@@ -6,7 +6,7 @@ import Typography from '@mui/material/Typography';
 
 import IconChevron from '@/assets/icons/icon-chevron-solid.svg?react';
 import btcTradingPair from '@/assets/images/btcTradingPair.svg';
-import MarketsPanel from '@/components/MarketsPanel';
+import MarketsPanel from '@/components/Trade/MarketsPanel';
 
 function TradingPair() {
   const [anchorEl, setAnchorEl] = useState<HTMLDivElement | null>(null);
