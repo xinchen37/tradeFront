@@ -1,8 +1,7 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Circle, Group, type KonvaNodeEvents, Layer, Path, Stage, Text } from 'react-konva';
 
 import Box from '@mui/material/Box';
-import Typography from '@mui/material/Typography';
 
 import { throttle } from 'radash';
 
@@ -102,7 +101,7 @@ export default function DepthChart(props: DepthChartProps) {
     if (visibleSell.length) {
       halfRange = Math.max(halfRange, Math.abs(visibleSell.at(0)!.price - curPrice));
     }
-    return halfRange;
+    return halfRange * 1.05;
   }, [visibleBuy, visibleSell, curPrice]);
 
   const xScale = useMemo(() => {
@@ -139,20 +138,17 @@ export default function DepthChart(props: DepthChartProps) {
       if (!list.length || !maxY) return null;
 
       let path = '';
-      const data = (reverse ? list.toReversed() : list).map((p, i) => {
+      const data = (!reverse ? list.toReversed() : list).map((p, i) => {
         const x = ((p.price - curPrice) / xScaleHalfRange) * chartHalfWidth + chartHalfWidth;
-
         const y = Math.max(((maxY - p.totalAmount) / maxY) * chartHeight, marginY);
+
         if (i === 0) {
-          path += reverse
-            ? `M-1 ${chartHeight} V${y} `
-            : `M${chartWidth + 1} ${chartHeight} V${y} `;
+          path += `M${x} ${chartHeight} V${y} `;
         } else if (i === list.length - 1) {
-          path += `H${x} V${y} H${chartHalfWidth} V${chartHeight} `;
+          path += `H${x} V${y} H${reverse ? -1 : chartWidth + 1} V${chartHeight}`;
         } else {
           path += `H${x} V${y} `;
         }
-
         return { ...p, x, y };
       });
 
@@ -176,24 +172,22 @@ export default function DepthChart(props: DepthChartProps) {
   ]);
 
   const mousePath = useMemo(() => {
-    if (!mouseX || mouseX > chartWidth) return null;
-    const mouseXToHalf = Math.abs(mouseX - chartHalfWidth);
+    if (!mouseX) return null;
+    const limitedMouseX = Math.min(mouseX, chartWidth);
+    const mouseXToHalf = Math.abs(limitedMouseX - chartHalfWidth);
 
     const [leftX, rightX] =
-      mouseX > chartHalfWidth
-        ? [chartHalfWidth - mouseXToHalf, mouseX]
-        : [mouseX, chartHalfWidth + mouseXToHalf];
+      limitedMouseX > chartHalfWidth
+        ? [chartHalfWidth - mouseXToHalf, limitedMouseX]
+        : [limitedMouseX, chartHalfWidth + mouseXToHalf];
 
-    const leftData =
-      calculatedData.buy?.data.toReversed().find((p) => leftX > p.x) ??
-      calculatedData.buy?.data.at(0);
+    const left = calculatedData.buy?.data.findLast((p) => leftX < p.x);
 
-    const rightData =
-      calculatedData.sell?.data.toReversed().find((p) => rightX < p.x) ??
-      calculatedData.sell?.data.at(-1);
+    const right = calculatedData.sell?.data.findLast((p) => rightX > p.x);
+
     return {
-      left: { ...leftData, x: leftX },
-      right: { ...rightData, x: rightX },
+      left,
+      right,
     };
   }, [mouseX, chartHalfWidth, calculatedData, chartWidth]);
 
@@ -208,7 +202,6 @@ export default function DepthChart(props: DepthChartProps) {
   const handleWheel = useMemo(() => {
     const callback: KonvaNodeEvents['onWheel'] = (e) => {
       e.evt.preventDefault();
-      // e.evt.stopPropagation();
       const isUp = e.evt.deltaY < 0;
       setVisibleCount((count) =>
         isUp ? Math.min(count + 2, maxVisibleCount) : Math.max(count - 2, minVisibleCount),
@@ -216,6 +209,14 @@ export default function DepthChart(props: DepthChartProps) {
     };
     return callback;
   }, [maxVisibleCount]);
+
+  const calcRange = useCallback(
+    (p: number) => {
+      const result = (p - curPrice) / curPrice;
+      return result > 0 ? '+' + result.toPercent(2) : result.toPercent(2);
+    },
+    [curPrice],
+  );
 
   return (
     <ResizableContainer onChange={setWrapSize} className="relative h-full w-full">
@@ -247,6 +248,7 @@ export default function DepthChart(props: DepthChartProps) {
           <Path
             data={`M${chartHalfWidth} 0 L${chartHalfWidth} ${chartHeight}`}
             stroke={theme.palette.layer.dark}
+            // stroke={theme.palette.primary.main}
             strokeWidth={1}
           />
           {mousePath?.left && (
@@ -263,6 +265,7 @@ export default function DepthChart(props: DepthChartProps) {
                 dash={[2, 4]}
                 strokeWidth={0.5}
               />
+              <Path data={`M0 0 H${mousePath.left.x} V${chartHeight} H0 Z`} fill={'#00000020'} />
               <Circle x={mousePath.left.x} y={mousePath.left.y} radius={3} fill={buyColor.stroke} />
             </Group>
           )}
@@ -279,6 +282,10 @@ export default function DepthChart(props: DepthChartProps) {
                 stroke={sellColor.stroke}
                 dash={[2, 4]}
                 strokeWidth={0.5}
+              />
+              <Path
+                data={`M${mousePath.right.x} 0 H${chartWidth} V${chartHeight} H${mousePath.right.x} Z`}
+                fill={'#00000020'}
               />
               <Circle
                 x={mousePath.right.x}
@@ -354,29 +361,35 @@ export default function DepthChart(props: DepthChartProps) {
           <ChartFloatTip
             sx={{ top: mousePath.left.y, left: mousePath.left.x }}
             className={
-              Math.abs(mouseX - chartHalfWidth) >= 160
+              Math.abs(mousePath.left.x - chartHalfWidth) >= 160
                 ? `translate-x-2.5`
                 : `-translate-x-[calc(100%+10px)]`
             }
-          >
-            <Typography variant="body3">price: {mousePath.left.price}</Typography>
-            <Typography variant="body3">amount: {mousePath.left.amount}</Typography>
-            <Typography variant="body3">totalAmount: {mousePath.left.totalAmount}</Typography>
-          </ChartFloatTip>
+            range={calcRange(mousePath.left.price)}
+            price={mousePath.left.price.toString()}
+            amount={mousePath.left.totalAmount.toString()}
+          />
         )}
         {mousePath?.right && (
           <ChartFloatTip
             sx={{ top: mousePath.right.y, left: mousePath.right.x }}
             className={
-              Math.abs(mouseX - chartHalfWidth) < 160
+              Math.abs(mousePath.right.x - chartHalfWidth) < 160
                 ? `translate-x-2.5`
                 : `-translate-x-[calc(100%+10px)]`
             }
-          >
-            <Typography variant="body3">price: {mousePath.right.price}</Typography>
-            <Typography variant="body3">amount: {mousePath.right.amount}</Typography>
-            <Typography variant="body3">totalAmount: {mousePath.right.totalAmount}</Typography>
-          </ChartFloatTip>
+            range={calcRange(mousePath.right.price)}
+            price={mousePath.right.price.toString()}
+            amount={mousePath.right.totalAmount.toString()}
+          />
+
+          // {/* <Typography variant="body3">
+          //   //   Range
+          //   //   <span >{calcRange(mousePath.right.price)}</span>
+          //   // </Typography>
+          //   // <Typography variant="body3">Price: {mousePath.right.price}</Typography>
+          //   // <Typography variant="body3">Amount: {mousePath.right.totalAmount}</Typography> */}
+          // </ChartFloatTip>
         )}
       </Box>
     </ResizableContainer>
