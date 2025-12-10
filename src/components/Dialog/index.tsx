@@ -7,10 +7,10 @@ import IconButton from '@mui/material/IconButton';
 
 import IconCloseDialog from '@/assets/icons/icon-close-dialog.svg?react';
 
-type Props = {
+export type Props = {
   title?: ReactNode;
   footer?: ReactNode;
-  onClose?: () => void;
+  onClose?: () => void | DialogProps['onClose'];
 } & DialogProps;
 
 export default function Dialog({

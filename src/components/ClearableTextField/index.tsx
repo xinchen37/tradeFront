@@ -25,9 +25,7 @@ export default function ClearableTextfield({ slotProps, onChange, ...props }: Pr
                 <IconButton onClick={() => onChange?.('')}>
                   <IconClearTextField />
                 </IconButton>
-              ) : (
-                <></>
-              )}
+              ) : null}
               {
                 // @ts-expect-error endAdornment
                 slotProps?.input?.endAdornment as ReactNode | undefined

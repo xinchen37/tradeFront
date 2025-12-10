@@ -12,7 +12,7 @@ import {
 } from '@mui/material';
 
 import ClearableTextfield from '@/components/ClearableTextField';
-import Dialog from '@/components/Dialog';
+import DepositWithdrawalDialog from '@/components/DepositWithdrawalDialog';
 import LeverageSlider from '@/components/LeverageSlider';
 import RiskRate from '@/components/RiskRate';
 
@@ -145,7 +145,11 @@ export default function Demo() {
         </Button>
       </Tooltip>
 
-      <Dialog
+      <DepositWithdrawalDialog
+        open={show}
+        onClose={() => toggleShow(false)}
+      ></DepositWithdrawalDialog>
+      {/* <Dialog
         title={'Dialog'}
         footer={
           <Button size="large" onClick={() => toggleShow(false)}>
@@ -158,7 +162,8 @@ export default function Demo() {
         <h6>DialogDialogDialog</h6>
         <h6>DialogDialogDialog</h6>
         <h6>DialogDialogDialog</h6>
-      </Dialog>
+      </Dialog> */}
+
       <RiskRate rate={0} />
       <RiskRate rate={0.5} />
       <RiskRate rate={11} />

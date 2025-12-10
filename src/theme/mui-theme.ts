@@ -77,10 +77,10 @@ export const theme = createTheme({
     MuiDialog: {
       styleOverrides: {
         root: {
-          // '&': {
-          //   backgroundColor: palette.background?.default,
-          // },
           borderRadius: '16px',
+          '.MuiDialogTitle-root': {
+            height: '56px',
+          },
         },
         paper: {
           padding: '0 16px 16px',
