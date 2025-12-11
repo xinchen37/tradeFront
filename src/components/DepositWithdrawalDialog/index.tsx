@@ -25,7 +25,7 @@ function StyledTabs({
   return (
     <Box className="flex items-end gap-x-4">
       {Object.entries(tabs).map(([l, v]) => (
-        <Box className="cursor-pointer" onClick={() => onChange(v)}>
+        <Box className="cursor-pointer" onClick={() => onChange(v)} key={v}>
           {value === v ? (
             <Typography variant="caption" color="primary" className="font-semibold">
               {l}

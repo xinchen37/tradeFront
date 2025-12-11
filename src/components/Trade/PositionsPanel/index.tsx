@@ -25,9 +25,9 @@ export default function PositionsPanel() {
           <Tab key={label} label={label} value={value}></Tab>
         ))}
       </Tabs>
-      {curTabIndex === TabList['Positions'] ? <PositionsTable /> : <></>}
-      {curTabIndex === TabList['open Orders'] ? <PositionsTable /> : <></>}
-      {curTabIndex === TabList['Order History'] ? <PositionsTable /> : <></>}
+      {curTabIndex === TabList['Positions'] ? <PositionsTable /> : null}
+      {curTabIndex === TabList['open Orders'] ? <PositionsTable /> : null}
+      {curTabIndex === TabList['Order History'] ? <PositionsTable /> : null}
     </Box>
   );
 }
