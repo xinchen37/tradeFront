@@ -6,24 +6,21 @@ import Tabs from '@mui/material/Tabs';
 import OrderBook from './src/OrderBook';
 import RecentTrades from './src/RecentTrades';
 
-const TabIndex = {
-  'Order Book': 0,
-  'Recent Trades': 1,
-} as const;
-
 export default function OrderBookPanel() {
-  const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof TabIndex>>(
-    TabIndex['Order Book'],
-  );
+  const TabList = {
+    'Order Book': 0,
+    'Recent Trades': 1,
+  } as const;
+  const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof TabList>>(TabList['Order Book']);
   return (
     <>
       <Tabs value={curTabIndex} onChange={(_, v) => setCurTabIndex(v)}>
-        {Object.entries(TabIndex).map(([label, value]) => (
+        {Object.entries(TabList).map(([label, value]) => (
           <Tab key={label} label={label} value={value} />
         ))}
       </Tabs>
-      {curTabIndex === TabIndex['Order Book'] ? <OrderBook /> : <></>}
-      {curTabIndex === TabIndex['Recent Trades'] ? <RecentTrades /> : <></>}
+      {curTabIndex === TabList['Order Book'] ? <OrderBook /> : null}
+      {curTabIndex === TabList['Recent Trades'] ? <RecentTrades /> : null}
     </>
   );
 }
