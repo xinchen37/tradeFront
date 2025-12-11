@@ -10,8 +10,7 @@ import Typography from '@mui/material/Typography';
 
 import IconEditPencil from '@/assets/icons/icon-edit-pencil.svg?react';
 import IconPlus from '@/assets/icons/icon-plus.svg?react';
-
-import { StyleTbCell, StyleThCell, StyledPaper } from './StyledComponents';
+import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
 
 export default function PositionsTable() {
   return (
