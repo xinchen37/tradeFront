@@ -23,6 +23,10 @@ declare module '@mui/material/Typography' {
     tag: true;
     body3: true;
   }
+  interface TypographyClasses {
+    tag: string;
+    body3: true;
+  }
 }
 
 export const typography: TypographyVariantsOptions = {
@@ -81,10 +85,11 @@ export const typography: TypographyVariantsOptions = {
     fontSize: '2rem',
     lineHeight,
   },
+  // 24px
   h5: {
     lineHeight,
   },
-
+  // 20px
   h6: {
     lineHeight,
   },

@@ -53,10 +53,7 @@ export default function PositionsTable() {
                 <Box className="flex flex-col gap-y-1">
                   <Box className="flex items-center gap-x-1">
                     <Typography variant="subtitle1">{'BTC'}</Typography>
-                    <Typography
-                      variant="tag"
-                      className="border-text-disabled text-text-disabled rounded-sm border px-px"
-                    >
+                    <Typography variant="tag" color="textDisabled">
                       Cro.
                     </Typography>
                   </Box>
@@ -101,10 +98,7 @@ export default function PositionsTable() {
                 <Box className="flex flex-col gap-y-1">
                   <Box className="flex items-center gap-x-1">
                     <Typography variant="subtitle1">{'BTC'}</Typography>
-                    <Typography
-                      variant="tag"
-                      className="border-text-disabled text-text-disabled rounded-sm border px-px"
-                    >
+                    <Typography variant="tag" color="textDisabled">
                       Cro.
                     </Typography>
                   </Box>
@@ -149,10 +143,7 @@ export default function PositionsTable() {
                 <Box className="flex flex-col gap-y-1">
                   <Box className="flex items-center gap-x-1">
                     <Typography variant="subtitle1">{'BTC'}</Typography>
-                    <Typography
-                      variant="tag"
-                      className="border-text-disabled text-text-disabled rounded-sm border px-px"
-                    >
+                    <Typography variant="tag" color="textDisabled">
                       Cro.
                     </Typography>
                   </Box>

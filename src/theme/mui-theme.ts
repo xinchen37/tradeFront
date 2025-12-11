@@ -161,5 +161,16 @@ export const theme = createTheme({
         },
       },
     },
+    MuiTypography: {
+      styleOverrides: {
+        tag: {
+          border: `1px solid currentColor`,
+          paddingInline: '2px',
+          borderRadius: '4px',
+          height: '16px',
+          lineHeight: '16px',
+        },
+      },
+    },
   },
 });
