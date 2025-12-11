@@ -14,9 +14,16 @@ export const router = createBrowserRouter([
         hydrateFallbackElement: <div>loading</div>,
       },
       {
+        path: '/portfolio',
+        lazy: {
+          Component: async () => (await import('@/pages/portfolio')).default,
+        },
+        hydrateFallbackElement: <div>loading</div>,
+      },
+      {
         path: '/demo',
         lazy: {
-          Component: async () => (await import('@/pages/Demo')).default,
+          Component: async () => (await import('@/pages/demo')).default,
         },
         hydrateFallbackElement: <div>loading</div>,
       },

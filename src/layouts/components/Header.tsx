@@ -53,7 +53,7 @@ export default function Header() {
     },
     {
       label: 'Portfolio',
-      to: '/x',
+      to: '/portfolio',
     },
     {
       label: 'Vaults',
