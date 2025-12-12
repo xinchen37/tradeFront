@@ -101,7 +101,7 @@ export const theme = createTheme({
     MuiDialogContent: {
       styleOverrides: {
         root: {
-          padding: '0 0px 16px',
+          padding: '0 0',
         },
       },
     },
