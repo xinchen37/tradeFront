@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -7,11 +7,8 @@ import Typography from '@mui/material/Typography';
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import IconSolana from '@/assets/icons/icon-solana.svg';
 import IconUSD1 from '@/assets/icons/icon-usd1.png';
+import ClearableTextfield from '@/components/ClearableTextField';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
-
-import ClearableTextfield from '../ClearableTextField';
-
-type Props = Pick<DialogProps, 'open' | 'onClose'>;
 
 function StyledTabs({
   tabs,
@@ -38,14 +35,18 @@ function StyledTabs({
     </Box>
   );
 }
+const TabList = {
+  Deposit: 0,
+  Withdraw: 1,
+};
 
-export default function DepositWithdrawalDialog({ ...props }: Props) {
-  const TabList = {
-    Deposit: 0,
-    Withdraw: 1,
-  };
+type Props = Pick<DialogProps, 'open' | 'onClose'> & { type?: keyof typeof TabList };
 
-  const [curTabIndex, setCurTabIndex] = useState(TabList.Deposit);
+export default function DepositWithdrawalDialog({ type, ...props }: Props) {
+  const [curTabIndex, setCurTabIndex] = useState(TabList['Deposit']);
+  useEffect(() => {
+    if (type) setCurTabIndex(TabList[type]);
+  }, [type]);
 
   return (
     <Dialog
