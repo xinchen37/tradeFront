@@ -83,7 +83,7 @@ export default function genCustomCssUrl(theme: Theme) {
       }
       .button-D4RPB3ZC {
         border-radius: 8px;
-        min-width: 133px;
+        min-width: 88px;
         &.small-D4RPB3ZC {
           height: 32px;
           .content-D4RPB3ZC {
