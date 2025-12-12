@@ -7,6 +7,7 @@ import Tabs from '@mui/material/Tabs';
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 
 import Limit from './src/Limit';
+import MarketToolbar from './src/MarketToolbar';
 
 export default function TradeFormPanel() {
   const TabList = {
@@ -33,7 +34,13 @@ export default function TradeFormPanel() {
           value={TabList['Stop Limit']}
         ></Tab>
       </Tabs>
-      {curTabIndex === TabList.Limit ? <Limit /> : <></>}
+      {curTabIndex === TabList.Limit ? <Limit /> : null}
+      {curTabIndex === TabList.Market ? (
+        <>
+          <Limit />
+          <MarketToolbar />
+        </>
+      ) : null}
     </Box>
   );
 }
