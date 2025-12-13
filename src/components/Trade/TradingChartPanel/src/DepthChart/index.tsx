@@ -139,8 +139,14 @@ export default function DepthChart(props: DepthChartProps) {
 
       let path = '';
       const data = (!reverse ? list.toReversed() : list).map((p, i) => {
-        const x = ((p.price - curPrice) / xScaleHalfRange) * chartHalfWidth + chartHalfWidth;
-        const y = Math.max(((maxY - p.totalAmount) / maxY) * chartHeight, marginY);
+        const x = Number(
+          (((p.price - curPrice) / xScaleHalfRange) * chartHalfWidth + chartHalfWidth).toFixed(2),
+        );
+        const y = Math.max(
+          Number((((maxY - p.totalAmount) / maxY) * chartHeight).toFixed(2)),
+          marginY,
+        );
+        const relativePrice = curPrice - (p.price - curPrice);
 
         if (i === 0) {
           path += `M${x} ${chartHeight} V${y} `;
@@ -149,7 +155,7 @@ export default function DepthChart(props: DepthChartProps) {
         } else {
           path += `H${x} V${y} `;
         }
-        return { ...p, x, y };
+        return { ...p, x, y, relativePrice };
       });
 
       return { data, path };
@@ -185,10 +191,30 @@ export default function DepthChart(props: DepthChartProps) {
 
     const right = calculatedData.sell?.data.findLast((p) => rightX > p.x);
 
-    return {
-      left,
-      right,
-    };
+    const leftDistance = Math.abs(left ? leftX - left?.x : leftX);
+    const rightDistance = Math.abs(right ? rightX - right?.x : rightX);
+
+    if (leftDistance === rightDistance) {
+      return {
+        left,
+        right,
+      };
+    } else if (leftDistance < rightDistance) {
+      // 左侧更近，找出右侧对应点
+      const rightX = left ? chartHalfWidth - (left.x - chartHalfWidth) : right!.x;
+      // const rightPrice = left ?
+      return {
+        left,
+        right: right ? { ...right, x: rightX, price: left!.relativePrice } : null,
+      };
+    } else {
+      // 右侧更近，找出左侧对应点
+      const leftX = right ? chartHalfWidth + (chartHalfWidth - right.x) : left!.x;
+      return {
+        left: left ? { ...left, x: leftX, price: right!.relativePrice } : null,
+        right,
+      };
+    }
   }, [mouseX, chartHalfWidth, calculatedData, chartWidth]);
 
   const handleMouseMove = useMemo(() => {
@@ -202,7 +228,7 @@ export default function DepthChart(props: DepthChartProps) {
   const handleWheel = useMemo(() => {
     const callback: KonvaNodeEvents['onWheel'] = (e) => {
       e.evt.preventDefault();
-      const isUp = e.evt.deltaY < 0;
+      const isUp = e.evt.deltaY > 0;
       setVisibleCount((count) =>
         isUp ? Math.min(count + 2, maxVisibleCount) : Math.max(count - 2, minVisibleCount),
       );
@@ -366,8 +392,8 @@ export default function DepthChart(props: DepthChartProps) {
                 : `-translate-x-[calc(100%+10px)]`
             }
             range={calcRange(mousePath.left.price)}
-            price={mousePath.left.price.toString()}
-            amount={mousePath.left.totalAmount.toString()}
+            price={mousePath.left.price.toFixed(fractionDigits)}
+            amount={mousePath.left.totalAmount.toFixed(qtyFractionDigits)}
           />
         )}
         {mousePath?.right && (
@@ -379,17 +405,9 @@ export default function DepthChart(props: DepthChartProps) {
                 : `-translate-x-[calc(100%+10px)]`
             }
             range={calcRange(mousePath.right.price)}
-            price={mousePath.right.price.toString()}
-            amount={mousePath.right.totalAmount.toString()}
+            price={mousePath.right.price.toFixed(fractionDigits)}
+            amount={mousePath.right.totalAmount.toFixed(qtyFractionDigits)}
           />
-
-          // {/* <Typography variant="body3">
-          //   //   Range
-          //   //   <span >{calcRange(mousePath.right.price)}</span>
-          //   // </Typography>
-          //   // <Typography variant="body3">Price: {mousePath.right.price}</Typography>
-          //   // <Typography variant="body3">Amount: {mousePath.right.totalAmount}</Typography> */}
-          // </ChartFloatTip>
         )}
       </Box>
     </ResizableContainer>
