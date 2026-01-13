@@ -11,8 +11,8 @@ import {
   Tooltip,
 } from '@mui/material';
 
+import AdjustMarginDialog from '@/components/AdjustMarginDialog';
 import ClearableTextfield from '@/components/ClearableTextField';
-import DepositWithdrawalDialog from '@/components/DepositWithdrawalDialog';
 import LeverageSlider from '@/components/LeverageSlider';
 import RiskRate from '@/components/RiskRate';
 
@@ -145,10 +145,7 @@ export default function Demo() {
         </Button>
       </Tooltip>
 
-      <DepositWithdrawalDialog
-        open={show}
-        onClose={() => toggleShow(false)}
-      ></DepositWithdrawalDialog>
+      <AdjustMarginDialog open={show} onClose={() => toggleShow(false)}></AdjustMarginDialog>
       {/* <Dialog
         title={'Dialog'}
         footer={
