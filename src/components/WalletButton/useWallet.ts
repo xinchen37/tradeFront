@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
 
-import { sleep } from 'radash';
-import { useConnect, useConnectors, useDisconnect, useSignMessage } from 'wagmi';
+import { useConnect, useConnectors, useSignMessage } from 'wagmi';
 
 import { commonLoginNonce, commonLoginToken } from '@/api/common';
 import { walletConnectBtns } from '@/common';
+import { useAccount } from '@/hooks/useAccount';
 
 export type WalletConnectBtn = (typeof walletConnectBtns)[number];
 
@@ -17,8 +17,8 @@ export const StepList = {
 export function useWallet() {
   const connectors = useConnectors();
   const connect = useConnect();
-  const disconnect = useDisconnect();
   const signMessage = useSignMessage();
+  const { logout } = useAccount();
   const [step, setStep] = useState<EnumValue<typeof StepList> | null>(null);
   const [currentWallet, setCurrentWallet] = useState<WalletConnectBtn | null>(null);
 
@@ -48,8 +48,7 @@ export function useWallet() {
   const walletConnect = useCallback(async () => {
     try {
       if (!connector) return;
-      await disconnect.mutateAsync();
-      await sleep(1000);
+      await logout();
       const { accounts } = await connect.mutateAsync({ connector: connector });
       setStep(StepList.requestPending);
       const address = accounts[0];
@@ -60,7 +59,7 @@ export function useWallet() {
     } catch (error) {
       console.log(error);
     }
-  }, [connector, connect, disconnect, signMessage]);
+  }, [connector, connect, signMessage, logout]);
 
   return { step, setStep, walletConnect, selectWallet };
 }
