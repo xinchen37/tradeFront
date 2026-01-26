@@ -1,4 +1,12 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+
+import { sleep } from 'radash';
+import { useConnect, useConnectors, useDisconnect, useSignMessage } from 'wagmi';
+
+import { commonLoginNonce, commonLoginToken } from '@/api/common';
+import { walletConnectBtns } from '@/common';
+
+export type WalletConnectBtn = (typeof walletConnectBtns)[number];
 
 export const StepList = {
   WalletList: 0,
@@ -7,7 +15,52 @@ export const StepList = {
 } as const;
 
 export function useWallet() {
+  const connectors = useConnectors();
+  const connect = useConnect();
+  const disconnect = useDisconnect();
+  const signMessage = useSignMessage();
   const [step, setStep] = useState<EnumValue<typeof StepList> | null>(null);
+  const [currentWallet, setCurrentWallet] = useState<WalletConnectBtn | null>(null);
 
-  return { step, setStep };
+  // 当前连接的connector
+  const connector = useMemo(() => {
+    if (!currentWallet) return null;
+    const wallet = connectors.find((el) => el.id === currentWallet.id);
+    return wallet;
+  }, [connectors, currentWallet]);
+
+  // 选择钱包
+  const selectWallet = useCallback(
+    ({ wallet }: { wallet: WalletConnectBtn }) => {
+      if (!wallet) return;
+      const walletConnector = connectors.find((el) => el.id === wallet.id);
+      if (!walletConnector && wallet.installUrl) {
+        window.open(wallet.installUrl, '_blank');
+        return;
+      }
+      setCurrentWallet(wallet);
+      setStep(StepList.requestConnect);
+    },
+    [connectors],
+  );
+
+  // 连接钱包
+  const walletConnect = useCallback(async () => {
+    try {
+      if (!connector) return;
+      await disconnect.mutateAsync();
+      await sleep(1000);
+      const { accounts } = await connect.mutateAsync({ connector: connector });
+      setStep(StepList.requestPending);
+      const address = accounts[0];
+      const { data } = await commonLoginNonce({ address });
+      const sign = await signMessage.mutateAsync({ message: data.nonce });
+      const { data: loginData } = await commonLoginToken({ address, signature: sign });
+      console.log('登录成功，token：', loginData.token);
+    } catch (error) {
+      console.log(error);
+    }
+  }, [connector, connect, disconnect, signMessage]);
+
+  return { step, setStep, walletConnect, selectWallet };
 }
