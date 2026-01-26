@@ -9,7 +9,7 @@ import type {
   MarkTradesResponse,
 } from './mark-dto';
 
-const prefix = '/mark-data';
+const prefix = '/api/mark-data';
 
 /**
  * @接口地址  /api/mark-data/query-quotes/pub/klines

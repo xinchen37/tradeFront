@@ -25,7 +25,7 @@ import type {
   orderTradeHistoryResponse,
 } from './order-dto';
 
-const prefix = '/order';
+const prefix = '/api/order';
 
 /**
  * @接口地址 /order/operate/pub/open-check

@@ -11,7 +11,7 @@ import type {
   PositionSelectProfitRecordResponse,
 } from './position-dto';
 
-const prefix = '/pri/pos';
+const prefix = '/api/pri/pos';
 
 /**
  * @接口地址   /api/pri/pos/positions

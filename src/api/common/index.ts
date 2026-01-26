@@ -21,7 +21,7 @@ import type {
   CommonUserListResponse,
 } from './common-dto';
 
-const prefix = '/common';
+const prefix = '/api/common';
 
 /**
  * @接口地址   /api/common/pub/perp-symbol/classify/all

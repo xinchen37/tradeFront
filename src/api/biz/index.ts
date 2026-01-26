@@ -27,7 +27,7 @@ import type {
   BizWithdrawResponse,
 } from './biz-dto';
 
-const prefix = '/biz';
+const prefix = '/api/biz';
 
 /**
  * @接口地址  /api/biz/pri/user/asset/withdraw

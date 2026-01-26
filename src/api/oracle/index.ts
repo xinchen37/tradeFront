@@ -6,7 +6,7 @@ import type {
   OraclePubPriceResponse,
 } from './oracle-dto';
 
-const prefix = '/oracle';
+const prefix = '/api/oracle';
 
 /**
  * @接口地址 /api/oracle/query-price/pub/index-price
