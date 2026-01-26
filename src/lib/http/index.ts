@@ -2,7 +2,7 @@
 import axios from 'axios';
 
 export const http = axios.create({
-  baseURL: '',
+  baseURL: import.meta.env.SOJU_APP_API_BASEURL,
   timeout: 10000,
 });
 
