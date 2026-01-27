@@ -123,7 +123,7 @@ const truncateToDecimals = (
  * @returns 格式化后的字符串
  */
 export const formatNumber = (value: number | string, options: NumberFormatOptions = {}): string => {
-  let num = typeof value === 'string' ? parseFloat(value) : value;
+  let num = typeof value === 'string' ? Number(value) : value;
 
   // 处理非数字情况
   if (isNaN(num)) {
@@ -163,7 +163,7 @@ export const formatNumber = (value: number | string, options: NumberFormatOption
     // 注意：JSON.stringify 在对象键顺序不同时会生成不同字符串，
     // 但此处 intlOptions 是按固定顺序构建的，通常可以满足需求。
     // 为了更稳健，可以手动拼接 key。
-    const cacheKey = `${locale}|${intlOptions.style}|${intlOptions.currency || ''}|${intlOptions.minimumFractionDigits}|${intlOptions.maximumFractionDigits}`;
+    const cacheKey = `${locale}|${intlOptions.style}|${intlOptions.currency}|${intlOptions.minimumFractionDigits}|${intlOptions.maximumFractionDigits}`;
 
     let formatter = formatterCache.get(cacheKey);
 
