@@ -52,13 +52,31 @@ function MoreMenu() {
   );
 }
 
+/**
+ * 用户登录后的账户信息
+ * @param param0
+ * @returns
+ */
 const AccountMenu = ({
   connection,
   account,
+  logout,
 }: {
   connection: UseConnectionReturnType;
   account: `0x${string}` | undefined;
+  logout: () => void;
 }) => {
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+
+  const handleClose = useCallback(() => {
+    setAnchorEl(null);
+  }, [setAnchorEl]);
+
+  const handleOpenMenu: MouseEventHandler<HTMLDivElement> = useCallback((e) => {
+    setAnchorEl(e.currentTarget);
+  }, []);
+
+  const open = useMemo(() => Boolean(anchorEl), [anchorEl]);
   const walletLogo = useMemo(() => {
     let icon = IconDefaultWallet;
     if (connection.isConnected && connection.connector) {
@@ -69,25 +87,31 @@ const AccountMenu = ({
     return icon;
   }, [connection]);
 
-  console.log(connection);
-
   return (
-    <Box className="flex cursor-pointer items-center gap-x-1">
-      <Box className="flex h-5 w-5 flex-none items-center justify-center overflow-hidden">
-        <Avatar src={walletLogo} style={{ maxWidth: '100%', height: 'auto' }} />
+    <>
+      <Box className="flex cursor-pointer items-center gap-x-1" onClick={handleOpenMenu}>
+        <Box className="flex h-5 w-5 flex-none items-center justify-center overflow-hidden">
+          <Avatar src={walletLogo} style={{ maxWidth: '100%', height: 'auto' }} />
+        </Box>
+        <Box className="flex-1">
+          <Typography className="font-bold">{limitWords(account as string, 6, -4)}</Typography>
+        </Box>
+        <Box className="flex-none">
+          <IconChevronOutline />
+        </Box>
       </Box>
-      <Box className="flex-1">
-        <Typography className="font-bold">{limitWords(account as string, 6, -4)}</Typography>
-      </Box>
-      <Box className="flex-none">
-        <IconChevronOutline />
-      </Box>
-    </Box>
+
+      <Popover anchorEl={anchorEl} open={open} onClose={handleClose}>
+        <Box className="bg-layer-dark flex flex-col rounded-lg px-4 py-2">
+          <Box onClick={logout}>Disconnect</Box>
+        </Box>
+      </Popover>
+    </>
   );
 };
 
 export default function Header() {
-  const { connection, isLogin, accountAddress } = useAccount();
+  const { connection, isLogin, accountAddress, logout } = useAccount();
   const MenuList: { label: string; to: To }[] = [
     {
       label: 'Trade',
@@ -129,7 +153,7 @@ export default function Header() {
       </Box>
       <Box className="flex items-center gap-x-6 px-4 pr-2">
         {isLogin ? (
-          <AccountMenu connection={connection} account={accountAddress} />
+          <AccountMenu connection={connection} account={accountAddress} logout={logout} />
         ) : (
           <ConnectWalletButton />
         )}
