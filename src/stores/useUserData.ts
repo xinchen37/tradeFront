@@ -1,12 +1,12 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-interface UserInfo {
+interface UserData {
   token: string | null;
   setToken: (token: string | null) => void;
   reset: () => void;
 }
-export const useUserInfo = create<UserInfo>()(
+export const useUserData = create<UserData>()(
   persist(
     (set) => ({
       token: null,
