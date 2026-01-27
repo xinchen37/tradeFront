@@ -52,6 +52,11 @@ function MoreMenu() {
   );
 }
 
+/**
+ * 用户登录后的账户信息
+ * @param param0
+ * @returns
+ */
 const AccountMenu = ({
   connection,
   account,
@@ -68,8 +73,6 @@ const AccountMenu = ({
     }
     return icon;
   }, [connection]);
-
-  console.log(connection);
 
   return (
     <Box className="flex cursor-pointer items-center gap-x-1">
