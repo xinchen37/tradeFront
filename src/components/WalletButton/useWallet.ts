@@ -3,10 +3,10 @@ import { useCallback, useMemo, useState } from 'react';
 import { useConnect, useConnectors, useSignMessage } from 'wagmi';
 
 import { commonLoginNonce, commonLoginToken } from '@/api/common';
-import { walletConnectBtns } from '@/common';
+import { walletConnectConfig } from '@/common';
 import { useAccount } from '@/hooks/useAccount';
 
-export type WalletConnectBtn = (typeof walletConnectBtns)[number];
+export type WalletConnectBtn = (typeof walletConnectConfig)[number];
 
 export const StepList = {
   WalletList: 0,
@@ -52,6 +52,7 @@ export function useWallet() {
       const { accounts } = await connect.mutateAsync({ connector: connector });
       setStep(StepList.requestPending);
       const address = accounts[0];
+      setToken('test-token');
       const { data } = await commonLoginNonce({ address });
       const sign = await signMessage.mutateAsync({ message: data.nonce });
       const { data: loginData } = await commonLoginToken({ address, signature: sign });

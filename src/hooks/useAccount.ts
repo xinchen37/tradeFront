@@ -1,12 +1,16 @@
 import { useCallback, useMemo } from 'react';
 
 import { sleep } from 'radash';
-import { useDisconnect } from 'wagmi';
+import { useConnection, useDisconnect } from 'wagmi';
 
 import { useUserData } from '@/stores/useUserData';
 
 export const useAccount = () => {
   const disconnect = useDisconnect();
+
+  // 当前连接信息，包括地址、链等信息
+  const connection = useConnection();
+
   const { reset, token, setToken } = useUserData();
   const logout = useCallback(async () => {
     reset();
@@ -14,10 +18,18 @@ export const useAccount = () => {
     await sleep(1000);
   }, [disconnect, reset]);
 
-  const isLogin = useMemo(() => !!token, [token]);
+  const isLogin = useMemo(() => {
+    return !!token && connection.isConnected;
+  }, [token, connection]);
+
+  const accountAddress = useMemo(() => {
+    return connection.address;
+  }, [connection]);
   return {
     logout,
     setToken,
+    connection,
+    accountAddress,
     isLogin,
   };
 };

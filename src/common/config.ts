@@ -20,7 +20,7 @@ export const config = createConfig({
   },
 });
 
-export const walletConnectBtns = [
+export const walletConnectConfig = [
   {
     name: 'MetaMask',
     id: 'metaMaskSDK',
