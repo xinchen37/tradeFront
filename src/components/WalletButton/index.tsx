@@ -6,7 +6,7 @@ import WalletListDialog from './src/WalletListDialog';
 import { StepList, useWallet } from './useWallet';
 
 export default function WalletButton({ children, ...props }: Omit<ButtonProps, 'onClick'>) {
-  const { step, setStep } = useWallet();
+  const { step, setStep, selectWallet, walletConnect } = useWallet();
 
   return (
     <>
@@ -16,12 +16,12 @@ export default function WalletButton({ children, ...props }: Omit<ButtonProps, '
       <WalletListDialog
         open={step === StepList.WalletList}
         onClose={() => setStep(null)}
-        onWalletSelect={() => setStep(StepList.requestConnect)}
+        onWalletSelect={(wallet) => selectWallet({ wallet })}
       />
       <RequestConnectWalletDialog
         open={step === StepList.requestConnect}
         onClose={() => setStep(null)}
-        onRequest={() => setStep(StepList.requestPending)}
+        onRequest={walletConnect}
       />
       <RequestPending open={step === StepList.requestPending} onClose={() => setStep(null)} />
     </>
