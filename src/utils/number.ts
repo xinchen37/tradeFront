@@ -144,6 +144,7 @@ export const formatNumber = (value: number | string, options: NumberFormatOption
     num = truncateToDecimals(num, decimals, roundingMode);
   }
 
+  // 是否保留末尾的0
   if (fixedDecimals) {
     num = Number(Decimal.mul(num, 1).toFixed(decimals));
   } else {
