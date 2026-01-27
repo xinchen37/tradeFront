@@ -3,11 +3,11 @@ import { useCallback } from 'react';
 import { sleep } from 'radash';
 import { useDisconnect } from 'wagmi';
 
-import { useStoreUserInfo } from '@/stores/useStoreUserInfo';
+import { useUserInfo } from '@/stores/useUserInfo';
 
 export const useAccount = () => {
   const disconnect = useDisconnect();
-  const { reset } = useStoreUserInfo();
+  const { reset } = useUserInfo();
   const logout = useCallback(async () => {
     reset();
     await disconnect.mutateAsync();

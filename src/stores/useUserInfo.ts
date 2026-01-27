@@ -6,7 +6,7 @@ interface UserInfo {
   setToken: (token: string | null) => void;
   reset: () => void;
 }
-export const useStoreUserInfo = create<UserInfo>()(
+export const useUserInfo = create<UserInfo>()(
   persist(
     (set) => ({
       token: null,
