@@ -3,10 +3,10 @@ import { useCallback, useMemo, useState } from 'react';
 import { useConnect, useConnectors, useSignMessage } from 'wagmi';
 
 import { commonLoginNonce, commonLoginToken } from '@/api/common';
-import { walletConnectBtns } from '@/common';
+import { walletConnectConfig } from '@/common';
 import { useAccount } from '@/hooks/useAccount';
 
-export type WalletConnectBtn = (typeof walletConnectBtns)[number];
+export type WalletConnectBtn = (typeof walletConnectConfig)[number];
 
 export const StepList = {
   WalletList: 0,
@@ -18,7 +18,7 @@ export function useWallet() {
   const connectors = useConnectors();
   const connect = useConnect();
   const signMessage = useSignMessage();
-  const { logout } = useAccount();
+  const { logout, setToken } = useAccount();
   const [step, setStep] = useState<EnumValue<typeof StepList> | null>(null);
   const [currentWallet, setCurrentWallet] = useState<WalletConnectBtn | null>(null);
 
@@ -52,14 +52,15 @@ export function useWallet() {
       const { accounts } = await connect.mutateAsync({ connector: connector });
       setStep(StepList.requestPending);
       const address = accounts[0];
+      setToken('test-token');
       const { data } = await commonLoginNonce({ address });
       const sign = await signMessage.mutateAsync({ message: data.nonce });
       const { data: loginData } = await commonLoginToken({ address, signature: sign });
-      console.log('登录成功，token：', loginData.token);
+      setToken(loginData.token);
     } catch (error) {
       console.log(error);
     }
-  }, [connector, connect, signMessage, logout]);
+  }, [connector, connect, signMessage, logout, setToken]);
 
   return { step, setStep, walletConnect, selectWallet };
 }

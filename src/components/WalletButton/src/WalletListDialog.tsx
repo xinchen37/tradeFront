@@ -3,10 +3,10 @@ import Typography from '@mui/material/Typography';
 
 import IconBrandLabel from '@/assets/icons/icon-brand-label.svg?react';
 import IconBrand from '@/assets/icons/icon-brand.svg?react';
-import { walletConnectBtns } from '@/common';
+import { walletConnectConfig } from '@/common';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 
-export type WalletConnectBtn = (typeof walletConnectBtns)[number];
+export type WalletConnectBtn = (typeof walletConnectConfig)[number];
 
 type Props = DialogProps & { onWalletSelect?(v: WalletConnectBtn): void };
 
@@ -19,7 +19,7 @@ export default function ConnectWalletDialog({ onWalletSelect, ...props }: Props)
       </Box>
 
       <Box className="flex flex-col gap-y-2">
-        {walletConnectBtns.map((item, i) => (
+        {walletConnectConfig.map((item, i) => (
           <Box
             className="bg-layer-dark flex cursor-pointer items-center gap-x-4 rounded-lg px-4 py-2"
             key={i}

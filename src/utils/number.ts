@@ -1,0 +1,384 @@
+import Decimal from 'decimal.js';
+
+Decimal.set({ precision: 30, rounding: Decimal.ROUND_DOWN });
+
+/**
+ * 输入的必须为整数或者小数，小数在指定精度
+ * @param value
+ * @param precision
+ * @returns
+ */
+export const inputFixedNumber = (value: string, precision: number) => {
+  if (value) {
+    return precision
+      ? value
+          .replace(/[^\d.]/g, '')
+          .replace(/\.{2,}/g, '.')
+          .replace('.', '$#$')
+          .replace(/\./g, '')
+          .replace('$#$', '.')
+          .replace(new RegExp('^(\\d+)((\\.\\d{1,' + precision + '})(\\d)*)?$'), '$1$3')
+      : value.replace(/[^\d.]/g, '').replace(/\./g, '');
+  } else {
+    return '';
+  }
+};
+
+/**
+ * 将数值转换为百分比字符串
+ * @param value - 要转换的数值
+ * @param total - 总数，用于计算百分比
+ * @param decimal - 保留的小数位数，默认为2位
+ * @returns 返回格式化后的百分比字符串
+ */
+export const toPercent = (value: number, total: number, decimal = 2): string => {
+  if (!total) return (0).toFixed(decimal);
+
+  const percent = (value / total) * 100;
+  return percent.toFixed(decimal);
+};
+
+/**
+ * 获取数值的小数位数
+ * @param value - 输入的数值，可以是数字或字符串类型
+ * @returns 返回小数部分的位数，如果没有小数部分则返回0
+ */
+export const getDecimalPlaces = (value: number | string): number => {
+  const str = String(value); // 将输入值转换为字符串，便于处理
+
+  // 检查字符串中是否包含小数点，如果没有则直接返回0
+  if (!str.includes('.')) return 0;
+
+  // 如果有小数点，则分割字符串并返回小数部分的长度
+  return str.split('.')[1].length;
+};
+
+/**
+ * 高性能数字格式化工具（TypeScript）
+ *
+ * 增强点：
+ * - 自动在 Number 快速路径 与 decimal.js 精度路径之间分流，以兼顾性能与准确性
+ * - 支持货币：'CNY' | 'USD' | 'EUR'（简单前缀符号）
+ * - 默认千分位分隔符为 ','，小数点分隔符为 '.'
+ * - 舍入模式：
+ *    - 'down' => 向 0 截断（truncate toward zero）
+ *    - 'up'   => 四舍五入（round half up）
+ * - 可选固定小数位（fixedDecimals），否则去掉末尾 0
+ *
+ * 依赖：
+ *   npm install decimal.js
+ */
+
+export type Currency = 'CNY' | 'USD' | 'EUR';
+
+export interface FormatOptions {
+  /**
+   * 小数位数（展示/截断/四舍五入）
+   * 默认：2
+   */
+  decimals?: number;
+
+  /**
+   * 货币代码。如果提供则在结果前添加对应符号（简单前缀）
+   * 支持 'CNY' | 'USD' | 'EUR'
+   */
+  currency?: Currency | null;
+
+  /**
+   * 是否固定保留小数位数（显示末尾 0）
+   * true: 1.5 -> "1.50"（假设 decimals=2）
+   * false: 1.5 -> "1.5"
+   * 默认：true
+   */
+  fixedDecimals?: boolean;
+
+  /**
+   * 千分位分隔符，默认 ','
+   */
+  thousandsSeparator?: string;
+
+  /**
+   * 小数点分隔符，默认 '.'
+   */
+  decimalSeparator?: string;
+
+  /**
+   * 舍入方式：
+   * - 'down' => 向 0 截断（truncate）
+   * - 'up'   => 四舍五入（round half up）
+   * 默认：'down'
+   */
+  rounding?: 'down' | 'up';
+}
+
+/**
+ * 货币符号映射（简单前缀）
+ */
+const CURRENCY_SYMBOL: Record<Currency, string> = {
+  USD: '$',
+  CNY: '¥',
+  EUR: '€',
+};
+
+const DEFAULTS: Required<
+  Pick<
+    FormatOptions,
+    'decimals' | 'fixedDecimals' | 'thousandsSeparator' | 'decimalSeparator' | 'rounding'
+  >
+> = {
+  decimals: 2,
+  fixedDecimals: true,
+  thousandsSeparator: ',',
+  decimalSeparator: '.',
+  rounding: 'down',
+};
+
+/**
+ * 缓存 10^n 的值，避免频繁调用 Math.pow
+ */
+const POW10_CACHE: number[] = [1];
+for (let i = 1; i <= 18; i++) POW10_CACHE[i] = POW10_CACHE[i - 1] * 10;
+
+/**
+ * 将整数部分字符串插入千分位分隔符
+ * 例: "1234567" -> "1,234,567"
+ */
+function insertThousandsSeparator(intStr: string, sep: string): string {
+  if (intStr.length <= 3) return intStr;
+  let res = '';
+  let count = 0;
+  for (let i = intStr.length - 1; i >= 0; i--) {
+    res = intStr[i] + res;
+    count++;
+    if (count === 3 && i !== 0) {
+      res = sep + res;
+      count = 0;
+    }
+  }
+  return res;
+}
+
+/**
+ * 判断字符串是否为简单的十进制数表示（不含指数 e/E）
+ * 允许前导 +/-
+ */
+function isSimpleNumericString(s: string): boolean {
+  return /^[+-]?\d+(\.\d+)?$/.test(s.trim());
+}
+
+/**
+ * 判断是否适合使用 Number 快速路径：
+ * - 输入是 number 或简单数值字符串（无指数表示）
+ * - decimals 不超过阈值（避免 pow 导致浮点精度问题）
+ * - 绝对值 * 10^decimals 小于安全阈值（防止超出 Number.MAX_SAFE_INTEGER）
+ *
+ * 该阈值可以根据需要调整。这里取安全因子 0.25 * MAX_SAFE_INTEGER。
+ */
+function canUseNumberPath(val: number | string, decimals: number): boolean {
+  let n: number;
+  if (typeof val === 'number') {
+    if (!isFinite(val)) return false;
+    n = val;
+  } else {
+    if (!isSimpleNumericString(val)) return false;
+    // 解析为 number（如果字符串过长或含指数则已拒绝）
+    n = Number(val);
+    if (!isFinite(n)) return false;
+  }
+
+  // 限制 decimals（快速路径可支持的最大小数位数）
+  const MAX_FAST_DECIMALS = 12; // 可以适当调整（12 在大多数场景下兼顾精度与性能）
+  if (decimals > MAX_FAST_DECIMALS) return false;
+
+  // pow
+  const pow = POW10_CACHE[decimals] ?? Math.pow(10, decimals);
+
+  // 使用一个保守阈值，避免放大后超出安全整数范围
+  const SAFE_LIMIT = Number.MAX_SAFE_INTEGER * 0.25;
+  return Math.abs(n) * pow <= SAFE_LIMIT;
+}
+
+/**
+ * Number 快速路径格式化（针对常见、范围安全的数值）
+ * - 使用整数缩放 + Math.trunc / Math.round 提高速度
+ * - 不依赖 decimal.js
+ */
+function formatNumberFast(
+  rawValue: number | string,
+  decimals: number,
+  fixedDecimals: boolean,
+  thousandsSeparator: string,
+  decimalSeparator: string,
+  rounding: 'down' | 'up',
+): string {
+  // 转为 number
+  const n = typeof rawValue === 'number' ? rawValue : Number(rawValue);
+  if (!isFinite(n)) return '';
+
+  const negative = n < 0;
+  const abs = Math.abs(n);
+
+  const pow = POW10_CACHE[decimals] ?? Math.pow(10, decimals);
+  // 处理舍入 / 截断
+  let scaled: number;
+  if (rounding === 'down') {
+    // 向 0 截断：对正负数均用 Math.trunc(abs * pow)（再保留符号）
+    // 注意：直接用 Math.trunc(n * pow) 也可以，但为了避免 -0 的问题，使用 abs 再加符号
+    scaled = Math.trunc(abs * pow + 1e-12); // 加一个很小的 eps 避免浮点临界误差
+  } else {
+    // 四舍五入
+    scaled = Math.round(abs * pow);
+  }
+
+  // scaled 是非负整数表示 abs(n) * pow 的整数部分（根据 rounding）
+  const intPartNum = Math.trunc(scaled / pow);
+  const fracNum = scaled % pow; // 0 .. pow-1
+
+  // 整数部分字符串并插入千分位
+  let intStr = String(intPartNum);
+  intStr = insertThousandsSeparator(intStr, thousandsSeparator);
+
+  // 小数部分处理
+  let fracStr = '';
+  if (decimals > 0) {
+    // pad 左侧 0 到 decimals 长度
+    fracStr = String(fracNum).padStart(decimals, '0');
+    if (!fixedDecimals) {
+      // 去掉末尾 0
+      fracStr = fracStr.replace(/0+$/, '');
+    }
+  }
+
+  // 组装
+  const sign = negative ? '-' : '';
+  const numberStr = fracStr.length > 0 ? `${intStr}${decimalSeparator}${fracStr}` : intStr;
+
+  return sign + numberStr;
+}
+
+/**
+ * decimal.js 路径格式化（用于高精度或超出 Number 安全范围的情况）
+ */
+function formatNumberDecimal(
+  rawValue: number | string | Decimal,
+  decimals: number,
+  fixedDecimals: boolean,
+  thousandsSeparator: string,
+  decimalSeparator: string,
+  rounding: 'down' | 'up',
+  currency?: Currency | null,
+): string {
+  let decValue: Decimal;
+  try {
+    decValue = new Decimal(rawValue);
+  } catch {
+    return '';
+  }
+  if (!decValue.isFinite()) return '';
+
+  const roundingMode = rounding === 'down' ? Decimal.ROUND_DOWN : Decimal.ROUND_HALF_UP;
+
+  // 使用 toFixed 产生固定小数位字符串（decimal.js 保证正确性）
+  let fixedStr = decValue.toFixed(decimals, roundingMode); // 可能带符号前缀
+
+  // 拆分符号、整数、小数
+  let sign = '';
+  if (fixedStr[0] === '-') {
+    sign = '-';
+    fixedStr = fixedStr.slice(1);
+  } else if (fixedStr[0] === '+') {
+    fixedStr = fixedStr.slice(1);
+  }
+
+  const [intPartRaw, fracPartRaw = ''] = fixedStr.split('.');
+
+  const intPart = insertThousandsSeparator(intPartRaw, thousandsSeparator);
+
+  let frac = fracPartRaw;
+  if (!fixedDecimals) {
+    frac = frac.replace(/0+$/, '');
+  }
+
+  const numberStr = frac.length > 0 ? `${intPart}${decimalSeparator}${frac}` : intPart;
+  const symbol = currency ? (CURRENCY_SYMBOL[currency] ?? '') : '';
+
+  return sign + symbol + numberStr;
+}
+
+/**
+ * 对外主函数：自动分流 Number 快速路径 或 decimal.js 精度路径
+ *
+ * 参数 value 支持 number|string|Decimal
+ */
+export function formatNumber(value: number | string | Decimal, opts: FormatOptions = {}): string {
+  if (value === null || value === undefined) return '';
+
+  const { decimals, fixedDecimals, thousandsSeparator, decimalSeparator, rounding } = {
+    ...DEFAULTS,
+    ...opts,
+  };
+
+  const currency = opts.currency ?? null;
+
+  const dPlaces = Math.max(
+    0,
+    Math.floor(Number.isFinite(decimals as number) ? (decimals as number) : DEFAULTS.decimals),
+  );
+
+  // 决定是否走快速路径
+  let useFastPath = false;
+  if (typeof value === 'number') {
+    useFastPath = canUseNumberPath(value, dPlaces);
+  } else if (typeof value === 'string') {
+    useFastPath = canUseNumberPath(value, dPlaces);
+  } else {
+    // value 为 Decimal 实例或其它对象，优先走 decimal.js 路径
+    useFastPath = false;
+  }
+
+  if (useFastPath) {
+    try {
+      // Number 快速路径不带货币符号（因为货币符号只影响最终字符串拼接，安全）
+      const s = formatNumberFast(
+        value as number | string,
+        dPlaces,
+        fixedDecimals,
+        thousandsSeparator,
+        decimalSeparator,
+        rounding,
+      );
+      // 添加货币符号（前缀）
+      const symbol = currency ? (CURRENCY_SYMBOL[currency] ?? '') : '';
+      // 保持符号在开始处：若原字符串以 '-' 开头，symbol 应在 '-' 之后
+      if (s[0] === '-') {
+        return '-' + symbol + s.slice(1);
+      } else {
+        return symbol + s;
+      }
+    } catch {
+      // 若快速路径出错，fallback 到 decimal 路径
+      return formatNumberDecimal(
+        value,
+        dPlaces,
+        fixedDecimals,
+        thousandsSeparator,
+        decimalSeparator,
+        rounding,
+        currency,
+      );
+    }
+  } else {
+    // 使用 decimal.js 路径（更安全、支持大数与高精度）
+    return formatNumberDecimal(
+      value,
+      dPlaces,
+      fixedDecimals,
+      thousandsSeparator,
+      decimalSeparator,
+      rounding,
+      currency,
+    );
+  }
+}
+
+export { Decimal };
