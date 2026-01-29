@@ -112,6 +112,7 @@ const AccountMenu = ({
     name: string;
     isMain: boolean;
   }) => {
+    if (index === accountIndex) return;
     try {
       setSwitchLoading((prev) => ({
         ...prev,
