@@ -1,8 +1,8 @@
 import { http } from '@/lib/http';
 
 import type {
-  MarkKlinesRequest,
-  MarkKlinesResponse,
+  MarkKlineRequest,
+  MarkKlineResponse,
   MarkOrderBookRequest,
   MarkOrderBookResponse,
   MarkTradesRequest,
@@ -16,8 +16,8 @@ const prefix = '/api/mark-data';
  * @method POST
  * @description 查询历史K线
  */
-export const markKlines = (data: MarkKlinesRequest) => {
-  return http.post<MarkKlinesResponse>(`${prefix}/query-quotes/pub/klines`, data);
+export const markKline = (data: MarkKlineRequest) => {
+  return http.post<MarkKlineResponse[]>(`${prefix}/query-quotes/pub/klines`, data);
 };
 
 /**

@@ -1,11 +1,11 @@
-export interface MarkKlinesRequest {
-  symbol: string; //			合约交易对
+export interface MarkKlineRequest {
+  symbol: number; //			合约交易对
   period: string; //			K线周期，可选值：1MIN, 5MIN, 15MIN, 30MIN, 1HOUR, 4HOUR, 1DAY, 1WEEK
   endTime?: string; //		结束时间，ISO 8601格式，默认当前时间
-  limit: string; //			查询数量，范围：1-10000
+  limit: number; //			查询数量，范围：1-10000
 }
 
-export interface MarkKlinesResponse {
+export interface MarkKlineResponse {
   period: string; //		K线周期
   id: string; //	K线柱子ID
   symbolId: string; //		合约交易对ID
@@ -16,7 +16,7 @@ export interface MarkKlinesResponse {
   close: string; //	收盘价，字符串格式，保留精度
   low: string; //		最低价，字符串格式，保留精度
   high: string; //		最高价，字符串格式，保留精度
-  time: string; //		柱子时间，毫秒级 Unix 时间戳
+  time: number; //		柱子时间，毫秒级 Unix 时间戳
 }
 
 export interface MarkTradesRequest {
