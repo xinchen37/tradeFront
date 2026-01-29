@@ -181,7 +181,7 @@ export const commonUserSubRemove = (data: CommonSubAddRequest) => {
 
  */
 export const commonUserList = () => {
-  return http.get<CommonUserListResponse>(`${prefix}/pri/user/user-list`);
+  return http.get<CommonUserListResponse[]>(`${prefix}/pri/user/user-list`);
 };
 
 /**

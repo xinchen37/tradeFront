@@ -1,23 +1,31 @@
 import { type MouseEventHandler, useCallback, useMemo, useState } from 'react';
 import { NavLink, type To } from 'react-router';
 
-import { Avatar, Typography } from '@mui/material';
+import { Avatar, CircularProgress, Divider, List, ListItem, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Popover from '@mui/material/Popover';
 
+// import Popper from '@mui/material/Popper';
+
 import type { UseConnectionReturnType } from 'wagmi';
 
+import { commonUserChangeUser } from '@/api/common';
+import IconAdd from '@/assets/icons/icon-add.svg?react';
 import IconBell from '@/assets/icons/icon-bell.svg?react';
 import IconBrandLabel from '@/assets/icons/icon-brand-label.svg?react';
 import IconBrand from '@/assets/icons/icon-brand.svg?react';
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
+import IconCopy from '@/assets/icons/icon-copy.svg?react';
 import IconDefaultWallet from '@/assets/icons/icon-default-wallet.svg';
+import IconDisconnect from '@/assets/icons/icon-disconnect.svg?react';
 import IconPhone from '@/assets/icons/icon-phone.svg?react';
+import IconSelected from '@/assets/icons/icon-selected.svg?react';
 import IconSetting from '@/assets/icons/icon-setting.svg?react';
 import { walletConnectConfig } from '@/common';
 import ConnectWalletButton from '@/components/WalletButton';
 import { useAccount } from '@/hooks/useAccount';
+import { useUserData } from '@/stores';
 import { limitWords } from '@/utils';
 
 function MoreMenu() {
@@ -61,11 +69,17 @@ const AccountMenu = ({
   connection,
   account,
   logout,
+  setToken,
 }: {
   connection: UseConnectionReturnType;
   account: `0x${string}` | undefined;
+  setToken: (token: string) => void;
   logout: () => void;
 }) => {
+  const { accountList } = useUserData();
+
+  const [accountIndex, setAccountIndex] = useState(0);
+
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
   const handleClose = useCallback(() => {
@@ -76,7 +90,59 @@ const AccountMenu = ({
     setAnchorEl(e.currentTarget);
   }, []);
 
+  // 添加复制功能
+  const handleCopyAccount = useCallback(async (text: string | undefined) => {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      // 可以添加提示信息
+    } catch (err) {
+      console.error('Failed to copy text: ', err);
+    }
+  }, []);
+
+  // 切换账户
+  const [switchLoading, setSwitchLoading] = useState<Record<string, boolean>>({});
+  const handleSwitchAccount = async ({
+    index,
+    name,
+    isMain,
+  }: {
+    index: number;
+    name: string;
+    isMain: boolean;
+  }) => {
+    try {
+      setSwitchLoading((prev) => ({
+        ...prev,
+        [name]: true,
+      }));
+      const { data } = await commonUserChangeUser({ name, toMain: isMain });
+      setAccountIndex(index);
+      setToken(data.token);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setSwitchLoading((prev) => ({
+        ...prev,
+        [name]: false,
+      }));
+    }
+  };
+
+  // 当前主账户
+  const mainAccount = useMemo(() => {
+    return accountList?.find((item) => item.isMain);
+  }, [accountList]);
+
+  // 子账户集合
+  const subAccounts = useMemo(() => {
+    return accountList?.filter((item) => !item.isMain);
+  }, [accountList]);
+
   const open = useMemo(() => Boolean(anchorEl), [anchorEl]);
+
+  const popperId = useMemo(() => (open ? 'account-simple-popover' : undefined), [open]);
   const walletLogo = useMemo(() => {
     let icon = IconDefaultWallet;
     if (connection.isConnected && connection.connector) {
@@ -89,21 +155,177 @@ const AccountMenu = ({
 
   return (
     <>
-      <Box className="flex cursor-pointer items-center gap-x-1" onClick={handleOpenMenu}>
+      <Box
+        className="flex cursor-pointer items-center gap-x-1"
+        onClick={handleOpenMenu}
+        aria-describedby={popperId}
+      >
         <Box className="flex h-5 w-5 flex-none items-center justify-center overflow-hidden">
           <Avatar src={walletLogo} style={{ maxWidth: '100%', height: 'auto' }} />
         </Box>
         <Box className="flex-1">
           <Typography className="font-bold">{limitWords(account as string, 6, -4)}</Typography>
         </Box>
+
         <Box className="flex-none">
           <IconChevronOutline />
         </Box>
       </Box>
 
-      <Popover anchorEl={anchorEl} open={open} onClose={handleClose}>
-        <Box className="bg-layer-dark flex flex-col rounded-lg px-4 py-2">
-          <Box onClick={logout}>Disconnect</Box>
+      <Popover
+        anchorEl={anchorEl}
+        id={popperId}
+        open={open}
+        onClose={handleClose}
+        slotProps={{
+          paper: {
+            sx: (t) => ({
+              border: `1px solid ${t.palette.layer.main}`,
+              transform: 'translateY(10px) !important',
+            }),
+          },
+        }}
+      >
+        <Box className="bg-layer-dark flex w-60 flex-col rounded-lg px-4 py-2">
+          {/* 主帐户 */}
+          <Box
+            key="main-account"
+            onClick={() => {
+              handleSwitchAccount({
+                index: 0,
+                name: mainAccount?.name as string,
+                isMain: true,
+              });
+            }}
+            className="main-account flex items-center justify-between gap-x-2"
+          >
+            <Box className="flex-1 flex-col gap-y-1">
+              <Box>
+                <Typography
+                  component={'span'}
+                  className="text-[12px]"
+                  sx={(t) => ({
+                    color: t.palette.text.secondary,
+                  })}
+                >
+                  Main Account
+                </Typography>
+              </Box>
+              <Box className="flex items-center gap-x-2">
+                <Typography component={'span'} className="text-[14px] font-semibold">
+                  {limitWords(mainAccount?.name as string, 6, -4)}
+                </Typography>
+                <Box
+                  className="cursor-pointer"
+                  onClick={() => handleCopyAccount(mainAccount?.name)}
+                >
+                  <IconCopy />
+                </Box>
+              </Box>
+            </Box>
+
+            {accountIndex === 0 && (
+              <Box>
+                {switchLoading[mainAccount?.name as string] ? (
+                  <CircularProgress size={16} color="primary" />
+                ) : (
+                  <IconSelected />
+                )}
+              </Box>
+            )}
+          </Box>
+
+          {/***  子帐户 */}
+          <Box className="sub-accounts">
+            <List className="flex flex-col gap-y-1">
+              {subAccounts.length > 0 ? (
+                <>
+                  {subAccounts.map((el, index) => (
+                    <ListItem
+                      className="flex cursor-pointer items-center justify-between gap-x-2 pt-0 pr-0 pb-0 pl-0"
+                      key={el.name}
+                      onClick={() =>
+                        handleSwitchAccount({ index: index + 1, name: el.name, isMain: el.isMain })
+                      }
+                    >
+                      <Box className="flex-1">
+                        <Box className="flex-col gap-y-1">
+                          <Box>
+                            <Typography
+                              component={'span'}
+                              className="text-[12px]"
+                              sx={(t) => ({
+                                color: t.palette.text.secondary,
+                              })}
+                            >
+                              Sub {index + 1}
+                            </Typography>
+                          </Box>
+                          <Box className="flex items-center">
+                            <Typography component={'span'} className="text-[12px]">
+                              {el.name}
+                            </Typography>
+                          </Box>
+                        </Box>
+                      </Box>
+                      {accountIndex === index + 1 && (
+                        <Box className="flex-none">
+                          {switchLoading[el?.name as string] ? (
+                            <CircularProgress size={16} color="primary" />
+                          ) : (
+                            <IconSelected />
+                          )}
+                        </Box>
+                      )}
+                    </ListItem>
+                  ))}
+                </>
+              ) : (
+                <ListItem className="pt-0 pr-0 pb-0 pl-0">
+                  <Box className="flex min-h-12 items-center">
+                    <Typography
+                      className="text-[12px]"
+                      sx={(t) => ({
+                        color: t.palette.text.secondary,
+                      })}
+                    >
+                      No sub-accounts added yet.
+                    </Typography>
+                  </Box>
+                </ListItem>
+              )}
+            </List>
+          </Box>
+
+          {/** add sub-account */}
+          <Box
+            className="mb-6 flex cursor-pointer items-center gap-x-2"
+            sx={(t) => ({
+              color: t.palette.text.primary,
+            })}
+          >
+            <IconAdd />
+            <Typography className="text-[12px] font-medium">Add sub account</Typography>
+          </Box>
+
+          <Divider
+            sx={() => ({
+              borderColor: `rgba(102, 102, 102, 0.3)`,
+            })}
+          />
+
+          {/** disconnect */}
+          <Box onClick={logout} className="mt-5 flex cursor-pointer items-center gap-x-2 pb-2">
+            <IconDisconnect />
+            <Typography
+              className="text-[12px] font-medium"
+              sx={(t) => ({
+                color: t.palette.primary.main,
+              })}
+            >
+              Disconnect
+            </Typography>
+          </Box>
         </Box>
       </Popover>
     </>
@@ -111,7 +333,7 @@ const AccountMenu = ({
 };
 
 export default function Header() {
-  const { connection, isLogin, accountAddress, logout } = useAccount();
+  const { connection, isLogin, accountAddress, logout, setToken } = useAccount();
   const MenuList: { label: string; to: To }[] = [
     {
       label: 'Trade',
@@ -153,7 +375,12 @@ export default function Header() {
       </Box>
       <Box className="flex items-center gap-x-6 px-4 pr-2">
         {isLogin ? (
-          <AccountMenu connection={connection} account={accountAddress} logout={logout} />
+          <AccountMenu
+            connection={connection}
+            account={accountAddress}
+            logout={logout}
+            setToken={setToken}
+          />
         ) : (
           <ConnectWalletButton />
         )}
