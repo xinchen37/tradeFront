@@ -24,7 +24,7 @@ import IconSelected from '@/assets/icons/icon-selected.svg?react';
 import IconSetting from '@/assets/icons/icon-setting.svg?react';
 import { walletConnectConfig } from '@/common';
 import ConnectWalletButton from '@/components/WalletButton';
-import { useAccount } from '@/hooks/useAccount';
+import { useAccount } from '@/hooks';
 import { useUserData } from '@/stores';
 import { limitWords } from '@/utils';
 
