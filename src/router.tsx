@@ -19,12 +19,6 @@ export const router = createBrowserRouter([
           Component: async () => (await import('@/pages/portfolio')).default,
         },
       },
-      {
-        path: '/demo',
-        lazy: {
-          Component: async () => (await import('@/pages/demo')).default,
-        },
-      },
     ],
     hydrateFallbackElement: <Loading />,
   },
