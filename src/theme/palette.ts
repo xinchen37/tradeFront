@@ -48,6 +48,7 @@ export const palette = {
   tertiary: {
     main: '#333333',
     dark: '#292929',
+    contrastText: '#FFFFFF',
   },
   success: {
     main: '#30D968',

@@ -55,6 +55,14 @@ export const theme = createTheme({
         root: {
           textTransform: 'none',
           borderRadius: 8,
+          '&.Mui-disabled': {
+            '--mui-palette-action-disabledBackground': 'var(--mui-palette-layer-main)',
+            '--mui-palette-action-disabled': 'var(--mui-palette-text-secondary)',
+          },
+          '&.Mui-disabled.MuiButton-loading': {
+            '--mui-palette-action-disabledBackground': 'var(--variant-containedBg)',
+            '--mui-palette-action-disabled': 'var(--variant-containedColor)',
+          },
         },
         sizeLarge: {
           height: '40px',
