@@ -201,7 +201,7 @@ export default function DepthChart(props: DepthChartProps) {
       };
     } else if (leftDistance < rightDistance) {
       // 左侧更近，找出右侧对应点
-      const rightX = left ? chartHalfWidth - (left.x - chartHalfWidth) : right!.x;
+      const rightX = left ? chartHalfWidth - (left.x - chartHalfWidth) : (right?.x ?? 0);
       // const rightPrice = left ?
       return {
         left,
@@ -209,7 +209,7 @@ export default function DepthChart(props: DepthChartProps) {
       };
     } else {
       // 右侧更近，找出左侧对应点
-      const leftX = right ? chartHalfWidth + (chartHalfWidth - right.x) : left!.x;
+      const leftX = right ? chartHalfWidth + (chartHalfWidth - right.x) : (left?.x ?? 0);
       return {
         left: left ? { ...left, x: leftX, price: right!.relativePrice } : null,
         right,
