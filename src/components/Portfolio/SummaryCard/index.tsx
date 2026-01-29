@@ -20,7 +20,7 @@ export default function Statistics() {
       </Box>
       <Box className="flex flex-col gap-y-2">
         <Typography variant="subtitle2" color="textSecondary">
-          Total PnL
+          14D Volume
         </Typography>
         <Typography variant="h6" className="font-medium">
           +$0.00
@@ -28,7 +28,7 @@ export default function Statistics() {
       </Box>
       <Box className="flex flex-col gap-y-2">
         <Typography variant="subtitle2" color="textSecondary">
-          Total PnL
+          Total Volume
         </Typography>
         <Typography variant="h6" className="font-medium">
           +$0.00

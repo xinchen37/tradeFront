@@ -73,16 +73,24 @@ export default function AccountInfoPanel() {
             <Typography variant="subtitle2">+0.00 (+0.00%)</Typography>
           </Box>
           <Divider className="border-[#6666664D]" />
-          {Array(3)
-            .fill(['PnL(7D)', '+0.00 (+0.00%)'])
-            .map(([k, v], i) => (
-              <Box className="flex justify-between" key={i}>
-                <Typography variant="subtitle2" color="textSecondary">
-                  {k}
-                </Typography>
-                <Typography variant="subtitle2">{v}</Typography>
-              </Box>
-            ))}
+          <Box className="flex justify-between">
+            <Typography variant="subtitle2" color="textSecondary">
+              Total Volume
+            </Typography>
+            <Typography variant="subtitle2">400.00 USD1</Typography>
+          </Box>
+          <Box className="flex justify-between">
+            <Typography variant="subtitle2" color="textSecondary">
+              Total Deposit
+            </Typography>
+            <Typography variant="subtitle2">400.00 USD1</Typography>
+          </Box>
+          <Box className="flex justify-between">
+            <Typography variant="subtitle2" color="textSecondary">
+              Total Withdraw
+            </Typography>
+            <Typography variant="subtitle2">400.00 USD1</Typography>
+          </Box>
         </Box>
       </Box>
     </Box>

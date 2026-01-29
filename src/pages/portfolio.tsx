@@ -28,7 +28,7 @@ export default function Portfolio() {
           <p>当前用户数量: {userListData.length}</p>
         </Box>
       ) : (
-        'why'
+        'null'
       )}
       <Box className="border-layer flex items-end justify-between gap-y-2 rounded-2xl border p-6">
         <Statistics />
