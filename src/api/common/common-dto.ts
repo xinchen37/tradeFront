@@ -15,9 +15,9 @@ export interface CommonPerpSymbolResponse {
   showSymbol: string; //	交易对展示名称
   tradeCoinId: string; //	交易币种id
   settleCoinId: string; //	结算币种id
-  priceDecimal: string; //	价格精度
-  quantityDecimal: string; //	数量精度
-  amountDecimal: string; //amount精度
+  priceDecimal: number; //	价格精度
+  quantityDecimal: number; //	数量精度
+  amountDecimal: number; //amount精度
   categoryIds: string; //	分类id列表，多个,隔开
   maxWayPosition: string; //	单向最大持仓数量
   tariffInterestRate: string; //	资金费利率%

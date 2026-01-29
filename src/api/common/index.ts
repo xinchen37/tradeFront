@@ -29,7 +29,7 @@ const prefix = '/api/common';
  * @description 获取交易对所有分类
  */
 export const commonClassifyAll = () => {
-  return http.get<CommonClassifyAllResponse>(`${prefix}/pub/perp-symbol/classify/all`);
+  return http.get<CommonClassifyAllResponse[]>(`${prefix}/pub/perp-symbol/classify/all`);
 };
 
 /**
@@ -38,7 +38,7 @@ export const commonClassifyAll = () => {
  * @description 获取所有交易对列表
  */
 export const commonPerpSymbolList = () => {
-  return http.get<CommonPerpSymbolResponse>(`${prefix}/pub/perp-symbol/list`);
+  return http.get<CommonPerpSymbolResponse[]>(`${prefix}/pub/perp-symbol/list`);
 };
 
 /**

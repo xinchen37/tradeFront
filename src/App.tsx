@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { RouterProvider } from 'react-router';
 
 import { GlobalStyles, StyledEngineProvider, ThemeProvider } from '@mui/material';
@@ -10,12 +11,19 @@ import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { WagmiProvider } from 'wagmi';
 
 import { config } from '@/common';
+import { useInitialize } from '@/hooks/useInitialize';
 import { router } from '@/router.tsx';
 import { theme } from '@/theme/mui-theme';
 
 const queryClient = new QueryClient();
 
 export default function App() {
+  const { initialize } = useInitialize();
+
+  useEffect(() => {
+    initialize();
+  }, [initialize]);
+
   return (
     <QueryClientProvider client={queryClient}>
       <WagmiProvider config={config}>
