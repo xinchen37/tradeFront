@@ -4,8 +4,13 @@ import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
+import { useAccount } from '@/hooks/useAccount';
+import { limitWords } from '@/utils';
 
 export default function AccountInfoPanel() {
+  // const { connection, isLogin, accountAddress, logout } = useAccount();
+  const { accountAddress } = useAccount();
+
   return (
     <Box className="flex w-[480px] flex-col gap-y-6 p-6">
       <Box className="flex justify-between">
@@ -24,7 +29,7 @@ export default function AccountInfoPanel() {
           </Typography>
         </Box>
         <Button size="small" color="tertiary">
-          0x1158...5422
+          {limitWords(accountAddress as string, 6, -4)}
           <Box className="ml-1 flex h-4 w-4 items-center justify-center">
             <IconChevronOutline />
           </Box>
@@ -49,16 +54,24 @@ export default function AccountInfoPanel() {
       <Divider className="border-[#6666664D]" />
       <Box>
         <Box className="flex flex-col gap-y-4">
-          {Array(3)
-            .fill(['PnL(7D)', '+0.00 (+0.00%)'])
-            .map(([k, v], i) => (
-              <Box className="flex justify-between" key={i}>
-                <Typography variant="subtitle2" color="textSecondary">
-                  {k}
-                </Typography>
-                <Typography variant="subtitle2">{v}</Typography>
-              </Box>
-            ))}
+          <Box className="flex justify-between">
+            <Typography variant="subtitle2" color="textSecondary">
+              PnL(7D)
+            </Typography>
+            <Typography variant="subtitle2">+0.00 (+0.00%)</Typography>
+          </Box>
+          <Box className="flex justify-between">
+            <Typography variant="subtitle2" color="textSecondary">
+              Volume(7D)
+            </Typography>
+            <Typography variant="subtitle2">+0.00 (+0.00%)</Typography>
+          </Box>
+          <Box className="flex justify-between">
+            <Typography variant="subtitle2" color="textSecondary">
+              Volume(14D)
+            </Typography>
+            <Typography variant="subtitle2">+0.00 (+0.00%)</Typography>
+          </Box>
           <Divider className="border-[#6666664D]" />
           {Array(3)
             .fill(['PnL(7D)', '+0.00 (+0.00%)'])
