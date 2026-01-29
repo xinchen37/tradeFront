@@ -25,7 +25,7 @@
     "@tanstack/react-query-devtools": "^5.91.2",
     "ahooks": "^3.9.6",
     "axios": "^1.13.4",
-    "charting_library": "file:public/charting_library_v29_1_0",
+    "charting_library": "file:./public/charting_library_v29_1_0",
     "dayjs": "^1.11.19",
     "decimal.js": "^10.6.0",
     "echarts-for-react": "^3.0.6",
