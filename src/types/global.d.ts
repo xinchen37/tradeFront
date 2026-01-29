@@ -6,3 +6,8 @@ interface ImportMetaEnv {
   SOJU_APP_API_BASEURL: string;
   SOJU_APP_TAG: string;
 }
+
+interface ServerError {
+  code: number;
+  msg: string;
+}
