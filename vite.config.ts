@@ -4,7 +4,7 @@ import path from 'path';
 import { defineConfig } from 'vite';
 import svgr from 'vite-plugin-svgr';
 
-const target = ``;
+const target = `https://soju-dev-front.citik.xyz`;
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
