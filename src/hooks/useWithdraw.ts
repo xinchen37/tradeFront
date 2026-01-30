@@ -165,18 +165,12 @@ export const useWithdrawAsset = () => {
   }, [chainCoinList]);
 
   // 默认第一个链
-  const firstChain = useMemo(() => {
-    return withdrawList[0];
+  const withdrawFirstChain = useMemo(() => {
+    return withdrawList[0] ?? {};
   }, [withdrawList]);
-
-  // 默认第一个链的第一个币种
-  const firstCoin = useMemo(() => {
-    return firstChain.chainCoinList[0];
-  }, [firstChain]);
 
   return {
     withdrawList,
-    firstChain,
-    firstCoin,
+    withdrawFirstChain,
   };
 };

@@ -116,18 +116,12 @@ export const useDepositAsset = () => {
   }, [chainCoinList]);
 
   // 默认第一个链
-  const firstChain = useMemo(() => {
-    return depositList[0];
+  const depositFirstChain = useMemo(() => {
+    return depositList[0] ?? {};
   }, [depositList]);
-
-  // 默认第一个链的第一个币种
-  const firstCoin = useMemo(() => {
-    return firstChain.chainCoinList[0];
-  }, [firstChain]);
 
   return {
     depositList,
-    firstChain,
-    firstCoin,
+    depositFirstChain,
   };
 };
