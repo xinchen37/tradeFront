@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { erc20Abi, parseUnits } from 'viem';
 import type { Address } from 'viem';
@@ -7,6 +7,7 @@ import { useSwitchChain } from 'wagmi';
 import DepositWithdrawAbi from '@/abi/DepositWithdraw.json';
 import type { chainCoinListInfo } from '@/api/common/common-dto';
 import { useContract } from '@/hooks/useContract';
+import { useChainCoinList } from '@/stores';
 import { signExpire } from '@/utils';
 import { Decimal } from '@/utils';
 
@@ -95,5 +96,38 @@ export const useDeposit = () => {
   return {
     approveErc20,
     handlerDepositContract,
+  };
+};
+
+export const useDepositAsset = () => {
+  const { chainCoinList } = useChainCoinList();
+
+  const depositList = useMemo(() => {
+    const list = chainCoinList
+      .map((item) => {
+        const chainCoinList = item.chainCoinList.filter((el) => el.canDeposit);
+        return {
+          ...item,
+          chainCoinList,
+        };
+      })
+      .filter((item) => item.chainCoinList.length > 0);
+    return list;
+  }, [chainCoinList]);
+
+  // 默认第一个链
+  const firstChain = useMemo(() => {
+    return depositList[0];
+  }, [depositList]);
+
+  // 默认第一个链的第一个币种
+  const firstCoin = useMemo(() => {
+    return firstChain.chainCoinList[0];
+  }, [firstChain]);
+
+  return {
+    depositList,
+    firstChain,
+    firstCoin,
   };
 };

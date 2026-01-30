@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { tryit } from 'radash';
 import { erc20Abi, formatUnits } from 'viem';
@@ -9,6 +9,7 @@ import DepositWithdrawAbi from '@/abi/DepositWithdraw.json';
 import { bizWithdraw } from '@/api/biz';
 import type { chainCoinListInfo } from '@/api/common/common-dto';
 import { useContract } from '@/hooks/useContract';
+import { useChainCoinList } from '@/stores';
 import { Decimal, signExpire, unpackEIP712 } from '@/utils';
 
 type WithdrawProps = {
@@ -144,5 +145,38 @@ export const useWithdraw = () => {
 
   return {
     handlerWithdraw,
+  };
+};
+
+export const useWithdrawAsset = () => {
+  const { chainCoinList } = useChainCoinList();
+
+  const withdrawList = useMemo(() => {
+    const list = chainCoinList
+      .map((item) => {
+        const chainCoinList = item.chainCoinList.filter((el) => el.canWithdraw);
+        return {
+          ...item,
+          chainCoinList,
+        };
+      })
+      .filter((item) => item.chainCoinList.length > 0);
+    return list;
+  }, [chainCoinList]);
+
+  // 默认第一个链
+  const firstChain = useMemo(() => {
+    return withdrawList[0];
+  }, [withdrawList]);
+
+  // 默认第一个链的第一个币种
+  const firstCoin = useMemo(() => {
+    return firstChain.chainCoinList[0];
+  }, [firstChain]);
+
+  return {
+    withdrawList,
+    firstChain,
+    firstCoin,
   };
 };
