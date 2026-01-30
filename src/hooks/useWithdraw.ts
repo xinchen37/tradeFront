@@ -14,7 +14,7 @@ import { Decimal, signExpire, unpackEIP712 } from '@/utils';
 type WithdrawProps = {
   coinInfo: chainCoinListInfo;
   amount: string;
-  proxyAddr: Address;
+  proxyAddr: Address; // 代理地址
   accountAddress: Address;
   hotWalletAddr: Address; // 热钱包地址
   chainId: number;
