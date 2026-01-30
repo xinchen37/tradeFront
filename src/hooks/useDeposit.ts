@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 
 import { erc20Abi, parseUnits } from 'viem';
 import type { Address } from 'viem';
+import { useSwitchChain } from 'wagmi';
 
 import DepositWithdrawAbi from '@/abi/DepositWithdraw.json';
 import type { chainCoinListInfo } from '@/api/common/common-dto';
@@ -28,6 +29,7 @@ type DepositParams = {
 
 export const useDeposit = () => {
   const { writeContractAsync, readContractAsync } = useContract();
+  const switchChain = useSwitchChain();
 
   // erc20 授权
   const approveErc20 = useCallback(
@@ -39,6 +41,7 @@ export const useDeposit = () => {
       tokenDecimals,
       accountAddress,
     }: ApproveParams) => {
+      await switchChain.mutateAsync({ chainId });
       const allowance = await readContractAsync({
         address: tokenAddress,
         abi: erc20Abi,
@@ -59,7 +62,7 @@ export const useDeposit = () => {
         res.wait();
       }
     },
-    [readContractAsync, writeContractAsync],
+    [readContractAsync, writeContractAsync, switchChain],
   );
 
   // 存款合约

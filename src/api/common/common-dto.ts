@@ -91,6 +91,7 @@ export interface CommonChainCoinResponse {
   chainId: string; //	链id	Long
   proxyAddr: string; //	代理合约地址
   explorerUrl: string; //	浏览器URL
+  walletAddr: string; //	热钱包地址
   chainCoinList: chainCoinListInfo[]; //	链币种列表	List
 }
 
