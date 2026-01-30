@@ -4,12 +4,12 @@ import Box from '@mui/material/Box';
 
 import {
   type ChartingLibraryWidgetOptions,
-  // type LanguageCode,
+  type LanguageCode,
   type ResolutionString,
   widget,
 } from 'charting_library';
-import { UDFCompatibleDatafeed } from 'charting_library/datafeeds/udf';
 
+import { datafeed } from '@/lib/tradingview/datafeed';
 import { theme } from '@/theme/mui-theme';
 
 import genCustomCssUrl from './genCustomCss';
@@ -34,37 +34,20 @@ export interface ChartContainerProps {
 function Trade() {
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
-  const defaultProps: Omit<ChartContainerProps, 'container'> = {
-    symbol: 'AAPL',
-    interval: 'D' as ResolutionString,
-    datafeedUrl: 'https://demo_feed.tradingview.com',
-    libraryPath: 'charting_library_v29_1_0/charting_library/',
-    chartsStorageUrl: 'https://saveload.tradingview.com',
-    chartsStorageApiVersion: '1.1',
-    clientId: 'tradingview.com',
-    userId: 'public_user_id',
-    fullscreen: false,
-    autosize: true,
-    studiesOverrides: {},
-  };
-
   useEffect(() => {
     const custom_css_url = genCustomCssUrl(theme);
     const widgetOptions: ChartingLibraryWidgetOptions = {
-      symbol: defaultProps.symbol as string,
-      datafeed: new UDFCompatibleDatafeed(defaultProps.datafeedUrl),
-      interval: defaultProps.interval,
+      symbol: 'BTC-USD1',
+
+      datafeed,
+      interval: 'D' as ResolutionString,
       container: chartContainerRef.current!,
-      library_path: defaultProps.libraryPath as string,
+      library_path: 'charting_library_v29_1_0/charting_library/',
       theme: 'dark',
-      locale: 'en',
+      locale: 'en' as LanguageCode,
       enabled_features: ['study_templates'],
-      charts_storage_url: defaultProps.chartsStorageUrl,
-      charts_storage_api_version: defaultProps.chartsStorageApiVersion,
-      client_id: defaultProps.clientId,
-      user_id: defaultProps.userId,
-      fullscreen: defaultProps.fullscreen,
-      autosize: defaultProps.autosize,
+      fullscreen: false,
+      autosize: true,
       custom_font_family: theme.typography.fontFamily,
       custom_css_url,
       disabled_features: [
@@ -126,23 +109,23 @@ function Trade() {
 
     const tvWidget = new widget(widgetOptions);
 
-    tvWidget.onChartReady(() => {
-      tvWidget.headerReady().then(() => {
-        const button = tvWidget.createButton();
-        button.setAttribute('title', 'Click to show a notification popup');
-        button.classList.add('apply-common-tooltip');
-        button.addEventListener('click', () =>
-          tvWidget.showNoticeDialog({
-            title: 'Notification',
-            body: 'TradingView Charting Library API works correctly',
-            callback: () => {
-              console.log('Noticed!');
-            },
-          }),
-        );
-        button.innerHTML = 'Check API';
-      });
-    });
+    // tvWidget.onChartReady(() => {
+    //   tvWidget.headerReady().then(() => {
+    //     const button = tvWidget.createButton();
+    //     button.setAttribute('title', 'Click to show a notification popup');
+    //     button.classList.add('apply-common-tooltip');
+    //     button.addEventListener('click', () =>
+    //       tvWidget.showNoticeDialog({
+    //         title: 'Notification',
+    //         body: 'TradingView Charting Library API works correctly',
+    //         callback: () => {
+    //           console.log('Noticed!');
+    //         },
+    //       }),
+    //     );
+    //     button.innerHTML = 'Check API';
+    //   });
+    // });
 
     return () => {
       tvWidget.remove();
