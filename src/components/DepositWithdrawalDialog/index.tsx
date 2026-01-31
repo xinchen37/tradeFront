@@ -19,7 +19,7 @@ import { useAccount } from '@/hooks';
 import { useBalance } from '@/hooks/useBalance';
 import { useDepositAsset } from '@/hooks/useDeposit';
 import { useWithdrawAsset } from '@/hooks/useWithdraw';
-import { formatNumber } from '@/utils';
+import { Decimal, formatNumber } from '@/utils';
 
 function StyledTabs({
   tabs,
@@ -152,6 +152,14 @@ export default function DepositWithdrawalDialog({ type, ...props }: Props) {
   const [balance, setBalance] = useState<string | null>(null);
   const [balanceLoading, setBalanceLoading] = useState(false);
 
+  // 最大值
+  const handlerMax = useCallback(() => {
+    if (!!balance && Decimal(balance).gt(0)) {
+      setAmount(balance);
+    }
+  }, [balance]);
+
+  // 获取余额
   const updateBalance = useCallback(
     async ({ chainId }: { chainId: number }) => {
       setBalanceLoading(true);
@@ -171,6 +179,7 @@ export default function DepositWithdrawalDialog({ type, ...props }: Props) {
   useEffect(() => {
     if (type) {
       setCurTabIndex(TabList[type]);
+      setAmount('');
     }
   }, [type]);
 
@@ -240,7 +249,12 @@ export default function DepositWithdrawalDialog({ type, ...props }: Props) {
           slotProps={{
             input: {
               endAdornment: (
-                <Typography variant="subtitle2" color="primary" className="cursor-pointer">
+                <Typography
+                  variant="subtitle2"
+                  color="primary"
+                  className="cursor-pointer"
+                  onClick={handlerMax}
+                >
                   Max
                 </Typography>
               ),
