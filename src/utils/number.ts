@@ -1,6 +1,25 @@
 import Decimal from 'decimal.js';
 
+import type { InputNumberFormat } from '@/types/common';
+
 Decimal.set({ precision: 30, rounding: Decimal.ROUND_DOWN });
+
+/**
+ * toFixed
+ * @param value
+ * @param opts
+ * @returns
+ */
+export const toFixed = (
+  value: string | number,
+  opts?: { decimals?: number; fixedDecimals?: boolean; rounding?: 'down' | 'up' },
+) => {
+  const { decimals = 2, fixedDecimals = true, rounding = 'down' } = opts ?? {};
+  if (new Decimal(value).isNaN() || new Decimal(value).isZero()) return '0';
+  const roundingMode = rounding === 'down' ? Decimal.ROUND_DOWN : Decimal.ROUND_UP;
+  const amt = new Decimal(value).toFixed(decimals, roundingMode);
+  return fixedDecimals ? amt : amt.replace(/\.?0+$/, '');
+};
 
 /**
  * 输入的必须为整数或者小数，小数在指定精度
@@ -22,6 +41,26 @@ export const inputFixedNumber = (value: string, precision: number) => {
   } else {
     return '';
   }
+};
+
+/**
+ * input 输入 number 格式化
+ * @param value
+ * @param opts
+ * @returns
+ */
+export const inputNumberFormat = (value: string | number, opts: InputNumberFormat) => {
+  const { min, max, decimals = 2 } = opts;
+  // 非法输入直接返回空字符串（适合输入框场景）
+  if (value === '' || value === null || value === undefined) return '';
+  const val = inputFixedNumber(`${value}`, decimals);
+  if (max && Decimal(val).gt(max)) {
+    return toFixed(max, { decimals, fixedDecimals: false });
+  }
+  if (min && Decimal(val).lt(min)) {
+    return toFixed(min, { decimals, fixedDecimals: false });
+  }
+  return val;
 };
 
 /**
