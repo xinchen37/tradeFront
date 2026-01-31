@@ -7,11 +7,11 @@ import type { CommonChainCoinResponse } from '@/api/common/common-dto';
 // 获取链及链币种列表
 type ChainCoinList = {
   chainCoinList: CommonChainCoinResponse[];
-  setChainCoinList: () => Promise<void>;
+  updateChainCoinList: () => Promise<void>;
 };
 export const useChainCoinList = create<ChainCoinList>()((set) => ({
   chainCoinList: [],
-  setChainCoinList: async () => {
+  updateChainCoinList: async () => {
     const [err, res] = await tryit(commonChainCoinList)();
     if (err) return;
     set({ chainCoinList: res.data });

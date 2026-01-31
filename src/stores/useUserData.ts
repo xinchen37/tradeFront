@@ -9,7 +9,7 @@ interface UserData {
   token: string | null;
   accountList: CommonUserListResponse[]; // 帐户列表
   setToken: (token: string | null) => void;
-  setAccountList: () => Promise<void>;
+  updateAccountList: () => Promise<void>;
   reset: () => void;
 }
 export const useUserData = create<UserData>()(
@@ -18,7 +18,7 @@ export const useUserData = create<UserData>()(
       token: null,
       accountList: [],
       setToken: (token) => set({ token }),
-      setAccountList: async () => {
+      updateAccountList: async () => {
         const [err, res] = await tryit(commonUserList)();
         if (err) return;
         set({ accountList: res.data });
