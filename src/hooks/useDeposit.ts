@@ -67,7 +67,7 @@ export const useDeposit = () => {
   );
 
   // 存款合约
-  const handlerDepositContract = useCallback(
+  const handlerDeposit = useCallback(
     async ({ coinInfo, amount, proxyAddr, accountAddress, chainId }: DepositParams) => {
       const chainDecimal = Number(coinInfo.chainDecimal);
       await approveErc20({
@@ -95,7 +95,7 @@ export const useDeposit = () => {
 
   return {
     approveErc20,
-    handlerDepositContract,
+    handlerDeposit,
   };
 };
 

@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import { tryit } from 'radash';
 import { erc20Abi, formatUnits } from 'viem';
@@ -6,7 +6,8 @@ import type { Address } from 'viem';
 import { useSignMessage, useSwitchChain } from 'wagmi';
 
 import DepositWithdrawAbi from '@/abi/DepositWithdraw.json';
-import { bizWithdraw } from '@/api/biz';
+import { bizWithdraw, bizWithdrawLimitInfo } from '@/api/biz';
+import type { BizWithdrawLimitInfoRequest, BizWithdrawLimitInfoResponse } from '@/api/biz/biz-dto';
 import type { chainCoinListInfo } from '@/api/common/common-dto';
 import { useContract } from '@/hooks/useContract';
 import { useChainCoinList } from '@/stores';
@@ -25,6 +26,10 @@ type HotBalanceParams = Omit<WithdrawProps, 'amount' | 'proxyAddr' | 'accountAdd
 
 export const useWithdraw = () => {
   const { writeContractAsync, readContractAsync } = useContract();
+
+  const [withdrawLimitInfo, setWithdrawLimitInfo] = useState<BizWithdrawLimitInfoResponse | null>(
+    null,
+  );
 
   const switchChain = useSwitchChain();
 
@@ -61,6 +66,15 @@ export const useWithdraw = () => {
     },
     [getChainHotWalletBalance],
   );
+
+  const geiWithdrawLimitInfo = useCallback(async (params: BizWithdrawLimitInfoRequest) => {
+    const [err, res] = await tryit(bizWithdrawLimitInfo)(params);
+    if (err) setWithdrawLimitInfo(null);
+
+    if (res?.data) {
+      setWithdrawLimitInfo(res.data);
+    }
+  }, []);
 
   // 提币
   const handlerWithdraw = useCallback(
@@ -145,6 +159,8 @@ export const useWithdraw = () => {
 
   return {
     handlerWithdraw,
+    geiWithdrawLimitInfo,
+    withdrawLimitInfo,
   };
 };
 

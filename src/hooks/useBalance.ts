@@ -5,6 +5,8 @@ import type { Address } from 'viem';
 import { useConfig } from 'wagmi';
 import { getBalance } from 'wagmi/actions';
 
+import { bizAssetBalances } from '@/api/biz';
+import type { BizAssetBalancesRequest } from '@/api/biz/biz-dto';
 import { useContract } from '@/hooks/useContract';
 
 export const useBalance = () => {
@@ -56,8 +58,17 @@ export const useBalance = () => {
     [config],
   );
 
+  /**
+   *  获取交易余额信息
+   */
+  const getPerpBalance = useCallback(async (params: BizAssetBalancesRequest) => {
+    const info = await bizAssetBalances(params);
+    return info;
+  }, []);
+
   return {
     getTokenBalance,
     getChainBalance,
+    getPerpBalance,
   };
 };

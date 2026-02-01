@@ -11,6 +11,7 @@ import Popover from '@mui/material/Popover';
 import type { UseConnectionReturnType } from 'wagmi';
 
 import { commonUserChangeUser } from '@/api/common';
+import type { CommonUserListResponse } from '@/api/common/common-dto';
 import IconAdd from '@/assets/icons/icon-add.svg?react';
 import IconBell from '@/assets/icons/icon-bell.svg?react';
 import IconBrandLabel from '@/assets/icons/icon-brand-label.svg?react';
@@ -133,12 +134,12 @@ const AccountMenu = ({
 
   // 当前主账户
   const mainAccount = useMemo(() => {
-    return accountList?.find((item) => item.isMain);
+    return accountList?.find((item) => item.isMain) || ({} as CommonUserListResponse);
   }, [accountList]);
 
   // 子账户集合
   const subAccounts = useMemo(() => {
-    return accountList?.filter((item) => !item.isMain);
+    return accountList?.filter((item) => !item.isMain) || [];
   }, [accountList]);
 
   const open = useMemo(() => Boolean(anchorEl), [anchorEl]);

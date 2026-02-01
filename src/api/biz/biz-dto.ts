@@ -15,7 +15,7 @@ export interface BizWithdrawResponse {
 }
 
 export interface BizWithdrawLimitInfoRequest {
-  coinId: string; //	币种id
+  coin: string; //	币种
   networkId: string; //网络id
 }
 
