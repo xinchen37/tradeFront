@@ -327,6 +327,7 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
         reset();
         setValue('amount', '');
         clearErrors();
+        setCurTabIndex(0);
         onClose?.();
       }}
       footer={Object.entries(TabList).map(([label, value]) =>

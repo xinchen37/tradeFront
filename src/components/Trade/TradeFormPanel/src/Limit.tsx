@@ -1,5 +1,4 @@
-import { useState } from 'react';
-
+// import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
@@ -12,16 +11,12 @@ import Typography from '@mui/material/Typography';
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import IconClearTextField from '@/assets/icons/icon-clear-text-field.svg?react';
 import ClearableTextField from '@/components/ClearableTextField';
-import DepositWithdrawalDialog from '@/components/DepositWithdrawalDialog';
+import { DepositBtn, WithdrawalBtn } from '@/components/DepositWithdrawalDialog/Button';
 import LeverageSlider from '@/components/LeverageSlider';
 import WalletButton from '@/components/WalletButton';
 
 export default function Limit() {
   const isConnected = true;
-
-  const [showDepositWithdrawalDialog, setShowDepositWithdrawalDialog] = useState(false);
-
-  const [type, setType] = useState(0);
 
   return (
     <>
@@ -182,26 +177,8 @@ export default function Limit() {
           <Box className="flex justify-between">
             <Typography variant="button">account</Typography>
             <Box className="flex gap-x-2">
-              <Button
-                size="small"
-                color="secondary"
-                onClick={() => {
-                  setShowDepositWithdrawalDialog(true);
-                  setType(0);
-                }}
-              >
-                Deposit
-              </Button>
-              <Button
-                size="small"
-                color="tertiary"
-                onClick={() => {
-                  setShowDepositWithdrawalDialog(true);
-                  setType(1);
-                }}
-              >
-                withdraw
-              </Button>
+              <DepositBtn />
+              <WithdrawalBtn />
             </Box>
           </Box>
           <Box className="flex justify-between">
@@ -260,11 +237,6 @@ export default function Limit() {
           </Box>
         </Box>
       </Box>
-      <DepositWithdrawalDialog
-        open={showDepositWithdrawalDialog}
-        type={type === 0 ? 'Deposit' : 'Withdraw'}
-        onClose={() => setShowDepositWithdrawalDialog(false)}
-      />
     </>
   );
 }
