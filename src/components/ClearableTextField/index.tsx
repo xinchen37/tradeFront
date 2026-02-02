@@ -8,7 +8,7 @@ import IconClearTextField from '@/assets/icons/icon-clear-text-field.svg?react';
 import type { InputNumberFormat } from '@/types/common';
 import { inputNumberFormat } from '@/utils';
 
-type Props = {
+export type Props = {
   onChange?: (v: string) => void;
   numberOpts?: InputNumberFormat;
 } & Omit<TextFieldProps<'outlined'>, 'variant' | 'onChange'>;
