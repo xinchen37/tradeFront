@@ -37,7 +37,7 @@ const TradeInput = ({ select, priceMenu, children, ...props }: TradeInputProps) 
                       {priceMenu?.midText || 'Mid'}
                     </Typography>
                     <Divider className="border-layer h-3" orientation="vertical" />
-                    <Typography className="font-medium">{priceMenu?.symbol || 'BTC'}</Typography>
+                    <Typography className="font-medium">{priceMenu?.symbol}</Typography>
                   </Box>
                 )}
 
