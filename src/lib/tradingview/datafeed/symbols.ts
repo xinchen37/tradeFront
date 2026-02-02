@@ -34,11 +34,11 @@ const resolveSymbol: IDatafeedChartApi['resolveSymbol'] = (symbolName, onResolve
         volume_precision: resolvedSymbol.priceDecimal,
       });
     } else {
-      throw Error('not found.');
+      throw 'not found.';
     }
   } catch (error) {
     console.log('error:', error);
-    onError('resolve symbol failed.');
+    onError(error as string);
   }
 };
 
