@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
+import { useNavigate, useParams } from 'react-router';
 
 import Box from '@mui/material/Box';
 
@@ -14,35 +15,24 @@ import { theme } from '@/theme/mui-theme';
 
 import genCustomCssUrl from './genCustomCss';
 
-export interface ChartContainerProps {
-  symbol: ChartingLibraryWidgetOptions['symbol'];
-  interval: ChartingLibraryWidgetOptions['interval'];
-
-  // BEWARE: no trailing slash is expected in feed URL
-  datafeedUrl: string;
-  libraryPath: ChartingLibraryWidgetOptions['library_path'];
-  chartsStorageUrl: ChartingLibraryWidgetOptions['charts_storage_url'];
-  chartsStorageApiVersion: ChartingLibraryWidgetOptions['charts_storage_api_version'];
-  clientId: ChartingLibraryWidgetOptions['client_id'];
-  userId: ChartingLibraryWidgetOptions['user_id'];
-  fullscreen: ChartingLibraryWidgetOptions['fullscreen'];
-  autosize: ChartingLibraryWidgetOptions['autosize'];
-  studiesOverrides: ChartingLibraryWidgetOptions['studies_overrides'];
-  container: ChartingLibraryWidgetOptions['container'];
-}
-
 function Trade() {
+  const { symbol } = useParams();
+  const navigate = useNavigate();
+
+  if (!symbol) {
+    navigate({ pathname: '/trade/BTC-USD1' }, { replace: true });
+  }
+
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const custom_css_url = genCustomCssUrl(theme);
     const widgetOptions: ChartingLibraryWidgetOptions = {
-      symbol: 'BTC-USD1',
-
+      symbol: symbol ?? 'BTC-USD1',
       datafeed,
       interval: 'D' as ResolutionString,
       container: chartContainerRef.current!,
-      library_path: 'charting_library_v29_1_0/charting_library/',
+      library_path: '/charting_library_v29_1_0/charting_library/',
       theme: 'dark',
       locale: 'en' as LanguageCode,
       enabled_features: ['study_templates'],
@@ -108,24 +98,6 @@ function Trade() {
     };
 
     const tvWidget = new widget(widgetOptions);
-
-    // tvWidget.onChartReady(() => {
-    //   tvWidget.headerReady().then(() => {
-    //     const button = tvWidget.createButton();
-    //     button.setAttribute('title', 'Click to show a notification popup');
-    //     button.classList.add('apply-common-tooltip');
-    //     button.addEventListener('click', () =>
-    //       tvWidget.showNoticeDialog({
-    //         title: 'Notification',
-    //         body: 'TradingView Charting Library API works correctly',
-    //         callback: () => {
-    //           console.log('Noticed!');
-    //         },
-    //       }),
-    //     );
-    //     button.innerHTML = 'Check API';
-    //   });
-    // });
 
     return () => {
       tvWidget.remove();
