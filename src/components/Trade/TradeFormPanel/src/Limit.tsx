@@ -1,18 +1,14 @@
 // import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Divider from '@mui/material/Divider';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
-import Typography from '@mui/material/Typography';
 
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
-import IconClearTextField from '@/assets/icons/icon-clear-text-field.svg?react';
-import ClearableTextField from '@/components/ClearableTextField';
-import { DepositBtn, WithdrawalBtn } from '@/components/DepositWithdrawalDialog/Button';
 import LeverageSlider from '@/components/LeverageSlider';
+import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
 
 export default function Limit() {
@@ -20,9 +16,9 @@ export default function Limit() {
 
   return (
     <>
-      <Box component={FormControl} className="flex flex-1 flex-col">
-        <Box className="flex flex-1 flex-col gap-y-4 p-4">
-          <Box className="flex justify-stretch gap-x-2">
+      <Box component={FormControl} className="flex flex-col">
+        <Box className="flex flex-col gap-y-4 py-4">
+          {/* <Box className="flex justify-stretch gap-x-2">
             <Button color="tertiary" size="small" className="flex-1">
               Cross
             </Button>
@@ -32,9 +28,9 @@ export default function Limit() {
             <Button color="tertiary" size="small" className="flex-1">
               One-way
             </Button>
-          </Box>
+          </Box> */}
           <Box className="flex flex-col gap-y-2">
-            <Box className="flex gap-x-1">
+            {/* <Box className="flex gap-x-1">
               <Typography variant="body3" className="text-text-secondary font-medium">
                 Available:
               </Typography>
@@ -42,36 +38,9 @@ export default function Limit() {
                 100 USD1
               </Typography>
               <IconClearTextField className="rotate-45 cursor-pointer" />
-            </Box>
-            <ClearableTextField
-              label="Price"
-              slotProps={{
-                input: {
-                  endAdornment: (
-                    <Box className="inline-flex items-center gap-x-2">
-                      <Typography color="primary" className="cursor-pointer font-medium">
-                        Mid
-                      </Typography>
-                      <Divider className="border-layer h-3" orientation="vertical" />
-                      <Typography className="font-medium">USD1</Typography>
-                    </Box>
-                  ),
-                },
-              }}
-            />
-            <ClearableTextField
-              label="Qty"
-              slotProps={{
-                input: {
-                  endAdornment: (
-                    <Box className="inline-flex cursor-pointer items-center gap-x-2">
-                      <Typography className="font-medium">BTC</Typography>
-                      <IconChevronOutline />
-                    </Box>
-                  ),
-                },
-              }}
-            />
+            </Box> */}
+            <TradeInput label="Price" />
+            <TradeInput label="Qty" />
           </Box>
           <Box className="flex flex-col">
             <LeverageSlider
@@ -98,7 +67,26 @@ export default function Limit() {
                 <IconChevronOutline />
               </Box>
             </Box>
-            <Box className="flex justify-between">
+            {/**  TP/SL  */}
+            <Box className="mt-2 flex flex-col gap-y-4">
+              <Box className="flex gap-x-4">
+                <Box className="flex-1">
+                  <TradeInput label="TP Trigger Price" />
+                </Box>
+                <Box className="w-[36%] flex-none">
+                  <TradeInput label="Gain" />
+                </Box>
+              </Box>
+              <Box className="flex gap-x-4">
+                <Box className="flex-1">
+                  <TradeInput label="SL Trigger Price" />
+                </Box>
+                <Box className="w-[36%] flex-none">
+                  <TradeInput label="Gain" />
+                </Box>
+              </Box>
+            </Box>
+            <Box className="mt-4 flex justify-between gap-x-4">
               {!isConnected ? (
                 <WalletButton size="large" fullWidth />
               ) : (
@@ -111,128 +99,6 @@ export default function Limit() {
                   </Button>
                 </>
               )}
-            </Box>
-          </Box>
-          <Box className="flex flex-col gap-y-4 py-4">
-            <Box className="flex justify-between">
-              <Typography variant="subtitle2" color="textSecondary">
-                Margin
-              </Typography>
-              <Box className="flex gap-x-1">
-                <Typography variant="subtitle2" color="long">
-                  -
-                </Typography>
-                <Typography variant="subtitle2">/</Typography>
-                <Typography variant="subtitle2" color="short">
-                  -
-                </Typography>
-              </Box>
-            </Box>
-            <Box className="flex justify-between">
-              <Typography variant="subtitle2" color="textSecondary">
-                Max
-              </Typography>
-              <Box className="flex gap-x-1">
-                <Typography variant="subtitle2" color="long">
-                  -
-                </Typography>
-                <Typography variant="subtitle2">/</Typography>
-                <Typography variant="subtitle2" color="short">
-                  -
-                </Typography>
-              </Box>
-            </Box>
-            <Box className="flex justify-between">
-              <Typography variant="subtitle2" color="textSecondary">
-                Liq. Price
-              </Typography>
-              <Box className="flex gap-x-1">
-                <Typography variant="subtitle2" color="long">
-                  -
-                </Typography>
-                <Typography variant="subtitle2">/</Typography>
-                <Typography variant="subtitle2" color="short">
-                  -
-                </Typography>
-              </Box>
-            </Box>
-            <Box className="flex justify-between">
-              <Typography variant="subtitle2" color="textSecondary">
-                Fee Rate
-              </Typography>
-              <Box className="flex gap-x-1">
-                <Typography variant="subtitle2" color="long">
-                  -
-                </Typography>
-                <Typography variant="subtitle2">/</Typography>
-                <Typography variant="subtitle2" color="short">
-                  -
-                </Typography>
-              </Box>
-            </Box>
-          </Box>
-        </Box>
-        <Divider />
-        <Box className="flex shrink-0 basis-[277px] flex-col gap-y-4 p-4">
-          <Box className="flex justify-between">
-            <Typography variant="button">account</Typography>
-            <Box className="flex gap-x-2">
-              <DepositBtn />
-              <WithdrawalBtn />
-            </Box>
-          </Box>
-          <Box className="flex justify-between">
-            <Typography variant="subtitle2" color="textSecondary">
-              Total Equity
-            </Typography>
-            <Box className="flex gap-x-1">
-              <Typography variant="subtitle2" color="long">
-                -
-              </Typography>
-            </Box>
-          </Box>
-          <Box className="flex justify-between">
-            <Typography variant="subtitle2" color="textSecondary">
-              Fee Rate
-            </Typography>
-            <Box className="flex gap-x-1">
-              <Typography variant="subtitle2" color="long">
-                -
-              </Typography>
-            </Box>
-          </Box>
-          <Divider className="border-[#6666664D]" />
-          <Box className="flex justify-between">
-            <Typography variant="button">Margin</Typography>
-          </Box>
-          <Box className="flex justify-between">
-            <Typography variant="subtitle2" color="textSecondary">
-              Fee Rate
-            </Typography>
-            <Box className="flex gap-x-1">
-              <Typography variant="subtitle2" color="long">
-                -
-              </Typography>
-            </Box>
-          </Box>
-          <Box className="flex justify-between">
-            <Typography variant="subtitle2" color="textSecondary">
-              Fee Rate
-            </Typography>
-            <Box className="flex gap-x-1">
-              <Typography variant="subtitle2" color="long">
-                -
-              </Typography>
-            </Box>
-          </Box>
-          <Box className="flex justify-between">
-            <Typography variant="subtitle2" color="textSecondary">
-              Fee Rate
-            </Typography>
-            <Box className="flex gap-x-1">
-              <Typography variant="subtitle2" color="long">
-                -
-              </Typography>
             </Box>
           </Box>
         </Box>

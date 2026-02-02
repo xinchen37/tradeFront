@@ -16,15 +16,23 @@ type TradeInputProps = {
   };
   priceMenu?: {
     midText: string;
+    onMid: () => void;
     symbol: string;
   };
   children?: React.ReactNode;
 } & Props;
 
-const TradeInput = ({ select, priceMenu, children, ...props }: TradeInputProps) => {
+const TradeInput = ({
+  select,
+  priceMenu,
+  children,
+  sx = { width: '100%' },
+  ...props
+}: TradeInputProps) => {
   return (
     <ClearableTextField
       {...props}
+      sx={sx}
       slotProps={{
         input: {
           endAdornment: (
@@ -33,7 +41,11 @@ const TradeInput = ({ select, priceMenu, children, ...props }: TradeInputProps) 
               <Box className="flex items-center gap-x-2">
                 {priceMenu && (
                   <Box className="inline-flex items-center gap-x-2">
-                    <Typography color="primary" className="cursor-pointer font-medium">
+                    <Typography
+                      color="primary"
+                      className="cursor-pointer font-medium"
+                      onClick={priceMenu.onMid}
+                    >
                       {priceMenu?.midText || 'Mid'}
                     </Typography>
                     <Divider className="border-layer h-3" orientation="vertical" />
