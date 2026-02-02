@@ -9,12 +9,20 @@ import Header from '@/components/Portfolio/Header';
 import Statistics from '@/components/Portfolio/SummaryCard';
 import TablesSection from '@/components/Portfolio/TablesSection';
 import { useCommon } from '@/stores/common';
+import { usePortfolio } from '@/stores/usePortfolio';
 
 export default function Portfolio() {
   const { userListData, updateUserList } = useCommon();
+  const { updatePortfolioTotal, portfolioTotal, userOwnPortfolioInfo, updateUserOwnPortfolioInfo } =
+    usePortfolio();
   // 只在组件挂载时执行一次
   useEffect(() => {
     updateUserList();
+    updatePortfolioTotal();
+    updateUserOwnPortfolioInfo({
+      userName: '0xc5bb54E65389E0e30E297E1524f4fdc1BD35a899',
+      isMain: true,
+    });
   }, []); // 空依赖数组确保只在挂载时执行
 
   return (
@@ -30,6 +38,8 @@ export default function Portfolio() {
       ) : (
         'null'
       )}
+      {portfolioTotal}
+      {userOwnPortfolioInfo}
       <Box className="border-layer flex items-end justify-between gap-y-2 rounded-2xl border p-6">
         <Statistics />
       </Box>

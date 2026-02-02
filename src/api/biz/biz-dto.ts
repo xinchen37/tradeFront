@@ -215,7 +215,6 @@ export interface BizPriTotalResponse {
 
 export interface BizPriStatisticsRequest {
   userName: string; //	用户名称
-
   isMain: boolean; //	是否是主用户		默认true
   startTime?: string; //	开始时间(毫秒)
   endTime?: string; //	结束时间(毫秒)
