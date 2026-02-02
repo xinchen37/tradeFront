@@ -10,8 +10,8 @@ import Popover from '@mui/material/Popover';
 
 import type { UseConnectionReturnType } from 'wagmi';
 
+import type { BizOwnerAllBalancesResponse } from '@/api/biz/biz-dto';
 import { commonUserChangeUser } from '@/api/common';
-import type { CommonUserListResponse } from '@/api/common/common-dto';
 import IconAdd from '@/assets/icons/icon-add.svg?react';
 import IconBell from '@/assets/icons/icon-bell.svg?react';
 import IconBrandLabel from '@/assets/icons/icon-brand-label.svg?react';
@@ -77,7 +77,7 @@ const AccountMenu = ({
   setToken: (token: string) => void;
   logout: () => void;
 }) => {
-  const { accountList } = useUserData();
+  const { accountAssetList } = useUserData();
 
   const [accountIndex, setAccountIndex] = useState(0);
 
@@ -134,13 +134,15 @@ const AccountMenu = ({
 
   // 当前主账户
   const mainAccount = useMemo(() => {
-    return accountList?.find((item) => item.isMain) || ({} as CommonUserListResponse);
-  }, [accountList]);
+    return (
+      accountAssetList?.find((item) => item.userType === 1) || ({} as BizOwnerAllBalancesResponse)
+    );
+  }, [accountAssetList]);
 
   // 子账户集合
   const subAccounts = useMemo(() => {
-    return accountList?.filter((item) => !item.isMain) || [];
-  }, [accountList]);
+    return accountAssetList?.filter((item) => item.userType === 2) || [];
+  }, [accountAssetList]);
 
   const open = useMemo(() => Boolean(anchorEl), [anchorEl]);
 
@@ -195,7 +197,7 @@ const AccountMenu = ({
             onClick={() => {
               handleSwitchAccount({
                 index: 0,
-                name: mainAccount?.name as string,
+                name: account as string,
                 isMain: true,
               });
             }}
@@ -215,12 +217,9 @@ const AccountMenu = ({
               </Box>
               <Box className="flex items-center gap-x-2">
                 <Typography component={'span'} className="text-[14px] font-semibold">
-                  {limitWords(mainAccount?.name as string, 6, -4)}
+                  {limitWords(account as string, 6, -4)}
                 </Typography>
-                <Box
-                  className="cursor-pointer"
-                  onClick={() => handleCopyAccount(mainAccount?.name)}
-                >
+                <Box className="cursor-pointer" onClick={() => handleCopyAccount(account)}>
                   <IconCopy />
                 </Box>
               </Box>
@@ -228,7 +227,7 @@ const AccountMenu = ({
 
             {accountIndex === 0 && (
               <Box>
-                {switchLoading[mainAccount?.name as string] ? (
+                {switchLoading[mainAccount?.userName ?? ('main' as string)] ? (
                   <CircularProgress size={16} color="primary" />
                 ) : (
                   <IconSelected />
@@ -245,9 +244,13 @@ const AccountMenu = ({
                   {subAccounts.map((el, index) => (
                     <ListItem
                       className="flex cursor-pointer items-center justify-between gap-x-2 pt-0 pr-0 pb-0 pl-0"
-                      key={el.name}
+                      key={el.userName}
                       onClick={() =>
-                        handleSwitchAccount({ index: index + 1, name: el.name, isMain: el.isMain })
+                        handleSwitchAccount({
+                          index: index + 1,
+                          name: el.userName,
+                          isMain: el.userType === 1,
+                        })
                       }
                     >
                       <Box className="flex-1">
@@ -265,14 +268,14 @@ const AccountMenu = ({
                           </Box>
                           <Box className="flex items-center">
                             <Typography component={'span'} className="text-[12px]">
-                              {el.name}
+                              {el.userName}
                             </Typography>
                           </Box>
                         </Box>
                       </Box>
                       {accountIndex === index + 1 && (
                         <Box className="flex-none">
-                          {switchLoading[el?.name as string] ? (
+                          {switchLoading[el?.userName as string] ? (
                             <CircularProgress size={16} color="primary" />
                           ) : (
                             <IconSelected />
