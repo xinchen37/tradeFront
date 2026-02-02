@@ -2,31 +2,48 @@ import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 
-import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import ClearableTextField, { type Props } from '@/components/ClearableTextField';
+import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 
-type TradeInputProps = Props;
+type TradeInputProps = {
+  select?: {
+    value: string | number;
+    menus: {
+      name: string;
+      value: number | string;
+      icon?: string;
+    }[];
+  };
+  priceMenu?: {
+    midText: string;
+    symbol: string;
+  };
+  children?: React.ReactNode;
+} & Props;
 
-const TradeInput = ({ ...props }: TradeInputProps) => {
+const TradeInput = ({ select, priceMenu, children, ...props }: TradeInputProps) => {
   return (
     <ClearableTextField
       {...props}
       slotProps={{
         input: {
           endAdornment: (
-            <Box className="flex items-center">
-              <Box className="inline-flex items-center gap-x-2">
-                <Typography color="primary" className="cursor-pointer font-medium">
-                  Mid
-                </Typography>
-                <Divider className="border-layer h-3" orientation="vertical" />
-                <Typography className="font-medium">USD1</Typography>
+            <>
+              {children && children}
+              <Box className="flex items-center gap-x-2">
+                {priceMenu && (
+                  <Box className="inline-flex items-center gap-x-2">
+                    <Typography color="primary" className="cursor-pointer font-medium">
+                      {priceMenu?.midText || 'Mid'}
+                    </Typography>
+                    <Divider className="border-layer h-3" orientation="vertical" />
+                    <Typography className="font-medium">{priceMenu?.symbol || 'BTC'}</Typography>
+                  </Box>
+                )}
+
+                {select && <TooltipSelect value={select.value} menus={select.menus} />}
               </Box>
-              <Box className="inline-flex cursor-pointer items-center gap-x-2">
-                <Typography className="font-medium">BTC</Typography>
-                <IconChevronOutline />
-              </Box>
-            </Box>
+            </>
           ),
         },
       }}

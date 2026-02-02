@@ -10,7 +10,7 @@ type menu = {
   value: number | string;
   icon?: string;
 };
-type Props = {
+type TooltipSelectProps = {
   value: number | string | undefined;
   onChange?: (v: number | string) => void;
   children?: React.ReactNode;
@@ -41,7 +41,7 @@ export default function TooltipSelect({
     },
   },
   ...props
-}: Props) {
+}: TooltipSelectProps) {
   const selected = menus.find((item) => item.value === value);
   const List = useCallback(() => {
     return (
