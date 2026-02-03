@@ -3,18 +3,11 @@ import { useCallback, useMemo, useState } from 'react';
 import { useSignMessage } from 'wagmi';
 
 import { orderOpen, orderOpenCheck } from '@/api/order';
+import { useTradeOrder } from '@/stores/useTradeOrder';
+import type { TpslTriggerType } from '@/types/common';
 import { signExpire } from '@/utils/serverTime';
 
 import { useAccount } from './useAccount';
-
-// 保证金模式：1-全仓、2-逐仓
-export type MarginType = 1 | 2;
-
-// 限价有效时间：GTC-永久有效、IOC-立即成交或取消、FOK-立即全部成交或取消
-export type TimeInForceType = 'GTC' | 'IOC' | 'FOK';
-
-//触发价格类型:1-最新成交价、2-标记价
-export type TpslTriggerType = 1 | 2;
 
 export const orderTabs = {
   Limit: 0,
@@ -32,22 +25,19 @@ export const clientFrom = 'WEB';
 export const useOpenOrder = () => {
   const signMessage = useSignMessage();
 
-  const { accountAddress } = useAccount();
+  const { accountAddress, accountAvbAmount } = useAccount();
+
+  /**
+   * marginType 仓位类型
+   * lever 杠杠倍数
+   * isTPSL 是否是止盈止损单
+   * timeInForce 限价有效时间：GTC-永久有效、IOC-立即成交或取消、FOK-立即全部成交或取消
+   */
+  const { marginType, lever, isTPSL, timeInForce } = useTradeOrder();
   /**
    * @description 订单类型
    */
-  const [orderType, setOrderType] = useState(1);
-
-  /**
-   * @description 仓位类型
-   */
-  const [marginType, setMarginType] = useState<MarginType>(1);
-
-  /**
-   * @description 杆杠倍数
-   */
-
-  const [lever, setLever] = useState<number>(10);
+  const [orderType, setOrderType] = useState<number>(orderTabs['Limit']);
 
   /**
    * @description 价格，限价需要
@@ -74,16 +64,6 @@ export const useOpenOrder = () => {
    * @description 滑点
    */
   const [slippage, setSlippage] = useState<string>('');
-
-  /**
-   * @description 是否止盈止损单
-   */
-  const [isTPSL, setIsTPSL] = useState<boolean>(false);
-
-  /**
-   * @description 限价有效时间：GTC-永久有效、IOC-立即成交或取消、FOK-立即全部成交或取消
-   */
-  const [timeInForce, setTimeInForce] = useState<TimeInForceType>('GTC');
 
   /**
    * @description 触发价格类型:1-最新成交价、2-标记价
@@ -187,17 +167,14 @@ export const useOpenOrder = () => {
     slTriggerPrice,
     bidPrice,
     askPrice,
+    accountAvbAmount,
     setSlTriggerPrice,
     setTpTriggerPrice,
     setTpslTriggerType,
-    setTimeInForce,
-    setIsTPSL,
     setSlippage,
     setQuantity,
     setPrice,
     setOrderType,
-    setMarginType,
-    setLever,
     handlerOpenOrder,
   };
 };
