@@ -1,20 +1,20 @@
-import { useCallback } from 'react';
+import { isValidElement, useCallback, useState } from 'react';
 
 import { Box, Tooltip, Typography } from '@mui/material';
+import ClickAwayListener from '@mui/material/ClickAwayListener';
 import type { TooltipProps } from '@mui/material/Tooltip';
 
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
+import type { TooltipSelectMenu } from '@/types/common';
 
-type menu = {
-  name: string;
-  value: number | string;
-  icon?: string;
-};
+type Trigger = 'hover' | 'click';
+
 type TooltipSelectProps = {
   value: number | string | undefined;
   onChange?: (v: number | string) => void;
   children?: React.ReactNode;
-  menus: menu[];
+  menus: TooltipSelectMenu[];
+  trigger?: Trigger;
 } & Omit<TooltipProps, 'title' | 'children'>;
 export default function TooltipSelect({
   value,
@@ -22,6 +22,7 @@ export default function TooltipSelect({
   menus,
   children,
   placement = 'bottom',
+  trigger = 'hover',
   arrow = false,
   slotProps = {
     popper: {
@@ -42,7 +43,16 @@ export default function TooltipSelect({
   },
   ...props
 }: TooltipSelectProps) {
+  const [open, setOpen] = useState(false);
   const selected = menus.find((item) => item.value === value);
+
+  const handleTooltipClose = () => {
+    setOpen(false);
+  };
+
+  const handleTooltipOpen = () => {
+    setOpen(true);
+  };
   const List = useCallback(() => {
     return (
       <Box className="px-4">
@@ -81,20 +91,67 @@ export default function TooltipSelect({
       </Box>
     );
   }, [menus, value, onChange]);
-  return (
-    <Tooltip {...props} title={<List />} arrow={arrow} placement={placement} slotProps={slotProps}>
-      {children ? (
-        children
-      ) : (
-        <Box className="flex min-w-2.5 items-center gap-x-1">
-          <Typography component={'span'} className="text-[14px] font-medium">
-            {selected?.name}
-          </Typography>
-          <Box className="flex h-4 w-4 items-center justify-center">
-            <IconChevronOutline />
+
+  const TooltipHover = useCallback(() => {
+    return (
+      <Tooltip
+        {...props}
+        title={<List />}
+        arrow={arrow}
+        placement={placement}
+        slotProps={slotProps}
+      >
+        {children && isValidElement(children) ? (
+          children
+        ) : (
+          <Box
+            className="flex min-w-2.5 cursor-pointer items-center gap-x-1"
+            onClick={handleTooltipOpen}
+          >
+            <Typography component={'span'} className="text-[14px] font-medium">
+              {selected?.name}
+            </Typography>
+            <Box className="flex h-4 w-4 items-center justify-center">
+              <IconChevronOutline />
+            </Box>
           </Box>
-        </Box>
+        )}
+      </Tooltip>
+    );
+  }, [List, arrow, children, placement, props, selected?.name, slotProps]);
+  return (
+    <>
+      {trigger === 'hover' ? (
+        <TooltipHover />
+      ) : (
+        <ClickAwayListener onClickAway={handleTooltipClose}>
+          <Tooltip
+            {...props}
+            title={<List />}
+            arrow={arrow}
+            placement={placement}
+            slotProps={slotProps}
+            onClose={handleTooltipClose}
+            open={open}
+          >
+            {children && isValidElement(children) ? (
+              children
+            ) : (
+              <Box
+                className="flex min-w-2.5 cursor-pointer items-center gap-x-1"
+                onClick={handleTooltipOpen}
+              >
+                <Typography component={'span'} className="text-[14px] font-medium">
+                  {selected?.name}
+                </Typography>
+                <Box className="flex h-4 w-4 items-center justify-center">
+                  <IconChevronOutline />
+                </Box>
+              </Box>
+            )}
+          </Tooltip>
+        </ClickAwayListener>
       )}
-    </Tooltip>
+    </>
   );
 }

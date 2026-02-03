@@ -8,7 +8,9 @@ import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
+import { SYMBOL_COINS } from '@/common/config';
 import LeverageSlider from '@/components/LeverageSlider';
+// import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
 import type { OpenOrderProps } from '@/types/common';
@@ -20,10 +22,17 @@ export default function LimitMarket({
   isLogin,
   price,
   size,
+  tpTriggerPrice,
+  slTriggerPrice,
+  symbolCoins,
+  setSlTriggerPrice,
+  setTpTriggerPrice,
   setSize,
   setPrice,
 }: LimitMarketProps) {
   const [checked, setChecked] = useState(false);
+
+  const [coin, setCoin] = useState<string>(SYMBOL_COINS.coin1);
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setChecked(event.target.checked);
   };
@@ -32,9 +41,31 @@ export default function LimitMarket({
       <Box component={FormControl} className="flex flex-col">
         <Box className="flex flex-col gap-y-4 py-4">
           <Box className="flex flex-col gap-y-2">
-            {type === 'limit' && <TradeInput label="Price" value={price} onChange={setPrice} />}
+            {type === 'limit' && (
+              <TradeInput
+                label="Price"
+                value={price}
+                onChange={setPrice}
+                priceMenu={{
+                  midText: 'Mid',
+                  onMid: () => {},
+                  symbol: symbolCoins[1]?.name,
+                }}
+              />
+            )}
 
-            <TradeInput label="Qty" value={size} onChange={setSize} />
+            <TradeInput
+              label="Qty"
+              value={size}
+              onChange={setSize}
+              selectProps={{
+                value: coin,
+                menus: symbolCoins,
+                onChange: (v) => {
+                  setCoin(v as string);
+                },
+              }}
+            />
           </Box>
           <Box className="flex flex-col">
             <LeverageSlider
@@ -116,10 +147,14 @@ export default function LimitMarket({
               <Box className="mt-2 flex flex-col gap-y-4">
                 <Box className="flex gap-x-4">
                   <Box className="flex-1">
-                    <TradeInput label="TP Trigger Price" />
+                    <TradeInput
+                      value={tpTriggerPrice}
+                      onChange={setTpTriggerPrice}
+                      label="TP Trigger Price"
+                    />
                   </Box>
                   <Box className="w-[36%] flex-none">
-                    <TradeInput label="Gain" />
+                    <TradeInput value={slTriggerPrice} onChange={setSlTriggerPrice} label="Gain" />
                   </Box>
                 </Box>
                 <Box className="flex gap-x-4">

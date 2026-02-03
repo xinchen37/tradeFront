@@ -43,6 +43,7 @@ export default function TradeFormPanel() {
     tpslTriggerType,
     isMarket,
     size,
+    symbolCoins,
     setSize,
     setOrderType,
     setPrice,
@@ -123,12 +124,13 @@ export default function TradeFormPanel() {
           price={price}
           tpslTriggerType={tpslTriggerType}
           size={size}
+          symbolCoins={symbolCoins}
           slTriggerPrice={slTriggerPrice}
           tpTriggerPrice={tpTriggerPrice}
           setPrice={setPrice}
           priceDecimals={2}
           quantityDecimals={2}
-          settlementDecimals={2}
+          settleDecimals={2}
           setTpslTriggerType={setTpslTriggerType}
           setTimeInForce={setTimeInForce}
           setSize={setSize}

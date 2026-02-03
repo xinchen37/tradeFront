@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useSignMessage } from 'wagmi';
 
 import { orderOpen, orderOpenCheck } from '@/api/order';
+import { SYMBOL_COINS } from '@/common/config';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { TpslTriggerType } from '@/types/common';
 import { signExpire } from '@/utils/serverTime';
@@ -104,8 +105,21 @@ export const useOpenOrder = () => {
 
   // @description 交易对
   const symbol = useMemo(() => {
-    return 'BTC/USDT';
+    return 'BTC-USD1';
   }, []);
+
+  // @description 交易对币种
+  const symbolCoins = useMemo(() => {
+    const coins = symbol.split('-');
+    const coinsInfo = coins.map((coinName, index) => {
+      const coin = {
+        name: coinName,
+        value: index === 0 ? SYMBOL_COINS.coin1 : SYMBOL_COINS.coin2,
+      };
+      return coin;
+    });
+    return coinsInfo;
+  }, [symbol]);
 
   const handlerOpenOrder = useCallback(
     async ({ isLong }: { isLong: boolean }) => {
@@ -187,6 +201,7 @@ export const useOpenOrder = () => {
     isStopOrder,
     isMarket,
     size,
+    symbolCoins,
     setSize,
     setSlTriggerPrice,
     setTpTriggerPrice,
