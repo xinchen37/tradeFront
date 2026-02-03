@@ -21,6 +21,12 @@ http.interceptors.request.use((config) => {
 
 // 响应拦截器
 http.interceptors.response.use(
-  (res) => res.data,
+  (res) => {
+    if (res.data.error) {
+      return Promise.reject(res.data);
+    } else {
+      return res.data;
+    }
+  },
   (error) => Promise.reject(error),
 );
