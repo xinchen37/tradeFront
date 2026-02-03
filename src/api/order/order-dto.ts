@@ -12,9 +12,30 @@ export interface OrderOpenCheckRequest {
    */
   isLong: boolean;
   /**
+   * @description 是否止盈止损单
+   */
+  isTPSL: boolean;
+
+  /**
+   * @description 杠杆倍数
+   */
+  lever: number;
+  /**
+   * @description 触发价格类型:1-最新成交价、2-标记价
+   */
+  tpslTriggerType: 1 | 2;
+  /**
    * @description 下单价格，限价需要
    */
   price?: string;
+  /**
+   * @description 止盈触发价格
+   */
+  tpTriggerPrice?: string;
+  /**
+   * @description 止损触发价格
+   */
+  slTriggerPrice?: string;
   /**
    * @description 下单数量
    */
@@ -26,7 +47,7 @@ export interface OrderOpenCheckRequest {
   /**
    * @description 有效期：GTC、IOC、FOK
    */
-  time_in_force: string;
+  timeInForce: string;
 }
 
 export interface OrderOpenRequest {
@@ -46,6 +67,14 @@ export interface OrderOpenRequest {
    * @description 是否止盈止损单
    */
   isTPSL: boolean;
+  /**
+   * @description 杠杆倍数
+   */
+  lever: number;
+  /**
+   * @description 保证金模式：1-全仓、2-逐仓
+   */
+  marginType: 1 | 2;
   /**
    * @description 价格，限价需要
    */
@@ -83,9 +112,9 @@ export interface OrderOpenRequest {
    */
   signMsg: string;
   /**
-   * @description 链ID
+   * @description client来源
    */
-  networkId: string;
+  clientFrom: string;
   /**
    * @description 客户端订单ID
    */

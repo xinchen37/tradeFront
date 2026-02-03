@@ -89,6 +89,7 @@ export interface CommonChainCoinResponse {
   chainName: string; //	链名称
   chainShowName: string; //链展示名称
   chainId: number; //	链id	Long
+  icon: string; //	链图标
   proxyAddr: string; //	代理合约地址
   explorerUrl: string; //	浏览器URL
   walletAddr: string; //	热钱包地址

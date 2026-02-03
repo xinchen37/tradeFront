@@ -71,10 +71,12 @@ const AccountMenu = ({
   account,
   logout,
   setToken,
+  setAccountName,
 }: {
   connection: UseConnectionReturnType;
   account: `0x${string}` | undefined;
   setToken: (token: string) => void;
+  setAccountName: (name: string | null) => void;
   logout: () => void;
 }) => {
   const { accountAssetList } = useUserData();
@@ -122,6 +124,7 @@ const AccountMenu = ({
       const { data } = await commonUserChangeUser({ name, toMain: isMain });
       setAccountIndex(index);
       setToken(data.token);
+      setAccountName(name);
     } catch (error) {
       console.log(error);
     } finally {
@@ -338,7 +341,7 @@ const AccountMenu = ({
 };
 
 export default function Header() {
-  const { connection, isLogin, accountAddress, logout, setToken } = useAccount();
+  const { connection, isLogin, accountAddress, logout, setToken, setAccountName } = useAccount();
   const MenuList: { label: string; to: To }[] = [
     {
       label: 'Trade',
@@ -389,6 +392,7 @@ export default function Header() {
             account={accountAddress}
             logout={logout}
             setToken={setToken}
+            setAccountName={setAccountName}
           />
         ) : (
           <ConnectWalletButton />

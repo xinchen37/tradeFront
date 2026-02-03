@@ -18,7 +18,7 @@ export function useWallet() {
   const connectors = useConnectors();
   const connect = useConnect();
   const signMessage = useSignMessage();
-  const { logout, setToken } = useAccount();
+  const { logout, setToken, updateAccountAssetList } = useAccount();
   const [step, setStep] = useState<EnumValue<typeof StepList> | null>(null);
   const [currentWallet, setCurrentWallet] = useState<WalletConnectBtn | null>(null);
 
@@ -56,11 +56,12 @@ export function useWallet() {
       const { data } = await commonLoginNonce({ address });
       const sign = await signMessage.mutateAsync({ message: data.nonce });
       const { data: loginData } = await commonLoginToken({ address, signature: sign });
+      await updateAccountAssetList();
       setToken(loginData.token);
     } catch (error) {
       console.log(error);
     }
-  }, [connector, connect, signMessage, logout, setToken]);
+  }, [connector, connect, signMessage, logout, setToken, updateAccountAssetList]);
 
   return { step, setStep, walletConnect, selectWallet };
 }

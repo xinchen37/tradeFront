@@ -7,6 +7,8 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
 import TooltipSelect from '@/components/Tooltip/TooltipSelect';
+import { useAccount } from '@/hooks/useAccount';
+import { orderTabs, stopMenus } from '@/hooks/useOpenOrder';
 import { theme } from '@/theme/mui-theme';
 
 import AccountSummary from './src/AccountSummary';
@@ -32,19 +34,15 @@ const tabHover = (t: ThemeType) => {
   };
 };
 
-const menus = [
-  { name: 'Stop Limit', value: 2 },
-  { name: 'Stop Market', value: 3 },
-];
+type TradeProps = {
+  onChangeOrderType: (type: number) => void;
+};
 
-export default function TradeFormPanel() {
-  const TabList = {
-    Limit: 0,
-    Market: 1,
-    Stop: 2,
-  } as const;
+export default function TradeFormPanel({ onChangeOrderType }: TradeProps) {
+  const { accountAvbAmount, accountCoinName, isLogin } = useAccount();
 
-  const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof TabList>>(TabList['Limit']);
+  const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof orderTabs>>(orderTabs['Limit']);
+  const [stopIndex, setStopIndex] = useState(2);
 
   return (
     <Box className="flex h-full flex-col pb-4">
@@ -53,6 +51,11 @@ export default function TradeFormPanel() {
           value={curTabIndex}
           onChange={(_, v) => {
             setCurTabIndex(v);
+            if (v === 2) {
+              onChangeOrderType(stopIndex);
+            } else {
+              onChangeOrderType(v);
+            }
           }}
           sx={{
             '& .MuiTabs-list': {
@@ -62,7 +65,7 @@ export default function TradeFormPanel() {
         >
           <Tab
             label={'Limit'}
-            value={TabList['Limit']}
+            value={orderTabs['Limit']}
             sx={(t) => {
               return {
                 ...tabHover(t),
@@ -71,7 +74,7 @@ export default function TradeFormPanel() {
           />
           <Tab
             label={'Market'}
-            value={TabList['Market']}
+            value={orderTabs['Market']}
             sx={(t) => {
               return {
                 ...tabHover(t),
@@ -79,8 +82,17 @@ export default function TradeFormPanel() {
             }}
           />
           <Tab
-            label={<TooltipSelect value={2} menus={menus} />}
-            value={TabList['Stop']}
+            label={
+              <TooltipSelect
+                value={stopIndex}
+                menus={stopMenus}
+                onChange={(v) => {
+                  setStopIndex(v as number);
+                  onChangeOrderType(v as number);
+                }}
+              />
+            }
+            value={orderTabs['Stop']}
             sx={(t) => {
               return {
                 ...tabHover(t),
@@ -90,24 +102,24 @@ export default function TradeFormPanel() {
         </Tabs>
         <Box className="mt-4 flex flex-col gap-y-4">
           <Box className="flex justify-stretch gap-x-2">
-            <LeverageButton />
             <MarginModeButton />
+            <LeverageButton />
             <Button color="tertiary" size="small" className="flex-1">
               One-way
             </Button>
           </Box>
 
-          <Available />
+          <Available isLogin={isLogin} availableAmt={accountAvbAmount} iconName={accountCoinName} />
         </Box>
-        {curTabIndex === TabList.Limit ? <LimitMarket type="limit" /> : null}
-        {curTabIndex === TabList.Market ? (
+        {curTabIndex === orderTabs.Limit ? <LimitMarket type="limit" /> : null}
+        {curTabIndex === orderTabs.Market ? (
           <>
             <LimitMarket type="market" />
             <MarketToolbar />
           </>
         ) : null}
 
-        {curTabIndex === TabList.Stop ? (
+        {curTabIndex === orderTabs.Stop ? (
           <>
             <StopLimitMarket type="limit" />
           </>
