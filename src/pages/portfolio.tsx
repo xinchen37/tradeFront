@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 
@@ -6,14 +8,31 @@ import AccountInfoPanel from '@/components/Portfolio/AccountSection/AccountInfoP
 import Header from '@/components/Portfolio/Header';
 import Statistics from '@/components/Portfolio/SummaryCard';
 import TablesSection from '@/components/Portfolio/TablesSection';
+import { useCommon } from '@/stores/common';
+import { usePortfolio } from '@/stores/usePortfolio';
 
 export default function Portfolio() {
+  const { updateUserList, hasNonMainUser } = useCommon();
+  const { updatePortfolioTotal, updateUserOwnPortfolioInfo } = usePortfolio();
+  // 只在组件挂载时执行一次
+  useEffect(() => {
+    updateUserList();
+    updatePortfolioTotal();
+    updateUserOwnPortfolioInfo({
+      userName: '0xc5bb54E65389E0e30E297E1524f4fdc1BD35a899',
+      isMain: true,
+    });
+  }, []); // 空依赖数组确保只在挂载时执行
+
   return (
     <Box className="mx-auto flex h-full max-w-7xl flex-col gap-y-2 py-2">
       <Header />
-      <Box className="border-layer flex items-end justify-between gap-y-2 rounded-2xl border p-6">
-        <Statistics />
-      </Box>
+
+      {hasNonMainUser ? (
+        <Box className="border-layer flex items-end justify-between gap-y-2 rounded-2xl border p-6">
+          <Statistics />
+        </Box>
+      ) : null}
       <Box className="border-layer flex rounded-2xl border">
         <AccountInfoPanel />
         <Divider orientation="vertical" className="border-[#6666664D]" />

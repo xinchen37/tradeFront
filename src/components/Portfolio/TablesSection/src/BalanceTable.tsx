@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box';
-import Button from '@mui/material/Button';
+// import Button from '@mui/material/Button';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableContainer from '@mui/material/TableContainer';
@@ -8,6 +8,7 @@ import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 
 import IconUSD1 from '@/assets/icons/icon-usd1.png';
+import { DepositBtn, WithdrawalBtn } from '@/components/DepositWithdrawalDialog/Button';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
 
 export default function BalanceTable() {
@@ -43,12 +44,14 @@ export default function BalanceTable() {
               </StyleTbCell>
               <StyleTbCell>
                 <Box className="flex justify-end gap-x-2">
-                  <Button size="small" color="secondary">
+                  {/* <Button size="small" color="secondary">
                     Deposit
-                  </Button>
-                  <Button size="small" color="tertiary">
+                  </Button> */}
+                  <DepositBtn />
+                  {/* <Button size="small" color="tertiary">
                     withdraw
-                  </Button>
+                  </Button> */}
+                  <WithdrawalBtn />
                 </Box>
               </StyleTbCell>
             </TableRow>

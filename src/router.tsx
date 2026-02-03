@@ -23,6 +23,12 @@ export const router = createBrowserRouter([
           Component: async () => (await import('@/pages/portfolio')).default,
         },
       },
+      {
+        path: '/subAccount',
+        lazy: {
+          Component: async () => (await import('@/pages/subAccount')).default,
+        },
+      },
     ],
     hydrateFallbackElement: <Loading />,
   },
