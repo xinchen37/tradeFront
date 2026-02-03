@@ -12,12 +12,13 @@ import { theme } from '@/theme/mui-theme';
 import AccountSummary from './src/AccountSummary';
 import Available from './src/Available';
 import LeverageButton from './src/Leverage';
-import Limit from './src/Limit';
+import LimitMarket from './src/LimitMarket';
 import MarginModeButton from './src/MarginModeSwitch';
 import MarginOverview from './src/MarginOverview';
 import MarginSummary from './src/MarginSummary';
 import MarketToolbar from './src/MarketToolbar';
 import OrderSummary from './src/OrderSummary';
+import StopLimitMarket from './src/StopLimitMarket';
 
 type ThemeType = typeof theme;
 const tabHover = (t: ThemeType) => {
@@ -98,11 +99,17 @@ export default function TradeFormPanel() {
 
           <Available />
         </Box>
-        {curTabIndex === TabList.Limit ? <Limit /> : null}
+        {curTabIndex === TabList.Limit ? <LimitMarket type="limit" /> : null}
         {curTabIndex === TabList.Market ? (
           <>
-            <Limit />
+            <LimitMarket type="market" />
             <MarketToolbar />
+          </>
+        ) : null}
+
+        {curTabIndex === TabList.Stop ? (
+          <>
+            <StopLimitMarket type="limit" />
           </>
         ) : null}
       </Box>
