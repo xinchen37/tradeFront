@@ -63,7 +63,7 @@ export default function SubAccountList() {
       </Box>
       <TransferDialog
         open={isDialogOpen}
-        title={'Add sub account'}
+        title={'Transfer'}
         onClose={() => setIsDialogOpen(false)}
       />
     </>
