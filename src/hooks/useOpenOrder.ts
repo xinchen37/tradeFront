@@ -58,6 +58,11 @@ export const useOpenOrder = () => {
   const [quantity, setQuantity] = useState<string>('');
 
   /**
+   * @description 下单数量/价格
+   */
+  const [size, setSize] = useState<string>('');
+
+  /**
    * 市价需要，可接受的最大滑点，可不设置
    * @description 滑点
    */
@@ -181,6 +186,8 @@ export const useOpenOrder = () => {
     accountAvbAmount,
     isStopOrder,
     isMarket,
+    size,
+    setSize,
     setSlTriggerPrice,
     setTpTriggerPrice,
     setTpslTriggerType,

@@ -18,7 +18,7 @@ export interface OpenOrderProps {
   type?: 'limit' | 'market';
   isLogin: boolean;
   price: string;
-  quantity: string;
+  size: string;
   tpslTriggerType?: TpslTriggerType;
   timeInForce?: TimeInForceType;
   tpTriggerPrice?: string;
@@ -26,6 +26,7 @@ export interface OpenOrderProps {
   priceDecimals: number; // 价格小数位数
   quantityDecimals: number; // 数量小数位数
   settlementDecimals: number; // 交易货币小数位数
+  setSize?: (v: string) => void;
   setPrice?: (v: string) => void;
   setTpslTriggerType?: (v: TpslTriggerType) => void;
   setTimeInForce?: (v: TimeInForceType) => void;
