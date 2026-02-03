@@ -13,8 +13,7 @@ import { usePortfolio } from '@/stores/usePortfolio';
 
 export default function Portfolio() {
   const { userListData, updateUserList } = useCommon();
-  const { updatePortfolioTotal, portfolioTotal, userOwnPortfolioInfo, updateUserOwnPortfolioInfo } =
-    usePortfolio();
+  const { updatePortfolioTotal, userOwnPortfolioInfo, updateUserOwnPortfolioInfo } = usePortfolio();
   // 只在组件挂载时执行一次
   useEffect(() => {
     updateUserList();
@@ -28,17 +27,7 @@ export default function Portfolio() {
   return (
     <Box className="mx-auto flex h-full max-w-7xl flex-col gap-y-2 py-2">
       <Header />
-      {userListData && userListData.length > 0 ? (
-        // 这里可以根据实际需求渲染用户列表组件
-        // 例如：<UserListComponent users={userListData} />
-        <Box className="mb-4">
-          {/* 示例：渲染用户数量信息 */}
-          <p>当前用户数量: {userListData.length}</p>
-        </Box>
-      ) : (
-        'null'
-      )}
-      {portfolioTotal}
+      {userListData}
       {userOwnPortfolioInfo}
       <Box className="border-layer flex items-end justify-between gap-y-2 rounded-2xl border p-6">
         <Statistics />
