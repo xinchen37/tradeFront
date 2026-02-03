@@ -124,6 +124,7 @@ export const theme = createTheme({
           fontWeight: 400,
           padding: 8,
           lineHeight: 1.28,
+          borderRadius: 8,
           maxWidth: 308,
           backgroundColor: palette.layer.dark,
         },

@@ -2,6 +2,8 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 
+import { DepositBtn, WithdrawalBtn } from '@/components/DepositWithdrawalDialog/Button';
+
 export default function PortfolioHeader() {
   return (
     <Box className="flex items-end justify-between pt-8 pb-4">
@@ -9,12 +11,8 @@ export default function PortfolioHeader() {
         Portfolio
       </Typography>
       <Box className="flex gap-x-2">
-        <Button size="small" color="secondary">
-          Deposit
-        </Button>
-        <Button size="small" color="tertiary">
-          Withdraw
-        </Button>
+        <DepositBtn />
+        <WithdrawalBtn />
         <Button size="small" color="tertiary">
           Transfer
         </Button>

@@ -1,6 +1,8 @@
 // src/api/axios.ts
 import axios from 'axios';
 
+import { useUserData } from '@/stores';
+
 export const http = axios.create({
   baseURL: import.meta.env.SOJU_APP_API_BASEURL,
   timeout: 10000,
@@ -8,10 +10,12 @@ export const http = axios.create({
 
 // 请求拦截器
 http.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = useUserData.getState().token;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
+  config.headers['Chain'] = 'ETH';
+  config.headers['Platform'] = 'SOJU';
   return config;
 });
 

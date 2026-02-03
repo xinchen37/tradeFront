@@ -125,7 +125,7 @@ export const commonSettingModify = (data: CommonSettingModifyRequest) => {
 
  */
 export const commonChainCoinList = () => {
-  return http.get<CommonChainCoinResponse>(`${prefix}/pub/chain/chain-coin-list`);
+  return http.get<CommonChainCoinResponse[]>(`${prefix}/pub/chain/chain-coin-list`);
 };
 
 /**

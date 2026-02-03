@@ -76,7 +76,7 @@ export const bizAssetHistory = (params: BizAssetHistoryRequest) => {
  * @description 查询主子用户余额(包含主子用户)
  */
 export const bizOwnerAllBalances = () => {
-  return http.get<BizOwnerAllBalancesResponse>(`${prefix}/pri/user/asset/owner-all-balances`);
+  return http.get<BizOwnerAllBalancesResponse[]>(`${prefix}/pri/user/asset/owner-all-balances`);
 };
 
 /**

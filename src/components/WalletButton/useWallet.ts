@@ -52,7 +52,7 @@ export function useWallet() {
       const { accounts } = await connect.mutateAsync({ connector: connector });
       setStep(StepList.requestPending);
       const address = accounts[0];
-      setToken('test-token');
+
       const { data } = await commonLoginNonce({ address });
       const sign = await signMessage.mutateAsync({ message: data.nonce });
       const { data: loginData } = await commonLoginToken({ address, signature: sign });

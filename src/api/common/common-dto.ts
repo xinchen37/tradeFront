@@ -88,9 +88,10 @@ export interface CommonSettingModifyRequest {
 export interface CommonChainCoinResponse {
   chainName: string; //	链名称
   chainShowName: string; //链展示名称
-  chainId: string; //	链id	Long
+  chainId: number; //	链id	Long
   proxyAddr: string; //	代理合约地址
   explorerUrl: string; //	浏览器URL
+  walletAddr: string; //	热钱包地址
   chainCoinList: chainCoinListInfo[]; //	链币种列表	List
 }
 
@@ -101,7 +102,7 @@ export interface chainCoinListInfo {
   chainCoin: string; //链币种简写名称
   icon: string; //	网络币种图标
   contractAddr: string; //	网络币种合约地址
-  chainDecimal: string; //	链上币种精度
+  chainDecimal: number; //	链上币种精度
   canDeposit: boolean; //是否可充值
   canWithdraw: boolean; //是否可提币
   coinId: string; //币种id
@@ -109,8 +110,8 @@ export interface chainCoinListInfo {
   coinFullName: string; //币种全名
   coinShowName: string; //	币种展示名称
   coin: string; //币种简写名
-  coinSettleDecimal: string; //币种结算精度
-  coinSettleShowDecimal: string; //	币种结算展示精度
+  coinSettleDecimal: number; //币种结算精度
+  coinSettleShowDecimal: number; //	币种结算展示精度
   sortWeight: string; //排序权重
 }
 

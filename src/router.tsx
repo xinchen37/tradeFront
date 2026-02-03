@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { Navigate, createBrowserRouter } from 'react-router';
 
 import Layout from '@/layouts';
 import Loading from '@/layouts/loading';
@@ -9,6 +9,10 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
+        element: <Navigate to="/trade/BTC-USD1" replace />,
+      },
+      {
+        path: '/trade/:symbol',
         lazy: {
           Component: async () => (await import('@/pages/trade')).default,
         },

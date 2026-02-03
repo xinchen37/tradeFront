@@ -1,16 +1,36 @@
-import { usePerpSymbol } from '@/stores';
+import { useCallback, useState } from 'react';
+
+import { parallel } from 'radash';
+
+import { usePerpSymbol, useUserData } from '@/stores';
+import { useChainCoinList } from '@/stores/useChainCoinList';
 
 export const useInitialize = () => {
-  const initialize = async () => {
+  const [initLoading, setInitLoading] = useState(false);
+
+  const initPublData = useCallback(async () => {
+    return [
+      useChainCoinList.getState().updateChainCoinList,
+      usePerpSymbol.getState().updateClassify,
+      usePerpSymbol.getState().updatePerpSymbolList,
+    ];
+  }, []);
+
+  const initUserData = useCallback(async () => {
+    const token = useUserData.getState().token;
+    if (!token) return [];
+    return [useUserData.getState().updateAccountAssetList];
+  }, []);
+
+  const initialize = useCallback(async () => {
     try {
-      await Promise.all([
-        // 更新交易对相关信息
-        usePerpSymbol.getState().updateClassify(),
-        usePerpSymbol.getState().updatePerpSymbolList(),
-      ]);
-    } catch (error) {
-      console.log('initialize failed, error:', error);
+      setInitLoading(true);
+      const publicData = await initPublData();
+      const userData = await initUserData();
+      await parallel(6, [...publicData, ...userData], async (item) => await item());
+    } finally {
+      setInitLoading(false);
     }
-  };
-  return { initialize };
+  }, [initPublData, initUserData]);
+  return { initialize, initLoading };
 };
