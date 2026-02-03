@@ -20,8 +20,6 @@ export const stopMenus = [
   { name: 'Stop Market', value: 3 },
 ];
 
-export const clientFrom = 'WEB';
-
 export const useOpenOrder = () => {
   const signMessage = useSignMessage();
 
@@ -30,10 +28,10 @@ export const useOpenOrder = () => {
   /**
    * marginType 仓位类型
    * lever 杠杠倍数
-   * isTPSL 是否是止盈止损单
+  
    * timeInForce 限价有效时间：GTC-永久有效、IOC-立即成交或取消、FOK-立即全部成交或取消
    */
-  const { marginType, lever, isTPSL, timeInForce } = useTradeOrder();
+  const { marginType, lever, timeInForce, setTimeInForce } = useTradeOrder();
   /**
    * @description 订单类型
    */
@@ -68,7 +66,14 @@ export const useOpenOrder = () => {
   /**
    * @description 触发价格类型:1-最新成交价、2-标记价
    */
-  const [tpslTriggerType, setTpslTriggerType] = useState<TpslTriggerType>(1);
+  const [tpslTriggerType, setTpslTriggerType] = useState<TpslTriggerType>(2);
+
+  /**
+   * @description 是否止盈单
+   */
+  const isTPSL = useMemo(() => {
+    return !!tpTriggerPrice || !!slTriggerPrice;
+  }, [tpTriggerPrice, slTriggerPrice]);
 
   // 买一价
   const bidPrice = useMemo(() => {
@@ -84,6 +89,12 @@ export const useOpenOrder = () => {
   const isMarket = useMemo(() => {
     const isMark = [1, 3].includes(orderType);
     return isMark;
+  }, [orderType]);
+
+  // @description Stop 单
+  const isStopOrder = useMemo(() => {
+    const isStop = [2, 3].includes(orderType);
+    return isStop;
   }, [orderType]);
 
   // @description 交易对
@@ -132,7 +143,7 @@ export const useOpenOrder = () => {
         ...checkParams,
         signMsg,
         signHash: signHash as string,
-        clientFrom,
+        clientFrom: 1,
       });
     },
     [
@@ -168,6 +179,8 @@ export const useOpenOrder = () => {
     bidPrice,
     askPrice,
     accountAvbAmount,
+    isStopOrder,
+    isMarket,
     setSlTriggerPrice,
     setTpTriggerPrice,
     setTpslTriggerType,
@@ -175,6 +188,7 @@ export const useOpenOrder = () => {
     setQuantity,
     setPrice,
     setOrderType,
+    setTimeInForce,
     handlerOpenOrder,
   };
 };

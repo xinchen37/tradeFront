@@ -7,9 +7,9 @@ import type { MarginType, TimeInForceType } from '@/types/common';
 type TradeOrder = {
   marginType: MarginType;
   lever: number;
-  isTPSL: boolean;
+
   timeInForce: TimeInForceType;
-  setIsTPSL: (isTPSL: boolean) => void;
+
   setMarginType: (marginType: MarginType) => void;
   setLever: (lever: number) => void;
   setTimeInForce: (timeInForce: TimeInForceType) => void;
@@ -18,11 +18,9 @@ type TradeOrder = {
 export const useTradeOrder = create<TradeOrder>()((set) => ({
   marginType: 1,
   lever: 10,
-  isTPSL: false,
   timeInForce: 'GTC',
-  setIsTPSL: (isTPSL) => set({ isTPSL }),
   setMarginType: (marginType) => set({ marginType }),
   setLever: (lever) => set({ lever }),
   setTimeInForce: (timeInForce) => set({ timeInForce }),
-  reset: () => set({ marginType: 1, lever: 1, isTPSL: false, timeInForce: 'GTC' }),
+  reset: () => set({ marginType: 1, lever: 1, timeInForce: 'GTC' }),
 }));

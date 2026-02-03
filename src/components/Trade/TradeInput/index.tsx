@@ -27,12 +27,16 @@ const TradeInput = ({
   priceMenu,
   children,
   sx = { width: '100%' },
+  numberOpts = {
+    decimals: 2,
+  },
   ...props
 }: TradeInputProps) => {
   return (
     <ClearableTextField
       {...props}
       sx={sx}
+      numberOpts={numberOpts}
       slotProps={{
         input: {
           endAdornment: (

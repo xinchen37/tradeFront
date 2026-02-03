@@ -5,10 +5,8 @@ import OrderBookPanel from '@/components/Trade/OrderBookPanel';
 import PositionsPanel from '@/components/Trade/PositionsPanel';
 import TradeFormPanel from '@/components/Trade/TradeFormPanel';
 import TradingChartPanel from '@/components/Trade/TradingChartPanel';
-import { useOpenOrder } from '@/hooks/useOpenOrder';
 
 export default function Trade() {
-  const { setOrderType } = useOpenOrder();
   return (
     <>
       <Box className="flex h-full gap-x-2 p-2">
@@ -26,7 +24,7 @@ export default function Trade() {
           <PositionsPanel />
         </Box>
         <Box className="border-text-disabled shrink-0 basis-100 rounded-2xl border">
-          <TradeFormPanel onChangeOrderType={setOrderType} />
+          <TradeFormPanel />
         </Box>
       </Box>
     </>

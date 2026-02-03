@@ -8,7 +8,7 @@ import Tabs from '@mui/material/Tabs';
 
 import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 import { useAccount } from '@/hooks/useAccount';
-import { orderTabs, stopMenus } from '@/hooks/useOpenOrder';
+import { orderTabs, stopMenus, useOpenOrder } from '@/hooks/useOpenOrder';
 import { theme } from '@/theme/mui-theme';
 
 import AccountSummary from './src/AccountSummary';
@@ -20,7 +20,6 @@ import MarginOverview from './src/MarginOverview';
 import MarginSummary from './src/MarginSummary';
 import MarketToolbar from './src/MarketToolbar';
 import OrderSummary from './src/OrderSummary';
-import StopLimitMarket from './src/StopLimitMarket';
 
 type ThemeType = typeof theme;
 const tabHover = (t: ThemeType) => {
@@ -34,12 +33,22 @@ const tabHover = (t: ThemeType) => {
   };
 };
 
-type TradeProps = {
-  onChangeOrderType: (type: number) => void;
-};
-
-export default function TradeFormPanel({ onChangeOrderType }: TradeProps) {
+export default function TradeFormPanel() {
   const { accountAvbAmount, accountCoinName, isLogin } = useAccount();
+
+  const {
+    price,
+    tpTriggerPrice,
+    quantity,
+    slTriggerPrice,
+    tpslTriggerType,
+    isStopOrder,
+    isMarket,
+    setOrderType,
+    setPrice,
+    setTpslTriggerType,
+    setTimeInForce,
+  } = useOpenOrder();
 
   const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof orderTabs>>(orderTabs['Limit']);
   const [stopIndex, setStopIndex] = useState(2);
@@ -52,9 +61,9 @@ export default function TradeFormPanel({ onChangeOrderType }: TradeProps) {
           onChange={(_, v) => {
             setCurTabIndex(v);
             if (v === 2) {
-              onChangeOrderType(stopIndex);
+              setOrderType(stopIndex);
             } else {
-              onChangeOrderType(v);
+              setOrderType(v);
             }
           }}
           sx={{
@@ -88,7 +97,7 @@ export default function TradeFormPanel({ onChangeOrderType }: TradeProps) {
                 menus={stopMenus}
                 onChange={(v) => {
                   setStopIndex(v as number);
-                  onChangeOrderType(v as number);
+                  setOrderType(v as number);
                 }}
               />
             }
@@ -111,17 +120,27 @@ export default function TradeFormPanel({ onChangeOrderType }: TradeProps) {
 
           <Available isLogin={isLogin} availableAmt={accountAvbAmount} iconName={accountCoinName} />
         </Box>
-        {curTabIndex === orderTabs.Limit ? <LimitMarket type="limit" /> : null}
+
+        <LimitMarket
+          type={isMarket ? 'market' : 'limit'}
+          isLogin={isLogin}
+          price={price}
+          isStopOrder={isStopOrder}
+          tpslTriggerType={tpslTriggerType}
+          quantity={quantity}
+          slTriggerPrice={slTriggerPrice}
+          tpTriggerPrice={tpTriggerPrice}
+          setPrice={setPrice}
+          priceDecimals={2}
+          quantityDecimals={2}
+          settlementDecimals={2}
+          setTpslTriggerType={setTpslTriggerType}
+          setTimeInForce={setTimeInForce}
+        />
+
         {curTabIndex === orderTabs.Market ? (
           <>
-            <LimitMarket type="market" />
             <MarketToolbar />
-          </>
-        ) : null}
-
-        {curTabIndex === orderTabs.Stop ? (
-          <>
-            <StopLimitMarket type="limit" />
           </>
         ) : null}
       </Box>

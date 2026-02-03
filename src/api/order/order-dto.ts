@@ -23,7 +23,7 @@ export interface OrderOpenCheckRequest {
   /**
    * @description 触发价格类型:1-最新成交价、2-标记价
    */
-  tpslTriggerType: 1 | 2;
+  tpslTriggerType?: 1 | 2;
   /**
    * @description 下单价格，限价需要
    */
@@ -94,7 +94,7 @@ export interface OrderOpenRequest {
   /**
    * @description 触发价格类型:1-最新成交价、2-标记价
    */
-  tpslTriggerType: 1 | 2;
+  tpslTriggerType?: 1 | 2;
   /**
    * @description 止盈触发价格
    */
@@ -114,7 +114,7 @@ export interface OrderOpenRequest {
   /**
    * @description client来源
    */
-  clientFrom: string;
+  clientFrom: number;
   /**
    * @description 客户端订单ID
    */

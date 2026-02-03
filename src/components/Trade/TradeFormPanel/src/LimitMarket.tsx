@@ -1,29 +1,39 @@
 // import { useState } from 'react';
+import { useState } from 'react';
+
+import { Checkbox, FormGroup } from '@mui/material';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
-import Radio from '@mui/material/Radio';
-import RadioGroup from '@mui/material/RadioGroup';
 
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import LeverageSlider from '@/components/LeverageSlider';
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
+import type { OpenOrderProps } from '@/types/common';
 
-type LimitMarketProps = {
-  type?: 'limit' | 'market';
-};
+type LimitMarketProps = { isStopOrder?: boolean } & OpenOrderProps;
 
-export default function LimitMarket({ type = 'limit' }: LimitMarketProps) {
-  const isConnected = true;
-
+export default function LimitMarket({
+  type = 'limit',
+  isLogin,
+  isStopOrder,
+  price,
+  setPrice,
+}: LimitMarketProps) {
+  const [checked, setChecked] = useState(false);
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setChecked(event.target.checked);
+  };
   return (
     <>
       <Box component={FormControl} className="flex flex-col">
         <Box className="flex flex-col gap-y-4 py-4">
           <Box className="flex flex-col gap-y-2">
-            {type === 'limit' && <TradeInput label="Price" />}
+            {isStopOrder && <TradeInput label="Trigger Price" value={price} onChange={setPrice} />}
+
+            {type === 'limit' && <TradeInput label="Price" value={price} onChange={setPrice} />}
 
             <TradeInput label="Qty" />
           </Box>
@@ -42,61 +52,94 @@ export default function LimitMarket({ type = 'limit' }: LimitMarketProps) {
               ]}
             />
 
-            <Box className="relative">
-              <RadioGroup defaultValue={1}>
-                <FormControlLabel
-                  value={1}
-                  control={<Radio />}
-                  sx={(t) => {
-                    return {
-                      color: t.palette.text.secondary,
-                      '& .MuiRadio-root.Mui-checked + .MuiFormControlLabel-label': {
-                        color: '#fff',
-                      },
-                    };
-                  }}
-                  label="Reduce-Only"
-                />
-                <FormControlLabel
-                  value={0}
-                  sx={(t) => {
-                    return {
-                      color: t.palette.text.secondary,
-                      '& .MuiRadio-root.Mui-checked + .MuiFormControlLabel-label': {
-                        color: '#fff',
-                      },
-                    };
-                  }}
-                  control={<Radio />}
-                  label="TP/SL"
-                />
-              </RadioGroup>
-              <Box className="absolute top-2 right-2 flex cursor-pointer items-center gap-x-1">
-                GTC
-                <IconChevronOutline />
-              </Box>
-            </Box>
-            {/**  TP/SL  */}
-            <Box className="mt-2 flex flex-col gap-y-4">
-              <Box className="flex gap-x-4">
-                <Box className="flex-1">
-                  <TradeInput label="TP Trigger Price" />
+            {!isStopOrder && (
+              <>
+                <Box className="flex justify-between">
+                  <FormGroup>
+                    <FormControlLabel
+                      sx={(t) => {
+                        return {
+                          color: t.palette.text.secondary,
+                          '& .MuiCheckbox-root': {
+                            borderRadius: '50%',
+                          },
+                          '& .MuiCheckbox-root.Mui-checked + .MuiFormControlLabel-label': {
+                            color: '#fff',
+                          },
+                        };
+                      }}
+                      control={
+                        <Checkbox
+                          checked={checked}
+                          onChange={handleChange}
+                          icon={
+                            <Box
+                              sx={(t) => {
+                                return {
+                                  borderColor: t.palette.layer.light,
+                                };
+                              }}
+                              className="h-5 w-5 rounded-full border-2"
+                            />
+                          }
+                          checkedIcon={
+                            <Box
+                              className="flex h-5 w-5 items-center justify-center rounded-full border-2"
+                              sx={(t) => {
+                                return {
+                                  borderColor: t.palette.primary.main,
+                                };
+                              }}
+                            >
+                              <Box
+                                className="h-2.5 w-2.5 rounded-full"
+                                sx={(t) => {
+                                  return {
+                                    backgroundColor: t.palette.primary.main,
+                                  };
+                                }}
+                              />
+                            </Box>
+                          }
+                        />
+                      }
+                      label="TP/SL"
+                    />
+                  </FormGroup>
+
+                  {type === 'limit' && !isStopOrder && (
+                    <Box className="flex cursor-pointer items-center gap-x-1">
+                      GTC
+                      <IconChevronOutline />
+                    </Box>
+                  )}
                 </Box>
-                <Box className="w-[36%] flex-none">
-                  <TradeInput label="Gain" />
-                </Box>
-              </Box>
-              <Box className="flex gap-x-4">
-                <Box className="flex-1">
-                  <TradeInput label="SL Trigger Price" />
-                </Box>
-                <Box className="w-[36%] flex-none">
-                  <TradeInput label="Gain" />
-                </Box>
-              </Box>
-            </Box>
+                {/**  TP/SL  */}
+                {checked && (
+                  <Box className="mt-2 flex flex-col gap-y-4">
+                    <Box className="flex gap-x-4">
+                      <Box className="flex-1">
+                        <TradeInput label="TP Trigger Price" />
+                      </Box>
+                      <Box className="w-[36%] flex-none">
+                        <TradeInput label="Gain" />
+                      </Box>
+                    </Box>
+                    <Box className="flex gap-x-4">
+                      <Box className="flex-1">
+                        <TradeInput label="SL Trigger Price" />
+                      </Box>
+                      <Box className="w-[36%] flex-none">
+                        <TradeInput label="Gain" />
+                      </Box>
+                    </Box>
+                  </Box>
+                )}
+              </>
+            )}
+
             <Box className="mt-4 flex justify-between gap-x-4">
-              {!isConnected ? (
+              {!isLogin ? (
                 <WalletButton size="large" fullWidth />
               ) : (
                 <>

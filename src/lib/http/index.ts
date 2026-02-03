@@ -16,6 +16,7 @@ http.interceptors.request.use((config) => {
   }
   config.headers['Chain'] = 'base';
   config.headers['Platform'] = 'soju';
+  config.headers['Source-Client'] = 'web';
   return config;
 });
 
