@@ -1,0 +1,203 @@
+import { useCallback, useMemo, useState } from 'react';
+
+import { useSignMessage } from 'wagmi';
+
+import { orderOpen, orderOpenCheck } from '@/api/order';
+import { signExpire } from '@/utils/serverTime';
+
+import { useAccount } from './useAccount';
+
+// 保证金模式：1-全仓、2-逐仓
+export type MarginType = 1 | 2;
+
+// 限价有效时间：GTC-永久有效、IOC-立即成交或取消、FOK-立即全部成交或取消
+export type TimeInForceType = 'GTC' | 'IOC' | 'FOK';
+
+//触发价格类型:1-最新成交价、2-标记价
+export type TpslTriggerType = 1 | 2;
+
+export const orderTabs = {
+  Limit: 0,
+  Market: 1,
+  Stop: 2,
+} as const;
+
+export const stopMenus = [
+  { name: 'Stop Limit', value: 2 },
+  { name: 'Stop Market', value: 3 },
+];
+
+export const clientFrom = 'WEB';
+
+export const useOpenOrder = () => {
+  const signMessage = useSignMessage();
+
+  const { accountAddress } = useAccount();
+  /**
+   * @description 订单类型
+   */
+  const [orderType, setOrderType] = useState(1);
+
+  /**
+   * @description 仓位类型
+   */
+  const [marginType, setMarginType] = useState<MarginType>(1);
+
+  /**
+   * @description 杆杠倍数
+   */
+
+  const [lever, setLever] = useState<number>(10);
+
+  /**
+   * @description 价格，限价需要
+   */
+  const [price, setPrice] = useState<string>('');
+
+  /**
+   * @description 止盈触发价格
+   */
+  const [tpTriggerPrice, setTpTriggerPrice] = useState<string>('');
+
+  /**
+   * @description 止损触发价格
+   */
+  const [slTriggerPrice, setSlTriggerPrice] = useState<string>('');
+
+  /**
+   * @description 下单数量
+   */
+  const [quantity, setQuantity] = useState<string>('');
+
+  /**
+   * 市价需要，可接受的最大滑点，可不设置
+   * @description 滑点
+   */
+  const [slippage, setSlippage] = useState<string>('');
+
+  /**
+   * @description 是否止盈止损单
+   */
+  const [isTPSL, setIsTPSL] = useState<boolean>(false);
+
+  /**
+   * @description 限价有效时间：GTC-永久有效、IOC-立即成交或取消、FOK-立即全部成交或取消
+   */
+  const [timeInForce, setTimeInForce] = useState<TimeInForceType>('GTC');
+
+  /**
+   * @description 触发价格类型:1-最新成交价、2-标记价
+   */
+  const [tpslTriggerType, setTpslTriggerType] = useState<TpslTriggerType>(1);
+
+  // 买一价
+  const bidPrice = useMemo(() => {
+    return '';
+  }, []);
+
+  // 卖一价
+  const askPrice = useMemo(() => {
+    return '';
+  }, []);
+
+  // @description 是否市价单
+  const isMarket = useMemo(() => {
+    const isMark = [1, 3].includes(orderType);
+    return isMark;
+  }, [orderType]);
+
+  // @description 交易对
+  const symbol = useMemo(() => {
+    return 'BTC/USDT';
+  }, []);
+
+  const handlerOpenOrder = useCallback(
+    async ({ isLong }: { isLong: boolean }) => {
+      const limitPrice = isMarket ? undefined : price;
+      const checkParams = {
+        symbol,
+        isMarket,
+        isLong,
+        lever,
+        marginType,
+        isTPSL,
+        price: limitPrice,
+        quantity,
+        slippage,
+        timeInForce,
+        tpslTriggerType,
+        tpTriggerPrice,
+        slTriggerPrice,
+      };
+      // 下单检查
+      await orderOpenCheck(checkParams);
+
+      const expireTime = await signExpire();
+
+      // 下单 sign msg
+      const signMsg = JSON.stringify({
+        quantity,
+        address: accountAddress as string,
+        expireTime,
+        symbol,
+        isMarket,
+        isLong,
+      });
+
+      // 钱包 签名
+      const signHash = await signMessage.mutateAsync({ message: signMsg });
+
+      // 下单
+      await orderOpen({
+        ...checkParams,
+        signMsg,
+        signHash: signHash as string,
+        clientFrom,
+      });
+    },
+    [
+      symbol,
+      isMarket,
+      slTriggerPrice,
+      lever,
+      marginType,
+      isTPSL,
+      price,
+      quantity,
+      slippage,
+      timeInForce,
+      tpslTriggerType,
+      tpTriggerPrice,
+      accountAddress,
+      signMessage,
+    ],
+  );
+
+  return {
+    orderType,
+    marginType,
+    lever,
+    price,
+    quantity,
+    slippage,
+    isTPSL,
+    timeInForce,
+    tpslTriggerType,
+    tpTriggerPrice,
+    slTriggerPrice,
+    bidPrice,
+    askPrice,
+    setSlTriggerPrice,
+    setTpTriggerPrice,
+    setTpslTriggerType,
+    setTimeInForce,
+    setIsTPSL,
+    setSlippage,
+    setQuantity,
+    setPrice,
+    setOrderType,
+    setMarginType,
+    setLever,
+    handlerOpenOrder,
+  };
+};
