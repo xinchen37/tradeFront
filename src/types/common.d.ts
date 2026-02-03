@@ -13,19 +13,27 @@ export type TimeInForceType = 'GTC' | 'IOC' | 'FOK';
 //触发价格类型:1-最新成交价、2-标记价
 export type TpslTriggerType = 1 | 2;
 
+export type TooltipSelectMenu = {
+  name: string;
+  value: number | string;
+  icon?: string;
+};
+
 // 下单
 export interface OpenOrderProps {
   type?: 'limit' | 'market';
   isLogin: boolean;
   price: string;
-  quantity: string;
+  size: string;
   tpslTriggerType?: TpslTriggerType;
   timeInForce?: TimeInForceType;
   tpTriggerPrice?: string;
   slTriggerPrice?: string;
   priceDecimals: number; // 价格小数位数
   quantityDecimals: number; // 数量小数位数
-  settlementDecimals: number; // 交易货币小数位数
+  settleDecimals: number; // 交易货币小数位数
+  symbolCoins: TooltipSelectMenu[];
+  setSize?: (v: string) => void;
   setPrice?: (v: string) => void;
   setTpslTriggerType?: (v: TpslTriggerType) => void;
   setTimeInForce?: (v: TimeInForceType) => void;

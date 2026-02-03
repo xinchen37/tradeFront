@@ -4,26 +4,24 @@ import Typography from '@mui/material/Typography';
 
 import ClearableTextField, { type Props } from '@/components/ClearableTextField';
 import TooltipSelect from '@/components/Tooltip/TooltipSelect';
+import type { TooltipSelectMenu } from '@/types/common';
 
 type TradeInputProps = {
-  select?: {
-    value: string | number;
-    menus: {
-      name: string;
-      value: number | string;
-      icon?: string;
-    }[];
+  selectProps?: {
+    value?: string | number;
+    onChange?: (v: string | number) => void;
+    menus: TooltipSelectMenu[];
   };
   priceMenu?: {
-    midText: string;
-    onMid: () => void;
-    symbol: string;
+    midText?: string;
+    onMid?: () => void;
+    symbol?: string;
   };
   children?: React.ReactNode;
 } & Props;
 
 const TradeInput = ({
-  select,
+  selectProps,
   priceMenu,
   children,
   sx = { width: '100%' },
@@ -47,7 +45,7 @@ const TradeInput = ({
                   <Box className="inline-flex items-center gap-x-2">
                     <Typography
                       color="primary"
-                      className="cursor-pointer font-medium"
+                      className="cursor-pointer text-[14px] font-medium"
                       onClick={priceMenu.onMid}
                     >
                       {priceMenu?.midText || 'Mid'}
@@ -57,7 +55,18 @@ const TradeInput = ({
                   </Box>
                 )}
 
-                {select && <TooltipSelect value={select.value} menus={select.menus} />}
+                {selectProps && (
+                  <TooltipSelect
+                    trigger="click"
+                    value={selectProps.value}
+                    menus={selectProps.menus}
+                    onChange={(v) => {
+                      if (selectProps && selectProps?.onChange) {
+                        selectProps.onChange(v as string | number);
+                      }
+                    }}
+                  />
+                )}
               </Box>
             </>
           ),
