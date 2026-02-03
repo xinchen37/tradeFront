@@ -14,8 +14,8 @@ http.interceptors.request.use((config) => {
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  config.headers['Chain'] = 'ETH';
-  config.headers['Platform'] = 'SOJU';
+  config.headers['Chain'] = 'base';
+  config.headers['Platform'] = 'soju';
   return config;
 });
 
