@@ -8,13 +8,13 @@ import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 
 // import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
-import { timeInForceMenus } from '@/common/trade';
+import { TpSlTriggerGainMenus, TpSlTriggerMenus, timeInForceMenus } from '@/common/trade';
 import { SYMBOL_COINS } from '@/common/trade';
 import LeverageSlider from '@/components/LeverageSlider';
 import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
-import type { OpenOrderProps, TimeInForceType } from '@/types/common';
+import type { OpenOrderProps, TimeInForceType, TpslTriggerType } from '@/types/common';
 
 type LimitMarketProps = {} & OpenOrderProps;
 
@@ -30,10 +30,17 @@ export default function LimitMarket({
   setTimeInForce,
   setSlTriggerPrice,
   setTpTriggerPrice,
+  tpslTriggerType,
+  setTpslTriggerType,
   setSize,
   setPrice,
 }: LimitMarketProps) {
   const [checked, setChecked] = useState(false);
+
+  const [gainType, setGainType] = useState(1);
+
+  const [tpGain, setTpGain] = useState('');
+  const [slGain, setSlGain] = useState('');
 
   const [coin, setCoin] = useState<string>(SYMBOL_COINS.coin1);
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -158,18 +165,62 @@ export default function LimitMarket({
                       value={tpTriggerPrice}
                       onChange={setTpTriggerPrice}
                       label="TP Trigger Price"
+                      selectProps={{
+                        value: tpslTriggerType,
+                        menus: TpSlTriggerMenus,
+                        onChange: (v) => {
+                          setTpslTriggerType?.(v as TpslTriggerType);
+                        },
+                      }}
                     />
                   </Box>
                   <Box className="w-[36%] flex-none">
-                    <TradeInput value={slTriggerPrice} onChange={setSlTriggerPrice} label="Gain" />
+                    <TradeInput
+                      value={tpGain}
+                      onChange={(v) => {
+                        setTpGain(v);
+                      }}
+                      selectProps={{
+                        value: gainType,
+                        menus: TpSlTriggerGainMenus,
+                        onChange: (v) => {
+                          setGainType?.(v as number);
+                        },
+                      }}
+                      label="Gain"
+                    />
                   </Box>
                 </Box>
                 <Box className="flex gap-x-4">
                   <Box className="flex-1">
-                    <TradeInput label="SL Trigger Price" />
+                    <TradeInput
+                      value={slTriggerPrice}
+                      onChange={setSlTriggerPrice}
+                      selectProps={{
+                        value: tpslTriggerType,
+                        menus: TpSlTriggerMenus,
+                        onChange: (v) => {
+                          setTpslTriggerType?.(v as TpslTriggerType);
+                        },
+                      }}
+                      label="SL Trigger Price"
+                    />
                   </Box>
                   <Box className="w-[36%] flex-none">
-                    <TradeInput label="Gain" />
+                    <TradeInput
+                      value={slGain}
+                      onChange={(v) => {
+                        setSlGain(v);
+                      }}
+                      selectProps={{
+                        value: gainType,
+                        menus: TpSlTriggerGainMenus,
+                        onChange: (v) => {
+                          setGainType?.(v as TpslTriggerType);
+                        },
+                      }}
+                      label="Gain"
+                    />
                   </Box>
                 </Box>
               </Box>

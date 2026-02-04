@@ -7,12 +7,12 @@ export const SYMBOL_COINS = {
 export const TpSlTriggerMenus = [
   { name: 'Market', value: 2 },
   { name: 'Last', value: 1 },
-] as const;
+];
 
 export const TpSlTriggerGainMenus = [
-  { name: '$', value: 2 },
-  { name: '%', value: 1 },
-] as const;
+  { name: '$', value: 1 },
+  { name: '%', value: 2 },
+];
 
 // 有效期类型
 export const timeInForceMenus = [

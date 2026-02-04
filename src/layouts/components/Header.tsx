@@ -79,7 +79,7 @@ const AccountMenu = ({
   setAccountName: (name: string | null) => void;
   logout: () => void;
 }) => {
-  const { accountAssetList } = useUserData();
+  const { accountAssetList, updateAccountAssetList } = useUserData();
 
   const [accountIndex, setAccountIndex] = useState(0);
 
@@ -123,8 +123,9 @@ const AccountMenu = ({
       }));
       const { data } = await commonUserChangeUser({ name, toMain: isMain });
       setAccountIndex(index);
-      setToken(data.token);
+      setToken(data);
       setAccountName(name);
+      updateAccountAssetList();
     } catch (error) {
       console.log(error);
     } finally {

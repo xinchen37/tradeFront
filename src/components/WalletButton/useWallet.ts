@@ -55,9 +55,9 @@ export function useWallet() {
 
       const { data } = await commonLoginNonce({ address });
       const sign = await signMessage.mutateAsync({ message: data.nonce });
-      const { data: loginData } = await commonLoginToken({ address, signature: sign });
-      await updateAccountAssetList();
-      setToken(loginData.token);
+      const res = await commonLoginToken({ address, signature: sign });
+      setToken(res.data);
+      updateAccountAssetList();
     } catch (error) {
       console.log(error);
     }
