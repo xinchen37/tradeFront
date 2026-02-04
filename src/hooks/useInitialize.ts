@@ -11,6 +11,7 @@ export const useInitialize = () => {
   const initPublData = useCallback(async () => {
     return [
       useChainCoinList.getState().updateChainCoinList,
+      useChainCoinList.getState().updateCoinList,
       usePerpSymbol.getState().updateClassify,
       usePerpSymbol.getState().updatePerpSymbolList,
     ];

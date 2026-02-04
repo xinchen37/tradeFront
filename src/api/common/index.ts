@@ -135,7 +135,7 @@ export const commonChainCoinList = () => {
 
  */
 export const commonCoinList = () => {
-  return http.get<CommonCoinResponse>(`${prefix}/pub/chain/coin-list`);
+  return http.get<CommonCoinResponse[]>(`${prefix}/pub/chain/coin-list`);
 };
 
 /**
