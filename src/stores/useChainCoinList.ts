@@ -14,6 +14,6 @@ export const useChainCoinList = create<ChainCoinList>()((set) => ({
   updateChainCoinList: async () => {
     const [err, res] = await tryit(commonChainCoinList)();
     if (err) return;
-    set({ chainCoinList: res.data });
+    set({ chainCoinList: res?.data ?? [] });
   },
 }));

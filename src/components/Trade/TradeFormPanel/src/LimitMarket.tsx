@@ -7,13 +7,14 @@ import Button from '@mui/material/Button';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 
-import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
-import { SYMBOL_COINS } from '@/common/config';
+// import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
+import { timeInForceMenus } from '@/common/trade';
+import { SYMBOL_COINS } from '@/common/trade';
 import LeverageSlider from '@/components/LeverageSlider';
-// import TooltipSelect from '@/components/Tooltip/TooltipSelect';
+import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
-import type { OpenOrderProps } from '@/types/common';
+import type { OpenOrderProps, TimeInForceType } from '@/types/common';
 
 type LimitMarketProps = {} & OpenOrderProps;
 
@@ -25,6 +26,8 @@ export default function LimitMarket({
   tpTriggerPrice,
   slTriggerPrice,
   symbolCoins,
+  timeInForce,
+  setTimeInForce,
   setSlTriggerPrice,
   setTpTriggerPrice,
   setSize,
@@ -136,10 +139,13 @@ export default function LimitMarket({
               </FormGroup>
 
               {type === 'limit' && (
-                <Box className="flex cursor-pointer items-center gap-x-1">
-                  GTC
-                  <IconChevronOutline />
-                </Box>
+                <TooltipSelect
+                  value={timeInForce}
+                  menus={timeInForceMenus}
+                  onChange={(v) => {
+                    setTimeInForce?.(v as TimeInForceType);
+                  }}
+                />
               )}
             </Box>
             {/**  TP/SL  */}
