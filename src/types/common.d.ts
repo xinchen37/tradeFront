@@ -31,7 +31,8 @@ export interface OpenOrderProps {
   slTriggerPrice?: string;
   priceDecimals: number; // 价格小数位数
   quantityDecimals: number; // 数量小数位数
-  settleDecimals: number; // 交易货币小数位数
+  amountDecimals: number; // 交易数额小数位数
+  accountAvbAmount: string | null; // 可用余额
   symbolCoins: TooltipSelectMenu[];
   setSize?: (v: string) => void;
   setPrice?: (v: string) => void;

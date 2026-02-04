@@ -9,6 +9,7 @@ import type { TpslTriggerType } from '@/types/common';
 import { signExpire } from '@/utils/serverTime';
 
 import { useAccount } from './useAccount';
+import { useTradePerpSymbol } from './usePerpSymbol';
 
 export const orderTabs = {
   Limit: 0,
@@ -24,7 +25,9 @@ export const stopMenus = [
 export const useOpenOrder = () => {
   const signMessage = useSignMessage();
 
-  const { accountAddress, accountAvbAmount } = useAccount();
+  const { accountAddress, accountAvbAmount, accountCoinName, isLogin } = useAccount();
+
+  const { symbol, amountDecimal, priceDecimal, quantityDecimal } = useTradePerpSymbol();
 
   /**
    * marginType 仓位类型
@@ -102,11 +105,6 @@ export const useOpenOrder = () => {
     const isStop = [2, 3].includes(orderType);
     return isStop;
   }, [orderType]);
-
-  // @description 交易对
-  const symbol = useMemo(() => {
-    return 'BTC-USD1';
-  }, []);
 
   // @description 交易对币种
   const symbolCoins = useMemo(() => {
@@ -202,6 +200,11 @@ export const useOpenOrder = () => {
     isMarket,
     size,
     symbolCoins,
+    amountDecimal,
+    priceDecimal,
+    quantityDecimal,
+    accountCoinName,
+    isLogin,
     setSize,
     setSlTriggerPrice,
     setTpTriggerPrice,
