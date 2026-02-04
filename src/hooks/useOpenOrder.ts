@@ -57,11 +57,6 @@ export const useOpenOrder = () => {
   const [slTriggerPrice, setSlTriggerPrice] = useState<string>('');
 
   /**
-   * @description 下单数量
-   */
-  const [quantity, setQuantity] = useState<string>('');
-
-  /**
    * @description 下单数量/金额
    */
   const [size, setSize] = useState<string>('');
@@ -70,6 +65,16 @@ export const useOpenOrder = () => {
    * @description 数量类型/金额类型
    */
   const [sizeType, setSizeType] = useState(SYMBOL_COINS.coin1);
+
+  /**
+   * @description 下单数量
+   */
+  const quantity = useMemo(() => {
+    if (sizeType === SYMBOL_COINS.coin1) {
+      return size;
+    }
+    return size;
+  }, [size, sizeType]);
 
   /**
    * 市价需要，可接受的最大滑点，可不设置
@@ -220,7 +225,6 @@ export const useOpenOrder = () => {
     setTpTriggerPrice,
     setTpslTriggerType,
     setSlippage,
-    setQuantity,
     setPrice,
     setOrderType,
     setTimeInForce,
