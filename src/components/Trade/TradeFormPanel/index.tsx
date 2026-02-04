@@ -47,6 +47,7 @@ export default function TradeFormPanel() {
     accountCoinName,
     accountAvbAmount,
     isLogin,
+    handlerOpenOrder,
     setSize,
     setOrderType,
     setPrice,
@@ -139,6 +140,7 @@ export default function TradeFormPanel() {
           setTpslTriggerType={setTpslTriggerType}
           setTimeInForce={setTimeInForce}
           setSize={setSize}
+          handelOpenOrder={handlerOpenOrder}
         />
 
         {curTabIndex === orderTabs.Market ? (

@@ -52,30 +52,34 @@ export default function LimitMarket({
         <Box className="flex flex-col gap-y-4 py-4">
           <Box className="flex flex-col gap-y-2">
             {type === 'limit' && (
-              <TradeInput
-                label="Price"
-                value={price}
-                onChange={setPrice}
-                priceMenu={{
-                  midText: 'Mid',
-                  onMid: () => {},
-                  symbol: symbolCoins[1]?.name,
-                }}
-              />
+              <Box>
+                <TradeInput
+                  label="Price"
+                  value={price}
+                  onChange={setPrice}
+                  priceMenu={{
+                    midText: 'Mid',
+                    onMid: () => {},
+                    symbol: symbolCoins[1]?.name,
+                  }}
+                />
+              </Box>
             )}
 
-            <TradeInput
-              label="Qty"
-              value={size}
-              onChange={setSize}
-              selectProps={{
-                value: coin,
-                menus: symbolCoins,
-                onChange: (v) => {
-                  setCoin(v as string);
-                },
-              }}
-            />
+            <Box>
+              <TradeInput
+                label="Qty"
+                value={size}
+                onChange={setSize}
+                selectProps={{
+                  value: coin,
+                  menus: symbolCoins,
+                  onChange: (v) => {
+                    setCoin(v as string);
+                  },
+                }}
+              />
+            </Box>
           </Box>
           <Box className="flex flex-col">
             <LeverageSlider
@@ -159,68 +163,73 @@ export default function LimitMarket({
             {/**  TP/SL  */}
             {checked && (
               <Box className="mt-2 flex flex-col gap-y-4">
-                <Box className="flex gap-x-4">
-                  <Box className="flex-1">
-                    <TradeInput
-                      value={tpTriggerPrice}
-                      onChange={setTpTriggerPrice}
-                      label="TP Trigger Price"
-                      selectProps={{
-                        value: tpslTriggerType,
-                        menus: TpSlTriggerMenus,
-                        onChange: (v) => {
-                          setTpslTriggerType?.(v as TpslTriggerType);
-                        },
-                      }}
-                    />
-                  </Box>
-                  <Box className="w-[36%] flex-none">
-                    <TradeInput
-                      value={tpGain}
-                      onChange={(v) => {
-                        setTpGain(v);
-                      }}
-                      selectProps={{
-                        value: gainType,
-                        menus: TpSlTriggerGainMenus,
-                        onChange: (v) => {
-                          setGainType?.(v as number);
-                        },
-                      }}
-                      label="Gain"
-                    />
+                <Box>
+                  <Box className="flex gap-x-4">
+                    <Box className="flex-1">
+                      <TradeInput
+                        value={tpTriggerPrice}
+                        onChange={setTpTriggerPrice}
+                        label="TP Trigger Price"
+                        selectProps={{
+                          value: tpslTriggerType,
+                          menus: TpSlTriggerMenus,
+                          onChange: (v) => {
+                            setTpslTriggerType?.(v as TpslTriggerType);
+                          },
+                        }}
+                      />
+                    </Box>
+                    <Box className="w-[36%] flex-none">
+                      <TradeInput
+                        value={tpGain}
+                        onChange={(v) => {
+                          setTpGain(v);
+                        }}
+                        selectProps={{
+                          value: gainType,
+                          menus: TpSlTriggerGainMenus,
+                          onChange: (v) => {
+                            setGainType?.(v as number);
+                          },
+                        }}
+                        label="Gain"
+                      />
+                    </Box>
                   </Box>
                 </Box>
-                <Box className="flex gap-x-4">
-                  <Box className="flex-1">
-                    <TradeInput
-                      value={slTriggerPrice}
-                      onChange={setSlTriggerPrice}
-                      selectProps={{
-                        value: tpslTriggerType,
-                        menus: TpSlTriggerMenus,
-                        onChange: (v) => {
-                          setTpslTriggerType?.(v as TpslTriggerType);
-                        },
-                      }}
-                      label="SL Trigger Price"
-                    />
-                  </Box>
-                  <Box className="w-[36%] flex-none">
-                    <TradeInput
-                      value={slGain}
-                      onChange={(v) => {
-                        setSlGain(v);
-                      }}
-                      selectProps={{
-                        value: gainType,
-                        menus: TpSlTriggerGainMenus,
-                        onChange: (v) => {
-                          setGainType?.(v as TpslTriggerType);
-                        },
-                      }}
-                      label="Gain"
-                    />
+
+                <Box>
+                  <Box className="flex gap-x-4">
+                    <Box className="flex-1">
+                      <TradeInput
+                        value={slTriggerPrice}
+                        onChange={setSlTriggerPrice}
+                        selectProps={{
+                          value: tpslTriggerType,
+                          menus: TpSlTriggerMenus,
+                          onChange: (v) => {
+                            setTpslTriggerType?.(v as TpslTriggerType);
+                          },
+                        }}
+                        label="SL Trigger Price"
+                      />
+                    </Box>
+                    <Box className="w-[36%] flex-none">
+                      <TradeInput
+                        value={slGain}
+                        onChange={(v) => {
+                          setSlGain(v);
+                        }}
+                        selectProps={{
+                          value: gainType,
+                          menus: TpSlTriggerGainMenus,
+                          onChange: (v) => {
+                            setGainType?.(v as TpslTriggerType);
+                          },
+                        }}
+                        label="Gain"
+                      />
+                    </Box>
                   </Box>
                 </Box>
               </Box>

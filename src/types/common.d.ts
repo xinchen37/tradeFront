@@ -34,6 +34,7 @@ export interface OpenOrderProps {
   amountDecimals: number; // 交易数额小数位数
   accountAvbAmount: string | null; // 可用余额
   symbolCoins: TooltipSelectMenu[];
+  handelOpenOrder: ({ isLong }: { isLong: boolean }) => Promise<void>; // 下单
   setSize?: (v: string) => void;
   setPrice?: (v: string) => void;
   setTpslTriggerType?: (v: TpslTriggerType) => void;
