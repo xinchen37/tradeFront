@@ -6,9 +6,8 @@ import Divider from '@mui/material/Divider';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
-import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 import { useAccount } from '@/hooks/useAccount';
-import { orderTabs, stopMenus, useOpenOrder } from '@/hooks/useOpenOrder';
+import { orderTabs, useOpenOrder } from '@/hooks/useOpenOrder';
 import { theme } from '@/theme/mui-theme';
 
 import AccountSummary from './src/AccountSummary';
@@ -39,11 +38,13 @@ export default function TradeFormPanel() {
   const {
     price,
     tpTriggerPrice,
-    quantity,
+
     slTriggerPrice,
     tpslTriggerType,
-    isStopOrder,
     isMarket,
+    size,
+    symbolCoins,
+    setSize,
     setOrderType,
     setPrice,
     setTpslTriggerType,
@@ -51,7 +52,7 @@ export default function TradeFormPanel() {
   } = useOpenOrder();
 
   const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof orderTabs>>(orderTabs['Limit']);
-  const [stopIndex, setStopIndex] = useState(2);
+  // const [stopIndex, setStopIndex] = useState(2);
 
   return (
     <Box className="flex h-full flex-col pb-4">
@@ -60,11 +61,7 @@ export default function TradeFormPanel() {
           value={curTabIndex}
           onChange={(_, v) => {
             setCurTabIndex(v);
-            if (v === 2) {
-              setOrderType(stopIndex);
-            } else {
-              setOrderType(v);
-            }
+            setOrderType(v);
           }}
           sx={{
             '& .MuiTabs-list': {
@@ -90,7 +87,7 @@ export default function TradeFormPanel() {
               };
             }}
           />
-          <Tab
+          {/* <Tab
             label={
               <TooltipSelect
                 value={stopIndex}
@@ -107,7 +104,7 @@ export default function TradeFormPanel() {
                 ...tabHover(t),
               };
             }}
-          />
+          /> */}
         </Tabs>
         <Box className="mt-4 flex flex-col gap-y-4">
           <Box className="flex justify-stretch gap-x-2">
@@ -125,17 +122,18 @@ export default function TradeFormPanel() {
           type={isMarket ? 'market' : 'limit'}
           isLogin={isLogin}
           price={price}
-          isStopOrder={isStopOrder}
           tpslTriggerType={tpslTriggerType}
-          quantity={quantity}
+          size={size}
+          symbolCoins={symbolCoins}
           slTriggerPrice={slTriggerPrice}
           tpTriggerPrice={tpTriggerPrice}
           setPrice={setPrice}
           priceDecimals={2}
           quantityDecimals={2}
-          settlementDecimals={2}
+          settleDecimals={2}
           setTpslTriggerType={setTpslTriggerType}
           setTimeInForce={setTimeInForce}
+          setSize={setSize}
         />
 
         {curTabIndex === orderTabs.Market ? (
