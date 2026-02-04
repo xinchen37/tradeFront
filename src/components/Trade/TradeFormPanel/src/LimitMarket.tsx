@@ -140,6 +140,7 @@ export default function LimitMarket({
 
               {type === 'limit' && (
                 <TooltipSelect
+                  trigger="click"
                   value={timeInForce}
                   menus={timeInForceMenus}
                   onChange={(v) => {

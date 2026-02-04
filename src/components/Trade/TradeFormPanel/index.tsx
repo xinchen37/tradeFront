@@ -38,7 +38,7 @@ export default function TradeFormPanel() {
   const {
     price,
     tpTriggerPrice,
-
+    timeInForce,
     slTriggerPrice,
     tpslTriggerType,
     isMarket,
@@ -128,6 +128,7 @@ export default function TradeFormPanel() {
           slTriggerPrice={slTriggerPrice}
           tpTriggerPrice={tpTriggerPrice}
           setPrice={setPrice}
+          timeInForce={timeInForce}
           priceDecimals={2}
           quantityDecimals={2}
           settleDecimals={2}

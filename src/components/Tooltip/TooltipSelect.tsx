@@ -37,6 +37,7 @@ export default function TooltipSelect({
       sx: () => ({
         '& .MuiTooltip-tooltip': {
           padding: 0,
+          minWidth: '30px',
         },
       }),
     },
@@ -60,7 +61,7 @@ export default function TooltipSelect({
           return (
             <Box
               key={item.value}
-              className="flex min-h-8 min-w-15 cursor-pointer items-center gap-x-2"
+              className="flex min-h-8 cursor-pointer items-center gap-x-2"
               sx={(t) => {
                 return {
                   color: value === item.value ? t.palette.text.primary : t.palette.text.secondary,
