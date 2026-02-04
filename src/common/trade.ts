@@ -1,6 +1,6 @@
 export const SYMBOL_COINS = {
-  coin1: 'trade',
-  coin2: 'settle',
+  coin1: 'quantity',
+  coin2: 'amount',
 };
 
 // 止盈止损触价格触发类型

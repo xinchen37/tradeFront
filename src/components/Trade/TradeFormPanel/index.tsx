@@ -47,6 +47,10 @@ export default function TradeFormPanel() {
     accountCoinName,
     accountAvbAmount,
     isLogin,
+    isTPSLChecked,
+    sizeType,
+    setSizeType,
+    setIsTPSLChecked,
     handlerOpenOrder,
     setSize,
     setOrderType,
@@ -131,16 +135,20 @@ export default function TradeFormPanel() {
           symbolCoins={symbolCoins}
           slTriggerPrice={slTriggerPrice}
           tpTriggerPrice={tpTriggerPrice}
-          setPrice={setPrice}
+          isTPSLChecked={isTPSLChecked}
           timeInForce={timeInForce}
           priceDecimals={priceDecimal}
           quantityDecimals={quantityDecimal}
           accountAvbAmount={accountAvbAmount}
           amountDecimals={amountDecimal}
+          sizeType={sizeType}
+          setIsTPSLChecked={setIsTPSLChecked}
+          setPrice={setPrice}
           setTpslTriggerType={setTpslTriggerType}
           setTimeInForce={setTimeInForce}
           setSize={setSize}
           handelOpenOrder={handlerOpenOrder}
+          setSizeType={setSizeType}
         />
 
         {curTabIndex === orderTabs.Market ? (

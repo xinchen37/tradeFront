@@ -62,9 +62,14 @@ export const useOpenOrder = () => {
   const [quantity, setQuantity] = useState<string>('');
 
   /**
-   * @description 下单数量/价格
+   * @description 下单数量/金额
    */
   const [size, setSize] = useState<string>('');
+
+  /**
+   * @description 数量类型/金额类型
+   */
+  const [sizeType, setSizeType] = useState(SYMBOL_COINS.coin1);
 
   /**
    * 市价需要，可接受的最大滑点，可不设置
@@ -80,9 +85,10 @@ export const useOpenOrder = () => {
   /**
    * @description 是否止盈单
    */
+  const [isTPSLChecked, setIsTPSLChecked] = useState<boolean>(false);
   const isTPSL = useMemo(() => {
-    return !!tpTriggerPrice || !!slTriggerPrice;
-  }, [tpTriggerPrice, slTriggerPrice]);
+    return isTPSLChecked && (!!tpTriggerPrice || !!slTriggerPrice);
+  }, [tpTriggerPrice, slTriggerPrice, isTPSLChecked]);
 
   // 买一价
   const bidPrice = useMemo(() => {
@@ -205,6 +211,10 @@ export const useOpenOrder = () => {
     quantityDecimal,
     accountCoinName,
     isLogin,
+    isTPSLChecked,
+    sizeType,
+    setSizeType,
+    setIsTPSLChecked,
     setSize,
     setSlTriggerPrice,
     setTpTriggerPrice,
