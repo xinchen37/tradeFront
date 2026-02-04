@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useSignMessage } from 'wagmi';
 
 import { orderOpen, orderOpenCheck } from '@/api/order';
-import { SYMBOL_COINS } from '@/common/config';
+import { SYMBOL_COINS } from '@/common/trade';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { TpslTriggerType } from '@/types/common';
 import { signExpire } from '@/utils/serverTime';
