@@ -17,7 +17,6 @@ http.interceptors.request.use((config) => {
   config.headers['Chain'] = 'base';
   config.headers['Platform'] = import.meta.env.SOJU_APP_NAME.toLocaleLowerCase();
   config.headers['Source-Client'] = 'web';
-  config.headers['Chain'] = 'ETH';
 
   return config;
 });
