@@ -34,8 +34,11 @@ export interface OpenOrderProps {
   amountDecimals: number; // 交易数额小数位数
   accountAvbAmount: string | null; // 可用余额
   isTPSLChecked: boolean; // 是否勾选止盈止损
+  marginAmount: string; // 保证金
   symbolCoins: TooltipSelectMenu[];
   sizeType: string;
+  lever: number;
+  tradeFeeRate: string;
   setSizeType?: (v: string) => void;
   setIsTPSLChecked: (v: boolean) => void;
   handelOpenOrder: ({ isLong }: { isLong: boolean }) => Promise<void>; // 下单

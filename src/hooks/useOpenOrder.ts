@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useSignMessage } from 'wagmi';
 
 import { orderOpen, orderOpenCheck } from '@/api/order';
-import { SYMBOL_COINS } from '@/common/trade';
+import { SYMBOL_COINS, getMarginBySize } from '@/common/trade';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { TpslTriggerType } from '@/types/common';
 import { Decimal } from '@/utils/number';
@@ -28,7 +28,8 @@ export const useOpenOrder = () => {
 
   const { accountAddress, accountAvbAmount, accountCoinName, isLogin } = useAccount();
 
-  const { symbol, amountDecimal, priceDecimal, quantityDecimal } = useTradePerpSymbol();
+  const { symbol, amountDecimal, priceDecimal, quantityDecimal, perpSymbolInfo } =
+    useTradePerpSymbol();
 
   /**
    * marginType 仓位类型
@@ -68,18 +69,39 @@ export const useOpenOrder = () => {
   const [sizeType, setSizeType] = useState(SYMBOL_COINS.coin1);
 
   /**
+   *  @description 手续费率
+   */
+  const tradeFeeRate = useMemo(() => {
+    return '0.00';
+  }, []);
+
+  /**
    * @description 下单数量
    */
   const getQuantity = useCallback(() => {
     if (sizeType === SYMBOL_COINS.coin1) {
       return size;
     }
-    if (!price) return '0';
-    if (Decimal(price).gte(0)) return '0';
+    if (!price || Decimal(price).lte(0)) return '0';
 
     const qty = Decimal.div(size ?? '0', price).toFixed();
     return qty;
   }, [size, sizeType, price]);
+
+  /**
+   * @description 计算初始保证金
+   */
+  const marginAmount = useMemo(() => {
+    const marginAmt = getMarginBySize({
+      price,
+      sizeType,
+      size,
+      lever,
+      amountDecimal,
+      tradeFeeRate,
+    });
+    return marginAmt;
+  }, [size, price, sizeType, amountDecimal, lever, tradeFeeRate]);
 
   /**
    * 市价需要，可接受的最大滑点，可不设置
@@ -225,6 +247,9 @@ export const useOpenOrder = () => {
     isLogin,
     isTPSLChecked,
     sizeType,
+    perpSymbolInfo,
+    marginAmount,
+    tradeFeeRate,
     setSizeType,
     setIsTPSLChecked,
     setSize,

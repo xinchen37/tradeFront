@@ -9,7 +9,7 @@ import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Tooltip from '@mui/material/Tooltip';
 
-import { SYMBOL_COINS } from '@/common/trade';
+import { SYMBOL_COINS, getMarginBySize, getSizeByMargin } from '@/common/trade';
 // import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import { TpSlTriggerGainMenus, TpSlTriggerMenus, timeInForceMenus } from '@/common/trade';
 import LeverageSlider from '@/components/LeverageSlider';
@@ -55,6 +55,10 @@ export default function LimitMarket({
   sizeType,
   quantityDecimals,
   amountDecimals,
+  accountAvbAmount,
+  // marginAmount,
+  tradeFeeRate,
+  lever,
   setSizeType,
   setTimeInForce,
   setSlTriggerPrice,
@@ -86,10 +90,13 @@ export default function LimitMarket({
   const [tpGain, setTpGain] = useState('');
   const [slGain, setSlGain] = useState('');
 
+  const [avbSlider, setAvbSlider] = useState(0);
+
   const tpSlInputDisabled = useMemo(() => {
     return !size || !price;
   }, [size, price]);
 
+  // 止盈止损触发必须有价格和数量
   const tpSlInputTooltip = useMemo(() => {
     if (!price) return 'Must specify order size and entry price.';
     if (!size) return 'Must specify order size.';
@@ -101,10 +108,85 @@ export default function LimitMarket({
     setIsTPSLChecked(event.target.checked);
   };
 
-  // 切换size类型 size 进行换算
+  // Slider可用资产比例的保证金 计算size
+  const handleAvbSliderCalcSize = useCallback(
+    (v: number) => {
+      if (!accountAvbAmount || Decimal(accountAvbAmount).lte(0)) return;
+      if (!price || Decimal(price).lte(0)) return;
+      const marginAmount = Decimal.mul(accountAvbAmount, v).div(100).toFixed();
+      if (sizeType === SYMBOL_COINS.coin1) {
+        const qry = getSizeByMargin({
+          marginAmount,
+          price,
+          lever,
+          sizeType,
+          quantityDecimals,
+          amountDecimals,
+          tradeFeeRate,
+        });
+        setValue('size', qry);
+        setSize?.(qry);
+      } else {
+        const amt = getSizeByMargin({
+          marginAmount,
+          price,
+          lever,
+          sizeType,
+          quantityDecimals,
+          amountDecimals,
+          tradeFeeRate,
+        });
+        setValue('size', amt);
+        setSize?.(amt);
+      }
+    },
+    [
+      accountAvbAmount,
+      quantityDecimals,
+      price,
+      sizeType,
+      setValue,
+      setSize,
+      tradeFeeRate,
+      lever,
+      amountDecimals,
+    ],
+  );
+
+  // 输入size计算 保证金可用资产 slider 比例
+  const inputSizeCalcAvbSlider = useCallback(
+    (v: string) => {
+      const avbAmt = accountAvbAmount ?? '0';
+      const marginAmt = getMarginBySize({
+        price,
+        size: v,
+        tradeFeeRate,
+        lever,
+        sizeType,
+        amountDecimal: amountDecimals,
+      });
+
+      if (!marginAmt) return setAvbSlider(0);
+
+      if (Decimal(marginAmt).gte(avbAmt)) return setAvbSlider(1);
+
+      const sliderVal = Decimal.div(marginAmt, avbAmt).toNumber();
+      setAvbSlider(sliderVal);
+    },
+    [price, sizeType, accountAvbAmount, lever, tradeFeeRate, amountDecimals],
+  );
+
+  // 输入价格计算size, 再根据size 计算 保证金可用资产 slider 比例
+  // const inputPricCalcAvbSlider = useCallback((v: string) => {
+  //   if (!v || Decimal(v).lte(0)) return;
+  //   if (!size || Decimal(size).lte(0)) return;
+  //   if (!accountAvbAmount || Decimal(accountAvbAmount).lte(0)) return;
+  // }, []);
+
+  // 切换sizeType类型 size 进行换算
   const handleSizeChange = useCallback(
     (sizeType: string) => {
-      if (!price || Decimal(price).gte(0) || !size || Decimal(size).gte(0)) {
+      if (!price || Decimal(price).lte(0) || !size || Decimal(size).lte(0)) {
         setValue('size', '');
         setSize?.('');
       } else {
@@ -126,7 +208,7 @@ export default function LimitMarket({
   const inputPriceCalcSize = useCallback(
     (price: string) => {
       if (!size) return;
-      if (!price || Decimal(price).gte(0)) {
+      if (!price || Decimal(price).lte(0)) {
         setValue('size', '');
         setSize?.('');
       } else {
@@ -141,11 +223,13 @@ export default function LimitMarket({
     [size, sizeType, setValue, setSize, amountDecimals],
   );
 
+  // 验证价格
   const validatePrice = useCallback((v: string) => {
     if (!v) return 'Price is required.';
     return true;
   }, []);
 
+  // 验证size
   const validateSize = useCallback((v: string) => {
     if (!v) return 'Size is required.';
     return true;
@@ -243,6 +327,7 @@ export default function LimitMarket({
                       field.onChange(v);
                       setSize?.(v);
                       inputPriceCalcSize(v);
+                      inputSizeCalcAvbSlider(v);
                     }}
                     selectProps={{
                       value: sizeType,
@@ -267,6 +352,11 @@ export default function LimitMarket({
           <Box className="flex flex-col">
             <LeverageSlider
               min={0}
+              value={avbSlider}
+              onChange={(_, v) => {
+                setAvbSlider(Number(v));
+                handleAvbSliderCalcSize(Number(v));
+              }}
               max={1}
               step={0.01}
               marks={[

@@ -49,6 +49,9 @@ export default function TradeFormPanel() {
     isLogin,
     isTPSLChecked,
     sizeType,
+    marginAmount,
+    lever,
+    tradeFeeRate,
     setSizeType,
     setIsTPSLChecked,
     handlerOpenOrder,
@@ -142,6 +145,9 @@ export default function TradeFormPanel() {
           accountAvbAmount={accountAvbAmount}
           amountDecimals={amountDecimal}
           sizeType={sizeType}
+          marginAmount={marginAmount}
+          lever={lever}
+          tradeFeeRate={tradeFeeRate}
           setIsTPSLChecked={setIsTPSLChecked}
           setPrice={setPrice}
           setTpslTriggerType={setTpslTriggerType}
