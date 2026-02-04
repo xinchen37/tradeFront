@@ -1,5 +1,5 @@
 // import { useState } from 'react';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
 import { Checkbox, FormGroup, Typography } from '@mui/material';
@@ -7,6 +7,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
+import Tooltip from '@mui/material/Tooltip';
 
 // import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import { TpSlTriggerGainMenus, TpSlTriggerMenus, timeInForceMenus } from '@/common/trade';
@@ -23,6 +24,19 @@ type FormValues = {
   size: string; // 买入数量
   tpTriggerPrice: string; // 止盈触发价格
   slTriggerPrice: string; // 止损触发价格
+};
+
+const slotProps = {
+  popper: {
+    modifiers: [
+      {
+        name: 'offset',
+        options: {
+          offset: [0, -12],
+        },
+      },
+    ],
+  },
 };
 
 export default function LimitMarket({
@@ -49,8 +63,7 @@ export default function LimitMarket({
 }: LimitMarketProps) {
   const {
     control,
-    handleSubmit,
-    setValue,
+    trigger,
     // clearErrors,
     // reset,
     formState: { errors },
@@ -67,6 +80,17 @@ export default function LimitMarket({
 
   const [tpGain, setTpGain] = useState('');
   const [slGain, setSlGain] = useState('');
+
+  const tpSlInputDisabled = useMemo(() => {
+    return !size || !price;
+  }, [size, price]);
+
+  const tpSlInputTooltip = useMemo(() => {
+    if (!price) return 'Must specify order size and entry price.';
+    if (!size) return 'Must specify order size.';
+
+    return '';
+  }, [size, price]);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setIsTPSLChecked(event.target.checked);
@@ -86,30 +110,33 @@ export default function LimitMarket({
     buy: false,
     sell: false,
   });
+  /**
+   * Submit open order
+   */
   const submitOpenOrder = useCallback(
-    ({ direction }: { direction: 'buy' | 'sell' }) => {
-      handleSubmit(async () => {
+    async ({ direction }: { direction: 'buy' | 'sell' }) => {
+      if (!(await trigger('price', { shouldFocus: true }))) return;
+      if (!(await trigger('size', { shouldFocus: true }))) return;
+      setBtnLoading((prev) => {
+        return {
+          ...prev,
+          [direction]: true,
+        };
+      });
+      try {
+        await handelOpenOrder({ isLong: true });
+      } catch (error) {
+        console.log(error);
+      } finally {
         setBtnLoading((prev) => {
           return {
             ...prev,
-            [direction]: true,
+            [direction]: false,
           };
         });
-        try {
-          await handelOpenOrder({ isLong: true });
-        } catch (error) {
-          console.log(error);
-        } finally {
-          setBtnLoading((prev) => {
-            return {
-              ...prev,
-              [direction]: false,
-            };
-          });
-        }
-      });
+      }
     },
-    [handleSubmit, handelOpenOrder],
+    [handelOpenOrder, trigger],
   );
   return (
     <>
@@ -117,7 +144,7 @@ export default function LimitMarket({
         <Box className="flex flex-col gap-y-4 py-4">
           <Box className="flex flex-col gap-y-2">
             {type === 'limit' && (
-              <Box>
+              <Box className="flex flex-col gap-y-1">
                 <Controller
                   name="price"
                   control={control}
@@ -129,7 +156,7 @@ export default function LimitMarket({
                       label="Price"
                       value={field.value}
                       onChange={(v) => {
-                        setValue('price', v);
+                        field.onChange(v);
                         setPrice?.(v);
                       }}
                       priceMenu={{
@@ -143,7 +170,11 @@ export default function LimitMarket({
 
                 {errors.price?.message && (
                   <Box>
-                    <Typography color="error" variant="subtitle2">
+                    <Typography
+                      color="error"
+                      className="text-[12px] font-normal"
+                      variant="subtitle2"
+                    >
                       {errors.price?.message}
                     </Typography>
                   </Box>
@@ -151,7 +182,7 @@ export default function LimitMarket({
               </Box>
             )}
 
-            <Box>
+            <Box className="flex flex-col gap-y-1">
               <Controller
                 name="size"
                 control={control}
@@ -163,7 +194,7 @@ export default function LimitMarket({
                     label="Qty"
                     value={field.value}
                     onChange={(v) => {
-                      setValue('size', v);
+                      field.onChange(v);
                       setSize?.(v);
                     }}
                     selectProps={{
@@ -178,7 +209,7 @@ export default function LimitMarket({
               />
               {errors.size?.message && (
                 <Box>
-                  <Typography color="error" variant="subtitle2">
+                  <Typography color="error" className="text-[12px] font-normal" variant="subtitle2">
                     {errors.size?.message}
                   </Typography>
                 </Box>
@@ -269,70 +300,111 @@ export default function LimitMarket({
               <Box className="mt-2 flex flex-col gap-y-4">
                 <Box>
                   <Box className="flex gap-x-4">
-                    <Box className="flex-1">
-                      <TradeInput
-                        value={tpTriggerPrice}
-                        onChange={setTpTriggerPrice}
-                        label="TP Trigger Price"
-                        selectProps={{
-                          value: tpslTriggerType,
-                          menus: TpSlTriggerMenus,
-                          onChange: (v) => {
-                            setTpslTriggerType?.(v as TpslTriggerType);
-                          },
-                        }}
-                      />
-                    </Box>
-                    <Box className="w-[36%] flex-none">
-                      <TradeInput
-                        value={tpGain}
-                        onChange={(v) => {
-                          setTpGain(v);
-                        }}
-                        selectProps={{
-                          value: gainType,
-                          menus: TpSlTriggerGainMenus,
-                          onChange: (v) => {
-                            setGainType?.(v as number);
-                          },
-                        }}
-                        label="Gain"
-                      />
+                    <Tooltip
+                      title={tpSlInputTooltip}
+                      placement="top"
+                      arrow={false}
+                      slotProps={slotProps}
+                      disableHoverListener={!tpSlInputDisabled}
+                    >
+                      <Box className={`flex-1 ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}>
+                        <TradeInput
+                          value={tpTriggerPrice}
+                          onChange={setTpTriggerPrice}
+                          disabled={tpSlInputDisabled}
+                          label="TP Trigger Price"
+                          selectProps={{
+                            value: tpslTriggerType,
+                            menus: TpSlTriggerMenus,
+                            onChange: (v) => {
+                              setTpslTriggerType?.(v as TpslTriggerType);
+                            },
+                          }}
+                        />
+                      </Box>
+                    </Tooltip>
+
+                    <Box
+                      className={`w-[36%] flex-none ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}
+                    >
+                      <Tooltip
+                        title={tpSlInputTooltip}
+                        placement="top"
+                        arrow={false}
+                        slotProps={slotProps}
+                        disableHoverListener={!tpSlInputDisabled}
+                      >
+                        <TradeInput
+                          value={tpGain}
+                          disabled={tpSlInputDisabled}
+                          onChange={(v) => {
+                            setTpGain(v);
+                          }}
+                          selectProps={{
+                            value: gainType,
+                            menus: TpSlTriggerGainMenus,
+                            onChange: (v) => {
+                              setGainType?.(v as number);
+                            },
+                          }}
+                          label="Gain"
+                        />
+                      </Tooltip>
                     </Box>
                   </Box>
                 </Box>
 
                 <Box>
                   <Box className="flex gap-x-4">
-                    <Box className="flex-1">
-                      <TradeInput
-                        value={slTriggerPrice}
-                        onChange={setSlTriggerPrice}
-                        selectProps={{
-                          value: tpslTriggerType,
-                          menus: TpSlTriggerMenus,
-                          onChange: (v) => {
-                            setTpslTriggerType?.(v as TpslTriggerType);
-                          },
-                        }}
-                        label="SL Trigger Price"
-                      />
+                    <Box className={`flex-1 ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}>
+                      <Tooltip
+                        title={tpSlInputTooltip}
+                        placement="top"
+                        arrow={false}
+                        slotProps={slotProps}
+                        disableHoverListener={!tpSlInputDisabled}
+                      >
+                        <TradeInput
+                          value={slTriggerPrice}
+                          disabled={tpSlInputDisabled}
+                          onChange={setSlTriggerPrice}
+                          selectProps={{
+                            value: tpslTriggerType,
+                            menus: TpSlTriggerMenus,
+                            onChange: (v) => {
+                              setTpslTriggerType?.(v as TpslTriggerType);
+                            },
+                          }}
+                          label="SL Trigger Price"
+                        />
+                      </Tooltip>
                     </Box>
-                    <Box className="w-[36%] flex-none">
-                      <TradeInput
-                        value={slGain}
-                        onChange={(v) => {
-                          setSlGain(v);
-                        }}
-                        selectProps={{
-                          value: gainType,
-                          menus: TpSlTriggerGainMenus,
-                          onChange: (v) => {
-                            setGainType?.(v as TpslTriggerType);
-                          },
-                        }}
-                        label="Gain"
-                      />
+                    <Box
+                      className={`w-[36%] flex-none ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}
+                    >
+                      <Tooltip
+                        title={tpSlInputTooltip}
+                        placement="top"
+                        arrow={false}
+                        slotProps={slotProps}
+                        disableHoverListener={!tpSlInputDisabled}
+                      >
+                        <TradeInput
+                          value={slGain}
+                          disabled={tpSlInputDisabled}
+                          onChange={(v) => {
+                            setSlGain(v);
+                          }}
+                          selectProps={{
+                            value: gainType,
+                            menus: TpSlTriggerGainMenus,
+                            onChange: (v) => {
+                              setGainType?.(v as TpslTriggerType);
+                            },
+                          }}
+                          label="Gain"
+                        />
+                      </Tooltip>
                     </Box>
                   </Box>
                 </Box>
