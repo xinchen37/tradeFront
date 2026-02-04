@@ -9,6 +9,7 @@ import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Tooltip from '@mui/material/Tooltip';
 
+import { SYMBOL_COINS } from '@/common/trade';
 // import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import { TpSlTriggerGainMenus, TpSlTriggerMenus, timeInForceMenus } from '@/common/trade';
 import LeverageSlider from '@/components/LeverageSlider';
@@ -16,6 +17,7 @@ import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
 import type { OpenOrderProps, TimeInForceType, TpslTriggerType } from '@/types/common';
+import { Decimal } from '@/utils/number';
 
 type LimitMarketProps = {} & OpenOrderProps;
 
@@ -51,6 +53,8 @@ export default function LimitMarket({
   tpslTriggerType,
   isTPSLChecked,
   sizeType,
+  quantityDecimals,
+  amountDecimals,
   setSizeType,
   setTimeInForce,
   setSlTriggerPrice,
@@ -64,6 +68,7 @@ export default function LimitMarket({
   const {
     control,
     trigger,
+    setValue,
     // clearErrors,
     // reset,
     formState: { errors },
@@ -95,6 +100,46 @@ export default function LimitMarket({
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setIsTPSLChecked(event.target.checked);
   };
+
+  // 切换size类型 size 进行换算
+  const handleSizeChange = useCallback(
+    (sizeType: string) => {
+      if (!price || Decimal(price).gte(0) || !size || Decimal(size).gte(0)) {
+        setValue('size', '');
+        setSize?.('');
+      } else {
+        if (sizeType === SYMBOL_COINS.coin1) {
+          const qty = Decimal.div(size, price).toFixed(quantityDecimals);
+          setValue('size', qty);
+          setSize?.(qty);
+        } else {
+          const amt = Decimal.mul(size, price).toFixed(amountDecimals);
+          setValue('size', amt);
+          setSize?.(amt);
+        }
+      }
+    },
+    [price, size, amountDecimals, quantityDecimals, setSize, setValue],
+  );
+
+  // limit 输入价格 sizeType === amount, size 需要根据价格换算
+  const inputPriceCalcSize = useCallback(
+    (price: string) => {
+      if (!size) return;
+      if (!price || Decimal(price).gte(0)) {
+        setValue('size', '');
+        setSize?.('');
+      } else {
+        if (sizeType === SYMBOL_COINS.coin2) {
+          const qty = Decimal.div(size, price).toFixed();
+          const amt = Decimal.mul(qty, price).toFixed(amountDecimals);
+          setValue('size', amt);
+          setSize?.(amt);
+        }
+      }
+    },
+    [size, sizeType, setValue, setSize, amountDecimals],
+  );
 
   const validatePrice = useCallback((v: string) => {
     if (!v) return 'Price is required.';
@@ -158,6 +203,7 @@ export default function LimitMarket({
                       onChange={(v) => {
                         field.onChange(v);
                         setPrice?.(v);
+                        console.log('333');
                       }}
                       priceMenu={{
                         midText: 'Mid',
@@ -191,17 +237,19 @@ export default function LimitMarket({
                 }}
                 render={({ field }) => (
                   <TradeInput
-                    label="Qty"
+                    label="Size"
                     value={field.value}
                     onChange={(v) => {
                       field.onChange(v);
                       setSize?.(v);
+                      inputPriceCalcSize(v);
                     }}
                     selectProps={{
                       value: sizeType,
                       menus: symbolCoins,
                       onChange: (v) => {
                         setSizeType?.(v as string);
+                        handleSizeChange(v as string);
                       },
                     }}
                   />

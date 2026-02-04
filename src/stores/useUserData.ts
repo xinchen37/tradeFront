@@ -26,7 +26,7 @@ export const useUserData = create<UserData>()(
       setToken: (token) => set({ token }),
       setAccountAvbAmount: (accountAvbAmount) => set({ accountAvbAmount }),
       updateAccountAssetList: async () => {
-        const [err, res] = await tryit(bizOwnerAllBalances)();
+        const [err, res] = await tryit(bizOwnerAllBalances)({ accountType: 1 });
         if (err) return;
         const data = res.data;
         set({ accountAssetList: data });

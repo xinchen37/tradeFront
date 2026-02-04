@@ -6,6 +6,7 @@ import { orderOpen, orderOpenCheck } from '@/api/order';
 import { SYMBOL_COINS } from '@/common/trade';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { TpslTriggerType } from '@/types/common';
+import { Decimal } from '@/utils/number';
 import { signExpire } from '@/utils/serverTime';
 
 import { useAccount } from './useAccount';
@@ -69,12 +70,16 @@ export const useOpenOrder = () => {
   /**
    * @description 下单数量
    */
-  const quantity = useMemo(() => {
+  const getQuantity = useCallback(() => {
     if (sizeType === SYMBOL_COINS.coin1) {
       return size;
     }
-    return size;
-  }, [size, sizeType]);
+    if (!price) return '0';
+    if (Decimal(price).gte(0)) return '0';
+
+    const qty = Decimal.div(size ?? '0', price).toFixed();
+    return qty;
+  }, [size, sizeType, price]);
 
   /**
    * 市价需要，可接受的最大滑点，可不设置
@@ -133,6 +138,7 @@ export const useOpenOrder = () => {
   const handlerOpenOrder = useCallback(
     async ({ isLong }: { isLong: boolean }) => {
       const limitPrice = isMarket ? undefined : price;
+      const quantity = getQuantity();
       const checkParams = {
         symbol,
         isMarket,
@@ -182,13 +188,14 @@ export const useOpenOrder = () => {
       marginType,
       isTPSL,
       price,
-      quantity,
+
       slippage,
       timeInForce,
       tpslTriggerType,
       tpTriggerPrice,
       accountAddress,
       signMessage,
+      getQuantity,
     ],
   );
 
@@ -197,7 +204,7 @@ export const useOpenOrder = () => {
     marginType,
     lever,
     price,
-    quantity,
+    // quantity,
     slippage,
     isTPSL,
     timeInForce,

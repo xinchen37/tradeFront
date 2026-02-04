@@ -97,6 +97,7 @@ export interface BizOwnerAllBalancesResponse {
 
 export interface BizAssetBalancesRequest {
   accountType?: number; // 账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户
+  coin?: string; //币种coin
 }
 export interface BizAssetBalancesResponse {
   accountType: number; //	账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户；
