@@ -97,7 +97,7 @@ const SelectChainCard = ({
 
   useEffect(() => {
     onChainChange(currChain);
-  }, [onCoinChange, currChain]);
+  }, [currChain, onChainChange]);
   return (
     <Box className="flex gap-x-4">
       <Box className="border-layer flex flex-1 flex-col gap-y-2 rounded-lg border px-4 py-2">
