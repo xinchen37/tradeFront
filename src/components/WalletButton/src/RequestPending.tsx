@@ -9,8 +9,8 @@ type Props = DialogProps;
 export default function RequestPending({ ...props }: Props) {
   return (
     <Dialog {...props}>
-      <Box className="flex w-[360px] flex-col items-center gap-y-2">
-        <Box className="py-[21px]">
+      <Box className="flex w-90 flex-col items-center gap-y-2">
+        <Box className="py-5.25">
           <IconBrand className="h-12 w-12" />
         </Box>
         <Typography alignContent="center" variant="subtitle2">

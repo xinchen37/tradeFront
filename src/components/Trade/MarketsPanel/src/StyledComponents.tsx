@@ -31,7 +31,7 @@ const StyleTbCell = styled(TableCell)((t) => ({
 type TradingPairProps = {
   isFavorite?: boolean;
   label: ReactNode;
-  icon: string;
+  icon?: string;
   leverage: NumberLike;
 };
 

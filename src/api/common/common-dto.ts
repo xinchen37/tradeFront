@@ -13,8 +13,8 @@ export interface CommonPerpSymbolResponse {
   id: string; //交易对id
   symbol: string; //	交易对符号
   showSymbol: string; //	交易对展示名称
-  tradeCoinId: string; //	交易币种id
-  settleCoinId: string; //	结算币种id
+  tradeCoin: string; //	交易币种id
+  settleCoin: string; //	结算币种id
   priceDecimal: number; //	价格精度
   quantityDecimal: number; //	数量精度
   amountDecimal: number; //amount精度
@@ -27,7 +27,7 @@ export interface CommonPerpSymbolResponse {
   tradable: boolean; //	是否可交易：true是;false否;
   visible: boolean; //	前端交易面板可见状态 1.可见 2不可见
   status: number; //	状态： 0-暂存，1-可用，2-下线
-  sort: string; //	排序：从小到大；
+  sort: number; //	排序：从小到大；
   platform: string; //	平台
   releaseTime: string; //	发布时间
 }

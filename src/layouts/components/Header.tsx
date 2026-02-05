@@ -346,7 +346,7 @@ export default function Header() {
   const MenuList: { label: string; to: To }[] = [
     {
       label: 'Trade',
-      to: '/',
+      to: '/trade',
     },
     {
       label: 'Portfolio',
@@ -358,11 +358,11 @@ export default function Header() {
     },
     {
       label: 'Vaults',
-      to: '/b',
+      to: '/vaults',
     },
     {
       label: 'Referrals',
-      to: '/c',
+      to: '/referrals',
     },
   ];
 

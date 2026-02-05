@@ -37,15 +37,15 @@ export interface MarkTradesResponse {
 
 export interface MarkOrderBookRequest {
   symbol: string; //	合约交易对
-  limit: string; //		查询深度档数，范围：1-3
+  limit: string; //		查询深度档数，范围：1-30
 }
 export interface MarkOrderBookResponse {
   bids: {
-    price: string; //	String	委托价格，字符串格式，保留精度
-    quantity: string; //	String	委托数量，字符串格式，保留精度
+    price: NumberLike; //	String	委托价格，字符串格式，保留精度
+    quantity: NumberLike; //	String	委托数量，字符串格式，保留精度
   }[]; //	List<OrderBookItem>	买盘深度列表，按价格从高到低排序
   asks: {
-    price: string; //String	委托价格，字符串格式，保留精度
-    quantity: string; //String
+    price: NumberLike; //String	委托价格，字符串格式，保留精度
+    quantity: NumberLike; //String
   }[]; //	List<OrderBookItem>	卖盘深度列表，按价格从低到高排序
 }
