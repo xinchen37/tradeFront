@@ -3,12 +3,14 @@ import { useCallback, useMemo, useState } from 'react';
 import { useSignMessage } from 'wagmi';
 
 import { orderOpen, orderOpenCheck } from '@/api/order';
-import { SYMBOL_COINS } from '@/common/trade';
+import { SYMBOL_COINS, getMarginBySize } from '@/common/trade';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { TpslTriggerType } from '@/types/common';
+import { Decimal } from '@/utils/number';
 import { signExpire } from '@/utils/serverTime';
 
 import { useAccount } from './useAccount';
+import { useTradePerpSymbol } from './usePerpSymbol';
 
 export const orderTabs = {
   Limit: 0,
@@ -24,7 +26,10 @@ export const stopMenus = [
 export const useOpenOrder = () => {
   const signMessage = useSignMessage();
 
-  const { accountAddress, accountAvbAmount } = useAccount();
+  const { accountAddress, accountAvbAmount, accountCoinName, isLogin } = useAccount();
+
+  const { symbol, amountDecimal, priceDecimal, quantityDecimal, perpSymbolInfo } =
+    useTradePerpSymbol();
 
   /**
    * marginType 仓位类型
@@ -54,14 +59,49 @@ export const useOpenOrder = () => {
   const [slTriggerPrice, setSlTriggerPrice] = useState<string>('');
 
   /**
-   * @description 下单数量
-   */
-  const [quantity, setQuantity] = useState<string>('');
-
-  /**
-   * @description 下单数量/价格
+   * @description 下单数量/金额
    */
   const [size, setSize] = useState<string>('');
+
+  /**
+   * @description 数量类型/金额类型
+   */
+  const [sizeType, setSizeType] = useState(SYMBOL_COINS.coin1);
+
+  /**
+   *  @description 手续费率
+   */
+  const tradeFeeRate = useMemo(() => {
+    return '0.00';
+  }, []);
+
+  /**
+   * @description 下单数量
+   */
+  const getQuantity = useCallback(() => {
+    if (sizeType === SYMBOL_COINS.coin1) {
+      return size;
+    }
+    if (!price || Decimal(price).lte(0)) return '0';
+
+    const qty = Decimal.div(size ?? '0', price).toFixed();
+    return qty;
+  }, [size, sizeType, price]);
+
+  /**
+   * @description 计算初始保证金
+   */
+  const marginAmount = useMemo(() => {
+    const marginAmt = getMarginBySize({
+      price,
+      sizeType,
+      size,
+      lever,
+      amountDecimal,
+      tradeFeeRate,
+    });
+    return marginAmt;
+  }, [size, price, sizeType, amountDecimal, lever, tradeFeeRate]);
 
   /**
    * 市价需要，可接受的最大滑点，可不设置
@@ -77,9 +117,10 @@ export const useOpenOrder = () => {
   /**
    * @description 是否止盈单
    */
+  const [isTPSLChecked, setIsTPSLChecked] = useState<boolean>(false);
   const isTPSL = useMemo(() => {
-    return !!tpTriggerPrice || !!slTriggerPrice;
-  }, [tpTriggerPrice, slTriggerPrice]);
+    return isTPSLChecked && (!!tpTriggerPrice || !!slTriggerPrice);
+  }, [tpTriggerPrice, slTriggerPrice, isTPSLChecked]);
 
   // 买一价
   const bidPrice = useMemo(() => {
@@ -103,11 +144,6 @@ export const useOpenOrder = () => {
     return isStop;
   }, [orderType]);
 
-  // @description 交易对
-  const symbol = useMemo(() => {
-    return 'BTC-USD1';
-  }, []);
-
   // @description 交易对币种
   const symbolCoins = useMemo(() => {
     const coins = symbol.split('-');
@@ -124,6 +160,7 @@ export const useOpenOrder = () => {
   const handlerOpenOrder = useCallback(
     async ({ isLong }: { isLong: boolean }) => {
       const limitPrice = isMarket ? undefined : price;
+      const quantity = getQuantity();
       const checkParams = {
         symbol,
         isMarket,
@@ -173,13 +210,14 @@ export const useOpenOrder = () => {
       marginType,
       isTPSL,
       price,
-      quantity,
+
       slippage,
       timeInForce,
       tpslTriggerType,
       tpTriggerPrice,
       accountAddress,
       signMessage,
+      getQuantity,
     ],
   );
 
@@ -188,7 +226,7 @@ export const useOpenOrder = () => {
     marginType,
     lever,
     price,
-    quantity,
+    // quantity,
     slippage,
     isTPSL,
     timeInForce,
@@ -202,12 +240,23 @@ export const useOpenOrder = () => {
     isMarket,
     size,
     symbolCoins,
+    amountDecimal,
+    priceDecimal,
+    quantityDecimal,
+    accountCoinName,
+    isLogin,
+    isTPSLChecked,
+    sizeType,
+    perpSymbolInfo,
+    marginAmount,
+    tradeFeeRate,
+    setSizeType,
+    setIsTPSLChecked,
     setSize,
     setSlTriggerPrice,
     setTpTriggerPrice,
     setTpslTriggerType,
     setSlippage,
-    setQuantity,
     setPrice,
     setOrderType,
     setTimeInForce,

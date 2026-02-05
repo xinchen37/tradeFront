@@ -3,14 +3,12 @@ import { Navigate, createBrowserRouter } from 'react-router';
 import Layout from '@/layouts';
 import Loading from '@/layouts/loading';
 
+const DefaultTradePair = import.meta.env.SOJU_APP_API_DEFAULT_TRADE_PAIR;
+
 export const router = createBrowserRouter([
   {
     Component: Layout,
     children: [
-      {
-        index: true,
-        element: <Navigate to="/trade/BTC-USD1" replace />,
-      },
       {
         path: '/trade/:symbol',
         lazy: {
@@ -31,5 +29,9 @@ export const router = createBrowserRouter([
       },
     ],
     hydrateFallbackElement: <Loading />,
+  },
+  {
+    path: '*',
+    element: <Navigate to={`/trade/${DefaultTradePair}`} replace />,
   },
 ]);

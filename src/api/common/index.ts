@@ -7,7 +7,7 @@ import type {
   CommonLoginNonceRequest,
   CommonLoginNonceResponse,
   CommonLoginTokenRequest,
-  CommonLoginTokenResponse,
+  // CommonLoginTokenResponse,
   CommonPerpSymbolInfoResponse,
   CommonPerpSymbolRecommendResponse,
   CommonPerpSymbolResponse,
@@ -135,7 +135,7 @@ export const commonChainCoinList = () => {
 
  */
 export const commonCoinList = () => {
-  return http.get<CommonCoinResponse>(`${prefix}/pub/chain/coin-list`);
+  return http.get<CommonCoinResponse[]>(`${prefix}/pub/chain/coin-list`);
 };
 
 /**
@@ -153,7 +153,7 @@ export const commonLoginNonce = (data: CommonLoginNonceRequest) => {
  * @description 生成token
  */
 export const commonLoginToken = (data: CommonLoginTokenRequest) => {
-  return http.post<CommonLoginTokenResponse>(`${prefix}/pub/user/login/token`, data);
+  return http.post<string>(`${prefix}/pub/user/login/token`, data);
 };
 
 /**
@@ -190,7 +190,7 @@ export const commonUserList = () => {
  * @description  切换用户(主-子-子)
  */
 export const commonUserChangeUser = (data: CommonUserChangeUserRequest) => {
-  return http.post<CommonLoginTokenResponse>(`${prefix}/pri/user/change-user`, data);
+  return http.post<string>(`${prefix}/pri/user/change-user`, data);
 };
 
 /**
