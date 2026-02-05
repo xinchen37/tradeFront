@@ -87,7 +87,7 @@ export const bizOwnerAllBalances = (params: BizAssetBalancesRequest) => {
  * @description  查询余额信息
  */
 export const bizAssetBalances = (params: BizAssetBalancesRequest) => {
-  return http.get<BizAssetBalancesResponse>(`${prefix}/pri/user/asset/balances`, { params });
+  return http.get<BizAssetBalancesResponse[]>(`${prefix}/pri/user/asset/balances`, { params });
 };
 /**
  * @接口地址 /api/biz/pri/user/asset/transfer-list

@@ -181,6 +181,10 @@ export default function LimitMarket({
   //   if (!v || Decimal(v).lte(0)) return;
   //   if (!size || Decimal(size).lte(0)) return;
   //   if (!accountAvbAmount || Decimal(accountAvbAmount).lte(0)) return;
+  //   let totalAmount = size
+  //   if (sizeType === SYMBOL_COINS.coin1) {
+  //     totalAmount = Decimal.mul(v, size).toFixed()
+  //   }
   // }, []);
 
   // 切换sizeType类型 size 进行换算
