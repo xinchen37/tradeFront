@@ -53,3 +53,9 @@ export const walletConnectConfig = [
     icon: IconWalletConnect,
   },
 ] as const;
+
+// 帐户类型
+export const USER_ACCOUNT_TYPE = 1;
+
+// 帐户币种 USD1 资产
+export const COIN = 'USD1';
