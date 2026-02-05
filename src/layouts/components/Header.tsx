@@ -10,7 +10,6 @@ import Popover from '@mui/material/Popover';
 
 import type { UseConnectionReturnType } from 'wagmi';
 
-import type { BizOwnerAllBalancesResponse } from '@/api/biz/biz-dto';
 import { commonUserChangeUser } from '@/api/common';
 import IconAdd from '@/assets/icons/icon-add.svg?react';
 import IconBell from '@/assets/icons/icon-bell.svg?react';
@@ -79,7 +78,7 @@ const AccountMenu = ({
   setAccountName: (name: string | null) => void;
   logout: () => void;
 }) => {
-  const { accountAssetList, updateAccountAssetList } = useUserData();
+  const { userList, updateAccountAssetList } = useUserData();
 
   const [accountIndex, setAccountIndex] = useState(0);
 
@@ -138,15 +137,13 @@ const AccountMenu = ({
 
   // 当前主账户
   const mainAccount = useMemo(() => {
-    return (
-      accountAssetList?.find((item) => item.userType === 1) || ({} as BizOwnerAllBalancesResponse)
-    );
-  }, [accountAssetList]);
+    return userList?.find((item) => item.isMain);
+  }, [userList]);
 
   // 子账户集合
   const subAccounts = useMemo(() => {
-    return accountAssetList?.filter((item) => item.userType === 2) || [];
-  }, [accountAssetList]);
+    return userList?.filter((item) => !item.isMain) || [];
+  }, [userList]);
 
   const open = useMemo(() => Boolean(anchorEl), [anchorEl]);
 
@@ -231,7 +228,7 @@ const AccountMenu = ({
 
             {accountIndex === 0 && (
               <Box>
-                {switchLoading[mainAccount?.userName ?? ('main' as string)] ? (
+                {switchLoading[mainAccount?.name ?? ('main' as string)] ? (
                   <CircularProgress size={16} color="primary" />
                 ) : (
                   <IconSelected />
@@ -248,12 +245,12 @@ const AccountMenu = ({
                   {subAccounts.map((el, index) => (
                     <ListItem
                       className="flex cursor-pointer items-center justify-between gap-x-2 pt-0 pr-0 pb-0 pl-0"
-                      key={el.userName}
+                      key={el.name}
                       onClick={() =>
                         handleSwitchAccount({
                           index: index + 1,
-                          name: el.userName,
-                          isMain: el.userType === 1,
+                          name: el.name,
+                          isMain: el.isMain,
                         })
                       }
                     >
@@ -272,14 +269,14 @@ const AccountMenu = ({
                           </Box>
                           <Box className="flex items-center">
                             <Typography component={'span'} className="text-[12px]">
-                              {el.userName}
+                              {el.name}
                             </Typography>
                           </Box>
                         </Box>
                       </Box>
                       {accountIndex === index + 1 && (
                         <Box className="flex-none">
-                          {switchLoading[el?.userName as string] ? (
+                          {switchLoading[el?.name as string] ? (
                             <CircularProgress size={16} color="primary" />
                           ) : (
                             <IconSelected />
@@ -342,7 +339,7 @@ const AccountMenu = ({
 };
 
 export default function Header() {
-  const { connection, isLogin, accountAddress, logout, setToken, setAccountName } = useAccount();
+  const { connection, isLogin, accountAddress, logout, setToken, setUserName } = useAccount();
   const MenuList: { label: string; to: To }[] = [
     {
       label: 'Trade',
@@ -393,7 +390,7 @@ export default function Header() {
             account={accountAddress}
             logout={logout}
             setToken={setToken}
-            setAccountName={setAccountName}
+            setAccountName={setUserName}
           />
         ) : (
           <ConnectWalletButton />

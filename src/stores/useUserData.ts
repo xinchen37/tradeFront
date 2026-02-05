@@ -3,53 +3,77 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { bizAssetBalances } from '@/api/biz';
-import type { BizAssetBalancesResponse } from '@/api/biz/biz-dto';
+import type { BizAssetBalancesResponse, BizBalanceDetails } from '@/api/biz/biz-dto';
+import { commonUserList } from '@/api/common';
+import type { CommonUserListResponse } from '@/api/common/common-dto';
 
+const accountType = 1;
+const coin = 'USD1';
 interface UserData {
   token: string | null;
-  accountAssetList: BizAssetBalancesResponse[]; //主帐户和子帐户资产信息列表
+  // 当前用户资产 - (accountType: 1, coin: 'USD1')
+  accountAssetList: BizAssetBalancesResponse[];
+  userList: CommonUserListResponse[]; // 用户主帐记 和 子帐集合列表
   accountInfo: BizAssetBalancesResponse | null; // 当前帐户信息
-  accountAvbAmount: string | null; // 当前帐户可用余额
   userName: string | null;
+  curAccountAsset: BizBalanceDetails | null;
   setToken: (token: string | null) => void;
   setUserName: (userName: string | null) => void;
-  setAccountAvbAmount: (accountAvbAmount: string | null) => void;
   setAccountInfo: (accountInfo: BizAssetBalancesResponse | null) => void;
+  setCurAccountAsset: (curAccountAsset: BizBalanceDetails | null) => void;
   updateAccountAssetList: () => Promise<void>;
+  updateUserList: () => Promise<void>;
   reset: () => void;
 }
 export const useUserData = create<UserData>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       token: null,
       userName: null,
       accountInfo: null,
-      accountAvbAmount: null,
+      curAccountAsset: null,
       accountAssetList: [],
+      userList: [],
+      setUserName: (userName) => set({ userName }),
       setToken: (token) => set({ token }),
-      setAccountAvbAmount: (accountAvbAmount) => set({ accountAvbAmount }),
+      setCurAccountAsset: (curAccountAsset) => set({ curAccountAsset }),
       updateAccountAssetList: async () => {
-        const [err, res] = await tryit(bizAssetBalances)({ accountType: 1, coin: 'USD1' });
+        const [err, res] = await tryit(bizAssetBalances)({ accountType: accountType, coin: coin });
         if (err) return;
         const data = res.data;
         set({ accountAssetList: data });
-        // const curAccountInfo =
-        //   data.find((item) => item.userName === get()?.userName) || data[0];
-        // if (curAccountInfo) {
-        //   set({ accountInfo: curAccountInfo, accountAvbAmount: curAccountInfo.avbAmount });
-        // }
+        const curAccountInfo = data[0];
+
+        if (curAccountInfo) {
+          const balanceDetails = curAccountInfo.balanceDetails ?? [];
+          const curAccountAsset = balanceDetails.find((item) => item.accountType === accountType);
+          set({ accountInfo: curAccountInfo, curAccountAsset: curAccountAsset });
+        }
       },
-      setUserName: (userName) => set({ userName }),
+      updateUserList: async () => {
+        const [err, res] = await tryit(commonUserList)();
+        if (err) return;
+        const data = res.data;
+        const curUser = data.find((item) => item.name === get().userName);
+        set({ userList: data, userName: curUser?.name });
+      },
+
       setAccountInfo: (accountInfo) => set({ accountInfo }),
       reset: () =>
-        set({ token: null, accountAssetList: [], accountInfo: null, accountAvbAmount: null }),
+        set({
+          token: null,
+          accountAssetList: [],
+          userList: [],
+          accountInfo: null,
+          curAccountAsset: null,
+        }),
     }),
     {
       version: 1,
       name: 'user-info-storage',
       partialize: (state) => ({
         token: state.token,
-        accountInfo: state.accountInfo,
+        userName: state.userName,
       }),
       storage: createJSONStorage(() => localStorage),
     },
