@@ -6,9 +6,8 @@ import { bizAssetBalances } from '@/api/biz';
 import type { BizAssetBalancesResponse, BizBalanceDetails } from '@/api/biz/biz-dto';
 import { commonUserList } from '@/api/common';
 import type { CommonUserListResponse } from '@/api/common/common-dto';
+import { COIN, USER_ACCOUNT_TYPE } from '@/common/config';
 
-const accountType = 1;
-const coin = 'USD1';
 interface UserData {
   token: string | null;
   // 当前用户资产 - (accountType: 1, coin: 'USD1')
@@ -38,7 +37,10 @@ export const useUserData = create<UserData>()(
       setToken: (token) => set({ token }),
       setCurAccountAsset: (curAccountAsset) => set({ curAccountAsset }),
       updateAccountAssetList: async () => {
-        const [err, res] = await tryit(bizAssetBalances)({ accountType: accountType, coin: coin });
+        const [err, res] = await tryit(bizAssetBalances)({
+          accountType: USER_ACCOUNT_TYPE,
+          coin: COIN,
+        });
         if (err) return;
         const data = res.data;
         set({ accountAssetList: data });
