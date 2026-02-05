@@ -37,11 +37,9 @@ class MarketDataService {
     this.mqttClient.on('message', (topic, payload) => {
       const result = JSON.parse(pako.inflate(payload, { to: 'string' }));
 
-      console.log('result:', result);
-      console.log('topic:', topic);
-
       if (result.code === 200 && result.data) {
         const data = result.data;
+        console.log('data', data);
         const topicUrls = {
           data24HTicker: topic.includes(topicPath.data24HTicker) ? topic : '',
           orderDepth: topic.includes(topicPath.orderDepth) ? topic : '',
@@ -53,16 +51,12 @@ class MarketDataService {
 
         switch (topic) {
           case topicUrls.data24HTicker:
-            this.messages$.next(data);
             break;
           case topicUrls.orderDepth:
-            this.messages$.next(data);
             break;
           case topicUrls.kline:
-            this.messages$.next(data);
             break;
           case topicUrls.tradeDeals:
-            this.messages$.next(data);
             break;
         }
       }
