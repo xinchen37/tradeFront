@@ -6,7 +6,6 @@ import Divider from '@mui/material/Divider';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
-import { useAccount } from '@/hooks/useAccount';
 import { orderTabs, useOpenOrder } from '@/hooks/useOpenOrder';
 import { theme } from '@/theme/mui-theme';
 
@@ -33,8 +32,6 @@ const tabHover = (t: ThemeType) => {
 };
 
 export default function TradeFormPanel() {
-  const { accountAvbAmount, accountCoinName, isLogin } = useAccount();
-
   const {
     price,
     tpTriggerPrice,
@@ -44,6 +41,20 @@ export default function TradeFormPanel() {
     isMarket,
     size,
     symbolCoins,
+    amountDecimal,
+    priceDecimal,
+    quantityDecimal,
+    accountCoinName,
+    accountAvbAmount,
+    isLogin,
+    isTPSLChecked,
+    sizeType,
+    marginAmount,
+    lever,
+    tradeFeeRate,
+    setSizeType,
+    setIsTPSLChecked,
+    handlerOpenOrder,
     setSize,
     setOrderType,
     setPrice,
@@ -127,14 +138,23 @@ export default function TradeFormPanel() {
           symbolCoins={symbolCoins}
           slTriggerPrice={slTriggerPrice}
           tpTriggerPrice={tpTriggerPrice}
-          setPrice={setPrice}
+          isTPSLChecked={isTPSLChecked}
           timeInForce={timeInForce}
-          priceDecimals={2}
-          quantityDecimals={2}
-          settleDecimals={2}
+          priceDecimals={priceDecimal}
+          quantityDecimals={quantityDecimal}
+          accountAvbAmount={accountAvbAmount}
+          amountDecimals={amountDecimal}
+          sizeType={sizeType}
+          marginAmount={marginAmount}
+          lever={lever}
+          tradeFeeRate={tradeFeeRate}
+          setIsTPSLChecked={setIsTPSLChecked}
+          setPrice={setPrice}
           setTpslTriggerType={setTpslTriggerType}
           setTimeInForce={setTimeInForce}
           setSize={setSize}
+          handelOpenOrder={handlerOpenOrder}
+          setSizeType={setSizeType}
         />
 
         {curTabIndex === orderTabs.Market ? (

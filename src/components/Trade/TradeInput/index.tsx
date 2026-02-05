@@ -35,6 +35,7 @@ const TradeInput = ({
       {...props}
       sx={sx}
       numberOpts={numberOpts}
+      title=" "
       slotProps={{
         input: {
           endAdornment: (

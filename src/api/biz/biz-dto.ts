@@ -86,23 +86,31 @@ export interface assetsRecords {
   txHash: string; //	交易哈希		充提有值
 }
 
+export type BizBalanceDetails = {
+  accountType: number; // 账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户
+  avbAmount: string; // 可用金额
+  frozenAmount: string; // 冻结金额
+};
+
+export type BizBalancesMenu = {
+  coin: string; // 币种
+  crossOverMarginLoss: string; // 全仓超过初始保证金的亏损
+  balanceDetails: BizBalanceDetails[]; // 账户类型详情
+};
 export interface BizOwnerAllBalancesResponse {
   userName: string; //	用户名称(子用户有值)
   userType: number; //用户类型 1-主用户 2-子用户
-  accountType: number; //	账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户；
-  avbAmount: string; //	可用金额
-  frozenAmount: string; //	冻结金额
-  coin: string; //	币种
+  balances: BizBalancesMenu[];
 }
 
 export interface BizAssetBalancesRequest {
   accountType?: number; // 账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户
+  coin?: string; //币种coin
 }
 export interface BizAssetBalancesResponse {
-  accountType: number; //	账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户；
-  avbAmount: string; //可用金额
-  frozenAmount: string; //	冻结金额
-  coinId: string; //	币种id
+  coin: string; // 币种
+  crossOverMarginLoss: string; // 全仓超过初始保证金的亏损
+  balanceDetails: BizBalanceDetails[]; // 账户类型详情
 }
 
 export interface BizTransferListRequest {
