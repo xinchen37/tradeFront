@@ -152,8 +152,8 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
   const { withdrawList, withdrawFirstChain } = useWithdrawAsset();
   const { handlerDeposit } = useDeposit();
   const { handlerWithdraw, geiWithdrawLimitInfo, withdrawLimitInfo } = useWithdraw();
-  const { accountAddress } = useAccount();
-  const { getTokenBalance, getPerpBalance } = useBalance();
+  const { accountAddress, updateAccountAssetList, accountAvbAmount: perpBalance } = useAccount();
+  const { getTokenBalance } = useBalance();
   const [curTabIndex, setCurTabIndex] = useState(TabList['Deposit']);
   const [curCoin, setCurCoin] = useState({} as chainCoinListInfo);
   const [curChain, setChain] = useState({} as CommonChainCoinResponse);
@@ -163,7 +163,7 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
   });
 
   const [chainCoinBalance, setChainCoinBalance] = useState<string | null>(null);
-  const [perpBalance, setPerpBalance] = useState<string | null>(null);
+
   const [balanceLoading, setBalanceLoading] = useState(false);
 
   const {
@@ -250,13 +250,10 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
   // 获取perp余额
   const updatePerpBalance = useCallback(async () => {
     setBalanceLoading(true);
-    const [err, res] = await tryit(getPerpBalance)({
-      accountType: 4,
-    });
-    if (err) setPerpBalance(null);
-    else setPerpBalance(res?.data?.avbAmount ?? '0');
+    await tryit(updateAccountAssetList)();
+
     setBalanceLoading(false);
-  }, [getPerpBalance]);
+  }, [updateAccountAssetList]);
 
   /**
    * 提交

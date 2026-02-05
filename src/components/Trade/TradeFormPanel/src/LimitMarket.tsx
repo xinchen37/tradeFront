@@ -176,16 +176,26 @@ export default function LimitMarket({
     [price, sizeType, accountAvbAmount, lever, tradeFeeRate, amountDecimals],
   );
 
-  // 输入价格计算size, 再根据size 计算 保证金可用资产 slider 比例
-  // const inputPricCalcAvbSlider = useCallback((v: string) => {
-  //   if (!v || Decimal(v).lte(0)) return;
-  //   if (!size || Decimal(size).lte(0)) return;
-  //   if (!accountAvbAmount || Decimal(accountAvbAmount).lte(0)) return;
-  //   let totalAmount = size
-  //   if (sizeType === SYMBOL_COINS.coin1) {
-  //     totalAmount = Decimal.mul(v, size).toFixed()
-  //   }
-  // }, []);
+  // 输入价格计算保证金可用资产 slider 比例
+  const inputPriceCalcAvbSlider = useCallback(
+    (v: string) => {
+      if (!v || Decimal(v).lte(0)) return;
+      if (!size || Decimal(size).lte(0)) return;
+      const avbAmt = accountAvbAmount ?? '0';
+      const marginAmt = getMarginBySize({
+        price,
+        size: v,
+        tradeFeeRate,
+        lever,
+        sizeType,
+        amountDecimal: amountDecimals,
+      });
+
+      const sliderVal = Decimal.div(marginAmt, avbAmt).toNumber();
+      setAvbSlider(sliderVal);
+    },
+    [accountAvbAmount, amountDecimals, lever, price, size, sizeType, tradeFeeRate],
+  );
 
   // 切换sizeType类型 size 进行换算
   const handleSizeChange = useCallback(
@@ -195,36 +205,17 @@ export default function LimitMarket({
         setSize?.('');
       } else {
         if (sizeType === SYMBOL_COINS.coin1) {
-          const qty = Decimal.div(size, price).toFixed(quantityDecimals);
+          const qty = new Decimal(Decimal.div(size, price).toFixed(quantityDecimals)).valueOf();
           setValue('size', qty);
           setSize?.(qty);
         } else {
-          const amt = Decimal.mul(size, price).toFixed(amountDecimals);
+          const amt = new Decimal(Decimal.mul(size, price).toFixed(amountDecimals)).valueOf();
           setValue('size', amt);
           setSize?.(amt);
         }
       }
     },
     [price, size, amountDecimals, quantityDecimals, setSize, setValue],
-  );
-
-  // limit 输入价格 sizeType === amount, size 需要根据价格换算
-  const inputPriceCalcSize = useCallback(
-    (price: string) => {
-      if (!size) return;
-      if (!price || Decimal(price).lte(0)) {
-        setValue('size', '');
-        setSize?.('');
-      } else {
-        if (sizeType === SYMBOL_COINS.coin2) {
-          const qty = Decimal.div(size, price).toFixed();
-          const amt = Decimal.mul(qty, price).toFixed(amountDecimals);
-          setValue('size', amt);
-          setSize?.(amt);
-        }
-      }
-    },
-    [size, sizeType, setValue, setSize, amountDecimals],
   );
 
   // 验证价格
@@ -291,7 +282,7 @@ export default function LimitMarket({
                       onChange={(v) => {
                         field.onChange(v);
                         setPrice?.(v);
-                        console.log('333');
+                        inputPriceCalcAvbSlider(v);
                       }}
                       priceMenu={{
                         midText: 'Mid',
@@ -330,7 +321,6 @@ export default function LimitMarket({
                     onChange={(v) => {
                       field.onChange(v);
                       setSize?.(v);
-                      inputPriceCalcSize(v);
                       inputSizeCalcAvbSlider(v);
                     }}
                     selectProps={{

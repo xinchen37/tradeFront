@@ -53,7 +53,7 @@ export const getMarginBySize = ({
   const tradeFee = Decimal.mul(totalAmt, tradeFeeRate).toFixed();
 
   const marginAmt = Decimal.div(totalAmt, lever).add(tradeFee).toFixed(amountDecimal);
-  return marginAmt;
+  return new Decimal(marginAmt).valueOf();
 };
 
 /**
@@ -96,5 +96,5 @@ export const getSizeByMargin = ({
   }
 
   // 按金额下单
-  return totalAmt.toFixed(amountDecimals);
+  return new Decimal(totalAmt.toFixed(amountDecimals)).valueOf();
 };
