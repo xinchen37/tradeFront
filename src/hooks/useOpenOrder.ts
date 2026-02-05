@@ -88,6 +88,11 @@ export const useOpenOrder = () => {
     return qty;
   }, [size, sizeType, price]);
 
+  const quantity = useMemo(() => {
+    const qty = getQuantity();
+    return qty;
+  }, [getQuantity]);
+
   /**
    * @description 计算初始保证金
    */
@@ -170,11 +175,11 @@ export const useOpenOrder = () => {
         isTPSL,
         price: limitPrice,
         quantity,
-        slippage,
+        slippage: undefined,
         timeInForce,
         tpslTriggerType,
-        tpTriggerPrice,
-        slTriggerPrice,
+        tpTriggerPrice: tpTriggerPrice || undefined,
+        slTriggerPrice: slTriggerPrice || undefined,
       };
       // 下单检查
       await orderOpenCheck(checkParams);
@@ -226,7 +231,7 @@ export const useOpenOrder = () => {
     marginType,
     lever,
     price,
-    // quantity,
+    quantity,
     slippage,
     isTPSL,
     timeInForce,

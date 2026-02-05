@@ -52,6 +52,7 @@ export default function TradeFormPanel() {
     marginAmount,
     lever,
     tradeFeeRate,
+    quantity,
     setSizeType,
     setIsTPSLChecked,
     handlerOpenOrder,
@@ -165,7 +166,17 @@ export default function TradeFormPanel() {
       </Box>
 
       <Box className="px-4">
-        <OrderSummary />
+        <OrderSummary
+          max={quantity}
+          margin={marginAmount}
+          longLiqPrice={'2222'}
+          shortLiqPrice={'555'}
+          takerFeeRate={'0.003'}
+          markFeeRate={'0.004'}
+          quantityDecimal={quantityDecimal}
+          priceDecimal={priceDecimal}
+          amountDecimal={amountDecimal}
+        />
       </Box>
 
       <Divider />
