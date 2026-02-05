@@ -18,8 +18,10 @@ import { marketDataService } from './lib/ws/market-data';
 
 const queryClient = new QueryClient();
 
-marketDataService.messages$.subscribe((e) => {
-  console.log('e:', e);
+marketDataService.init();
+
+marketDataService.mqttClient.subscribe(['pub/market-data/markPrice/BTC-USD1'], (message) => {
+  console.log('message mqttClient mqttClient mqttClient', message);
 });
 
 export default function App() {

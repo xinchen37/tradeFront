@@ -1,5 +1,8 @@
 import mqtt, { MqttClient } from 'mqtt';
+import pako from 'pako';
 import { Subject } from 'rxjs';
+
+import { mqttPassword, mqttUserName, topicPath } from '@/common/mqtt';
 
 interface ChatMessage {
   type: 'message' | 'join' | 'leave' | 'error';
@@ -17,21 +20,53 @@ class MarketDataService {
 
   public messages$ = new Subject<ChatMessage>();
 
-  private mqttClient: MqttClient;
+  public mqttClient: MqttClient;
 
   constructor() {
     this.mqttClient = mqtt.connect(MarketDataService.brokerUrl, {
+      clean: true,
+      keepalive: 30,
       clientId: 'soju' + Date.now(),
-      username: 'pub-quote',
-      password: 'pub-quote',
+      username: mqttUserName,
+      password: mqttPassword,
       reconnectPeriod: 3000,
     });
   }
 
   init() {
     this.mqttClient.on('message', (topic, payload) => {
+      const result = JSON.parse(pako.inflate(payload, { to: 'string' }));
+
+      console.log('result:', result);
       console.log('topic:', topic);
-      console.log(payload.toString());
+
+      if (result.code === 200 && result.data) {
+        const data = result.data;
+        const topicUrls = {
+          data24HTicker: topic.includes(topicPath.data24HTicker) ? topic : '',
+          orderDepth: topic.includes(topicPath.orderDepth) ? topic : '',
+          kline: topic.includes(topicPath.kline) ? topic : '',
+          tradeDeals: topic.includes(topicPath.tradeDeals) ? topic : '',
+          allTickers: topic.includes(topicPath.allTickers) ? topic : '',
+          markPrice: topic.includes(topicPath.markPrice) ? topic : '',
+        };
+
+        switch (topic) {
+          case topicUrls.data24HTicker:
+            this.messages$.next(data);
+            break;
+          case topicUrls.orderDepth:
+            this.messages$.next(data);
+            break;
+          case topicUrls.kline:
+            this.messages$.next(data);
+            break;
+          case topicUrls.tradeDeals:
+            this.messages$.next(data);
+            break;
+        }
+      }
+      // console.log(payload.toString());
     });
   }
 
