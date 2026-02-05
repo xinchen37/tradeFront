@@ -20,6 +20,8 @@ export const useAccount = () => {
     updateAccountAssetList,
     setUserName,
     curAccountAsset,
+    marginType,
+    lever,
   } = useUserData();
   const logout = useCallback(async () => {
     reset();
@@ -48,6 +50,8 @@ export const useAccount = () => {
     updateAccountAssetList,
     setAccountInfo,
     setUserName,
+    marginType,
+    lever,
     accountCoinName,
     accountInfo,
     accountAvbAmount,

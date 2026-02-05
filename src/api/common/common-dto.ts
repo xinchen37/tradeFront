@@ -30,6 +30,8 @@ export interface CommonPerpSymbolResponse {
   sort: number; //	排序：从小到大；
   platform: string; //	平台
   releaseTime: string; //	发布时间
+  takerFeeRate: string; // taker费率
+  makerFeeRate: string; // maker费率
 }
 
 export interface CommonPerpSymbolSettingRequest {
@@ -46,6 +48,8 @@ export interface CommonPerpSymbolSettingResponse {
   ticks: string; //	订单簿聚合ticks,多个用,隔开，空为不聚合
   priceLimitRate: string; //下单价格限制率(高于或低于这个rate就不能下单)
   priceAlarmRate: string; //下单价格限制率提醒(高于或低于这个rate就提醒)
+  takerFeeRate: string; // taker费率
+  makerFeeRate: string; // maker费率
 }
 
 export interface CommonPerpSymbolInfoResponse {
@@ -76,6 +80,8 @@ export interface CommonSymbolSettingsResponse {
   marginType: number; //	保证金模式(1-逐仓 2-全仓)
   lever: number; //	杠杆
   slippageTolerance: string; //	可接受的滑点
+  takerFeeRate: string; // taker费率
+  makerFeeRate: string; // maker费率
 }
 
 export interface CommonSettingModifyRequest {

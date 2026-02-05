@@ -53,6 +53,7 @@ export default function TradeFormPanel() {
     lever,
     tradeFeeRate,
     quantity,
+    symbol,
     setSizeType,
     setIsTPSLChecked,
     handlerOpenOrder,
@@ -120,7 +121,7 @@ export default function TradeFormPanel() {
         </Tabs>
         <Box className="mt-4 flex flex-col gap-y-4">
           <Box className="flex justify-stretch gap-x-2">
-            <MarginModeButton />
+            <MarginModeButton symbol={symbol} />
             <LeverageButton />
             <Button color="tertiary" size="small" className="flex-1">
               One-way

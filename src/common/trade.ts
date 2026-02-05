@@ -27,6 +27,12 @@ export type Side = 'long' | 'short';
 
 export type TpSlType = 'tp' | 'sl';
 
+// 保证金模式 1: 全仓 2: 逐仓
+export const MARGIN_TYPE = {
+  iso: 2,
+  cross: 1,
+};
+
 /**
  * @description 获取下单所需保证金
  */
