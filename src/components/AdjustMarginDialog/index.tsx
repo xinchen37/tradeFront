@@ -95,9 +95,9 @@ export default function AdjustMarginDialog({
             liquidated. Margin can be added or removed to positions using this mode.
           </Typography>
         </ContentWrap>
-        {/* <Typography color="error" variant="body2">
+        <Typography color="error" variant="body2">
           Adjusting the margin mode will only apply it to the current contract.
-        </Typography> */}
+        </Typography>
       </Box>
     </Dialog>
   );
