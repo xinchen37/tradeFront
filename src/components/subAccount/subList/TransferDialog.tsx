@@ -6,15 +6,18 @@ import Button from '@mui/material/Button';
 import Popover from '@mui/material/Popover';
 import Typography from '@mui/material/Typography';
 
+import type { BizOwnerAllBalancesResponse } from '@/api/biz/biz-dto';
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import change from '@/assets/images/change.png';
 import ClearableTextfield from '@/components/ClearableTextField';
 // import IconBrand from '@/assets/icons/icon-brand.svg?react';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 
-type Props = DialogProps;
+type Props = DialogProps & {
+  data?: BizOwnerAllBalancesResponse;
+};
 
-export default function AddSubAccount({ ...props }: Props) {
+export default function TransferDialog({ ...props }: Props) {
   const [inputValue, setInputValue] = useState('');
   const handleChange = (value: string) => {
     setInputValue(value);
