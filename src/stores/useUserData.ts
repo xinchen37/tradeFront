@@ -55,7 +55,9 @@ export const useUserData = create<UserData>()(
 
         if (curAccountInfo) {
           const balanceDetails = curAccountInfo.balanceDetails ?? [];
-          const curAccountAsset = balanceDetails.find((item) => item.accountType === accountType);
+          const curAccountAsset = balanceDetails.find(
+            (item) => item.accountType === USER_ACCOUNT_TYPE,
+          );
           set({ accountInfo: curAccountInfo, curAccountAsset: curAccountAsset });
         }
       },
