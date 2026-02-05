@@ -2,8 +2,12 @@ import { tryit } from 'radash';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { bizAssetBalances } from '@/api/biz';
-import type { BizAssetBalancesResponse, BizBalanceDetails } from '@/api/biz/biz-dto';
+import { bizAssetBalances, bizOwnerAllBalances } from '@/api/biz';
+import type {
+  BizAssetBalancesResponse,
+  BizBalanceDetails,
+  BizOwnerAllBalancesResponse,
+} from '@/api/biz/biz-dto';
 import { commonUserList } from '@/api/common';
 import type { CommonUserListResponse } from '@/api/common/common-dto';
 import { COIN, USER_ACCOUNT_TYPE } from '@/common/config';
@@ -15,12 +19,14 @@ interface UserData {
   userList: CommonUserListResponse[]; // 用户主帐记 和 子帐集合列表
   accountInfo: BizAssetBalancesResponse | null; // 当前帐户信息
   userName: string | null;
+  subAccountBalanceList: BizOwnerAllBalancesResponse[];
   curAccountAsset: BizBalanceDetails | null;
   setToken: (token: string | null) => void;
   setUserName: (userName: string | null) => void;
   setAccountInfo: (accountInfo: BizAssetBalancesResponse | null) => void;
   setCurAccountAsset: (curAccountAsset: BizBalanceDetails | null) => void;
   updateAccountAssetList: () => Promise<void>;
+  updateSubAccountBalanceList: () => Promise<void>;
   updateUserList: () => Promise<void>;
   reset: () => void;
 }
@@ -33,6 +39,7 @@ export const useUserData = create<UserData>()(
       curAccountAsset: null,
       accountAssetList: [],
       userList: [],
+      subAccountBalanceList: [],
       setUserName: (userName) => set({ userName }),
       setToken: (token) => set({ token }),
       setCurAccountAsset: (curAccountAsset) => set({ curAccountAsset }),
@@ -58,6 +65,15 @@ export const useUserData = create<UserData>()(
         const data = res.data;
         const curUser = data.find((item) => item.name === get().userName);
         set({ userList: data, userName: curUser?.name });
+      },
+      updateSubAccountBalanceList: async () => {
+        const [err, res] = await tryit(bizOwnerAllBalances)({
+          accountType: USER_ACCOUNT_TYPE,
+          coin: COIN,
+        });
+        if (err) return;
+        const data = res.data;
+        set({ subAccountBalanceList: data });
       },
 
       setAccountInfo: (accountInfo) => set({ accountInfo }),
