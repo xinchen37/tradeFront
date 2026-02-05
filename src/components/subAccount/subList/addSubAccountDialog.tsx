@@ -16,7 +16,7 @@ type Props = DialogProps;
 export default function AddSubAccount({ ...props }: Props) {
   const [inputValue, setInputValue] = useState('');
 
-  const { updateAccountAssetList } = useUserData();
+  const { updateSubAccountBalanceList } = useUserData();
   const handleChange = (value: string) => {
     setInputValue(value);
   };
@@ -35,7 +35,7 @@ export default function AddSubAccount({ ...props }: Props) {
     try {
       await commonUserSubAdd({ name: inputValue }); // 调用接口
       handleClose();
-      updateAccountAssetList();
+      updateSubAccountBalanceList();
     } catch (error) {
       console.error('Failed to add sub account:', error);
     }

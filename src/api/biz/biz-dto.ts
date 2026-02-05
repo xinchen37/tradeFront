@@ -139,12 +139,12 @@ export interface TransferRecords {
 }
 
 export interface BizAssetTransferRequest {
-  fromAccountType: string; //		划出账户类型
-  toAccountType: string; //		划入账户类型
+  fromAccountType: number; //		划出账户类型
+  toAccountType: number; //		划入账户类型
   subUserName?: string; //	子用户名称
   isToMain: boolean; //		是否是划给主用户
   transferAmt: string; //		划出金额
-  coinId: string; //	划出币种
+  coin: string; //	划出币种
 }
 
 export interface BizNoticeListRequest {
