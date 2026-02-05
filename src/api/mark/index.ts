@@ -9,10 +9,10 @@ import type {
   MarkTradesResponse,
 } from './mark-dto';
 
-const prefix = '/api/mark-data';
+const prefix = '/api/market-data';
 
 /**
- * @接口地址  /api/mark-data/query-quotes/pub/klines
+ * @接口地址  /api/mark-data/query-quotes/pub/kline
  * @method POST
  * @description 查询历史K线
  */
@@ -26,7 +26,7 @@ export const markKline = (data: MarkKlineRequest) => {
  * @description 查询最新成交记录
  */
 export const markTrades = (data: MarkTradesRequest) => {
-  return http.post<MarkTradesResponse>(`${prefix}/query-quotes/pub/trades`, data);
+  return http.get<MarkTradesResponse[]>(`${prefix}/query-quotes/pub/trades`, { params: data });
 };
 
 /**
@@ -35,5 +35,5 @@ export const markTrades = (data: MarkTradesRequest) => {
  * @description 查询订单簿
  */
 export const markOrderBook = (data: MarkOrderBookRequest) => {
-  return http.post<MarkOrderBookResponse>(`${prefix}/query-quotes/pub/order-book`, data);
+  return http.get<MarkOrderBookResponse>(`${prefix}/query-quotes/pub/order-book`, { params: data });
 };

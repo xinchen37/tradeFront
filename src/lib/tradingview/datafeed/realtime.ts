@@ -4,6 +4,7 @@ import type {
   ResolutionString,
   SubscribeBarsCallback,
 } from 'charting_library';
+// import { BehaviorSubject, Subject, interval } from 'rxjs';
 import { retry } from 'rxjs/operators';
 import { webSocket } from 'rxjs/webSocket';
 
@@ -17,7 +18,7 @@ const socket$ = webSocket<unknown>(``);
 socket$
   .pipe(
     retry({
-      count: 10,
+      count: 5,
       delay: 10 * 1000,
       resetOnSuccess: true,
     }),

@@ -14,13 +14,18 @@ export const useInitialize = () => {
       useChainCoinList.getState().updateCoinList,
       usePerpSymbol.getState().updateClassify,
       usePerpSymbol.getState().updatePerpSymbolList,
+      usePerpSymbol.getState().updateRecommendSymbolList,
     ];
   }, []);
 
   const initUserData = useCallback(async () => {
     const token = useUserData.getState().token;
     if (!token) return [];
-    return [useUserData.getState().updateAccountAssetList, useUserData.getState().updateUserList];
+    return [
+      useUserData.getState().updateAccountAssetList,
+      useUserData.getState().updateUserList,
+      usePerpSymbol.getState().updateUserFavoriteSymbolList,
+    ];
   }, []);
 
   const initialize = useCallback(async () => {

@@ -68,6 +68,7 @@ const resolveSymbol: IDatafeedChartApi['resolveSymbol'] = async (
   try {
     const symbolList = await firstValueFrom(getValidSymbolList$());
     const resolvedSymbol = symbolList.find(({ symbol }) => symbol === symbolName);
+
     if (resolvedSymbol) {
       onResolve({
         ...SymbolDefaultConfig,

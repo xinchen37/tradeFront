@@ -22,15 +22,19 @@ const getBars: IDatafeedChartApi['getBars'] = (
         limit: 1000,
         endTime: dayjs(to * 1000).toISOString(),
       });
-      onResult(
-        data.map(({ open, close, time, high, low }) => ({
-          time,
-          open: Number(open),
-          close: Number(close),
-          high: Number(high),
-          low: Number(low),
-        })),
-      );
+      if (data.length) {
+        onResult(
+          data.map(({ open, close, time, high, low }) => ({
+            time,
+            open: Number(open),
+            close: Number(close),
+            high: Number(high),
+            low: Number(low),
+          })),
+        );
+      } else {
+        throw { msg: ' data not found.' };
+      }
     } catch (error) {
       onError((error as ServerError).msg);
     }

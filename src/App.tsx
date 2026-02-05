@@ -3,9 +3,6 @@ import { RouterProvider } from 'react-router';
 
 import { GlobalStyles, StyledEngineProvider, ThemeProvider } from '@mui/material';
 
-// import CssBaseline from '@mui/material/CssBaseline';
-// import ScopedCssBaseline from '@mui/material/ScopedCssBaseline';
-
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { WagmiProvider } from 'wagmi';
@@ -15,7 +12,15 @@ import { useInitialize } from '@/hooks/useInitialize';
 import { router } from '@/router.tsx';
 import { theme } from '@/theme/mui-theme';
 
+// import CssBaseline from '@mui/material/CssBaseline';
+// import ScopedCssBaseline from '@mui/material/ScopedCssBaseline';
+import { marketDataService } from './lib/ws/market-data';
+
 const queryClient = new QueryClient();
+
+marketDataService.messages$.subscribe((e) => {
+  console.log('e:', e);
+});
 
 export default function App() {
   const { initialize } = useInitialize();
