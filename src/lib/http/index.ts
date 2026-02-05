@@ -12,7 +12,7 @@ export const http = axios.create({
 http.interceptors.request.use((config) => {
   const token = useUserData.getState().token;
   if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+    config.headers.Authorization = `${token}`;
   }
   config.headers['Chain'] = 'base';
   config.headers['Platform'] = import.meta.env.SOJU_APP_NAME.toLocaleLowerCase();

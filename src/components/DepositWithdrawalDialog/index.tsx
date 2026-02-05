@@ -97,7 +97,7 @@ const SelectChainCard = ({
 
   useEffect(() => {
     onChainChange(currChain);
-  }, [onCoinChange, currChain]);
+  }, [currChain, onChainChange]);
   return (
     <Box className="flex gap-x-4">
       <Box className="border-layer flex flex-1 flex-col gap-y-2 rounded-lg border px-4 py-2">
@@ -152,8 +152,8 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
   const { withdrawList, withdrawFirstChain } = useWithdrawAsset();
   const { handlerDeposit } = useDeposit();
   const { handlerWithdraw, geiWithdrawLimitInfo, withdrawLimitInfo } = useWithdraw();
-  const { accountAddress } = useAccount();
-  const { getTokenBalance, getPerpBalance } = useBalance();
+  const { accountAddress, updateAccountAssetList, accountAvbAmount: perpBalance } = useAccount();
+  const { getTokenBalance } = useBalance();
   const [curTabIndex, setCurTabIndex] = useState(TabList['Deposit']);
   const [curCoin, setCurCoin] = useState({} as chainCoinListInfo);
   const [curChain, setChain] = useState({} as CommonChainCoinResponse);
@@ -163,7 +163,7 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
   });
 
   const [chainCoinBalance, setChainCoinBalance] = useState<string | null>(null);
-  const [perpBalance, setPerpBalance] = useState<string | null>(null);
+
   const [balanceLoading, setBalanceLoading] = useState(false);
 
   const {
@@ -250,13 +250,10 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
   // 获取perp余额
   const updatePerpBalance = useCallback(async () => {
     setBalanceLoading(true);
-    const [err, res] = await tryit(getPerpBalance)({
-      accountType: 4,
-    });
-    if (err) setPerpBalance(null);
-    else setPerpBalance(res?.data?.avbAmount ?? '0');
+    await tryit(updateAccountAssetList)();
+
     setBalanceLoading(false);
-  }, [getPerpBalance]);
+  }, [updateAccountAssetList]);
 
   /**
    * 提交
@@ -399,50 +396,52 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
               </Typography>
             )}
           </Box>
-          <Controller
-            name="amount"
-            control={control}
-            rules={{
-              validate: validateAmount,
-            }}
-            render={({ field }) => (
-              <ClearableTextfield
-                label="Amount"
-                value={field.value}
-                numberOpts={{
-                  decimals: curCoin?.coinSettleShowDecimal ?? 4,
-                }}
-                inputMode="decimal"
-                onFocus={() => {
-                  clearErrors();
-                }}
-                onChange={(v) => {
-                  setValue('amount', v);
-                }}
-                slotProps={{
-                  input: {
-                    endAdornment: (
-                      <Typography
-                        variant="subtitle2"
-                        color="primary"
-                        className="cursor-pointer"
-                        onClick={handlerMax}
-                      >
-                        Max
-                      </Typography>
-                    ),
-                  },
-                }}
-              />
+          <Box className="flex flex-col gap-y-2">
+            <Controller
+              name="amount"
+              control={control}
+              rules={{
+                validate: validateAmount,
+              }}
+              render={({ field }) => (
+                <ClearableTextfield
+                  label="Amount"
+                  value={field.value}
+                  numberOpts={{
+                    decimals: curCoin?.coinSettleShowDecimal ?? 4,
+                  }}
+                  inputMode="decimal"
+                  onFocus={() => {
+                    clearErrors();
+                  }}
+                  onChange={(v) => {
+                    setValue('amount', v);
+                  }}
+                  slotProps={{
+                    input: {
+                      endAdornment: (
+                        <Typography
+                          variant="subtitle2"
+                          color="primary"
+                          className="cursor-pointer"
+                          onClick={handlerMax}
+                        >
+                          Max
+                        </Typography>
+                      ),
+                    },
+                  }}
+                />
+              )}
+            />
+            {errors.amount?.message && (
+              <Box>
+                <Typography color="error" className="text-[12px] font-normal" variant="subtitle2">
+                  {errors.amount?.message}
+                </Typography>
+              </Box>
             )}
-          />
-          {errors.amount?.message && (
-            <Box>
-              <Typography color="error" variant="subtitle2">
-                {errors.amount?.message}
-              </Typography>
-            </Box>
-          )}
+          </Box>
 
           <Box className="flex justify-between">
             <Typography color="textSecondary" variant="subtitle2">

@@ -18,7 +18,8 @@ export const useAccount = () => {
     setAccountInfo,
     accountInfo,
     updateAccountAssetList,
-    accountAvbAmount,
+    setUserName,
+    curAccountAsset,
   } = useUserData();
   const logout = useCallback(async () => {
     reset();
@@ -34,6 +35,10 @@ export const useAccount = () => {
     return !!token && connection.isConnected;
   }, [token, connection]);
 
+  const accountAvbAmount = useMemo(() => {
+    return curAccountAsset?.avbAmount;
+  }, [curAccountAsset]);
+
   const accountAddress = useMemo(() => {
     return connection.address;
   }, [connection]);
@@ -42,10 +47,12 @@ export const useAccount = () => {
     setToken,
     updateAccountAssetList,
     setAccountInfo,
+    setUserName,
     accountCoinName,
     accountInfo,
     accountAvbAmount,
     connection,
+    curAccountAsset,
     accountAddress,
     isLogin,
   };

@@ -75,8 +75,10 @@ export const bizAssetHistory = (params: BizAssetHistoryRequest) => {
  * @method GET
  * @description 查询主子用户余额(包含主子用户)
  */
-export const bizOwnerAllBalances = () => {
-  return http.get<BizOwnerAllBalancesResponse[]>(`${prefix}/pri/user/asset/owner-all-balances`);
+export const bizOwnerAllBalances = (params: BizAssetBalancesRequest) => {
+  return http.get<BizOwnerAllBalancesResponse[]>(`${prefix}/pri/user/asset/owner-all-balances`, {
+    params,
+  });
 };
 
 /**
@@ -85,7 +87,7 @@ export const bizOwnerAllBalances = () => {
  * @description  查询余额信息
  */
 export const bizAssetBalances = (params: BizAssetBalancesRequest) => {
-  return http.get<BizAssetBalancesResponse>(`${prefix}/pri/user/asset/balances`, { params });
+  return http.get<BizAssetBalancesResponse[]>(`${prefix}/pri/user/asset/balances`, { params });
 };
 /**
  * @接口地址 /api/biz/pri/user/asset/transfer-list

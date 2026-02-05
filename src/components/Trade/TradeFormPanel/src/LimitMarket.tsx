@@ -1,22 +1,45 @@
 // import { useState } from 'react';
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 
-import { Checkbox, FormGroup } from '@mui/material';
+import { Checkbox, FormGroup, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
+import Tooltip from '@mui/material/Tooltip';
 
+import { SYMBOL_COINS, getMarginBySize, getSizeByMargin } from '@/common/trade';
 // import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import { TpSlTriggerGainMenus, TpSlTriggerMenus, timeInForceMenus } from '@/common/trade';
-import { SYMBOL_COINS } from '@/common/trade';
 import LeverageSlider from '@/components/LeverageSlider';
 import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
 import type { OpenOrderProps, TimeInForceType, TpslTriggerType } from '@/types/common';
+import { Decimal } from '@/utils/number';
 
 type LimitMarketProps = {} & OpenOrderProps;
+
+type FormValues = {
+  price: string; // 买入价格
+  size: string; // 买入数量
+  tpTriggerPrice: string; // 止盈触发价格
+  slTriggerPrice: string; // 止损触发价格
+};
+
+const slotProps = {
+  popper: {
+    modifiers: [
+      {
+        name: 'offset',
+        options: {
+          offset: [0, -12],
+        },
+      },
+    ],
+  },
+};
 
 export default function LimitMarket({
   type = 'limit',
@@ -27,59 +50,307 @@ export default function LimitMarket({
   slTriggerPrice,
   symbolCoins,
   timeInForce,
+  tpslTriggerType,
+  isTPSLChecked,
+  sizeType,
+  quantityDecimals,
+  amountDecimals,
+  accountAvbAmount,
+  // marginAmount,
+  tradeFeeRate,
+  lever,
+  setSizeType,
   setTimeInForce,
   setSlTriggerPrice,
   setTpTriggerPrice,
-  tpslTriggerType,
+  setIsTPSLChecked,
   setTpslTriggerType,
   setSize,
   setPrice,
+  handelOpenOrder,
 }: LimitMarketProps) {
-  const [checked, setChecked] = useState(false);
+  const {
+    control,
+    trigger,
+    setValue,
+    // clearErrors,
+    // reset,
+    formState: { errors },
+  } = useForm<FormValues>({
+    defaultValues: {
+      size: size,
+      price: price,
+      // tpTriggerPrice: tpTriggerPrice,
+      // slTriggerPrice: slTriggerPrice,
+    },
+  });
 
   const [gainType, setGainType] = useState(1);
 
   const [tpGain, setTpGain] = useState('');
   const [slGain, setSlGain] = useState('');
 
-  const [coin, setCoin] = useState<string>(SYMBOL_COINS.coin1);
+  const [avbSlider, setAvbSlider] = useState(0);
+
+  const tpSlInputDisabled = useMemo(() => {
+    return !size || !price;
+  }, [size, price]);
+
+  // 止盈止损触发必须有价格和数量
+  const tpSlInputTooltip = useMemo(() => {
+    if (!price) return 'Must specify order size and entry price.';
+    if (!size) return 'Must specify order size.';
+
+    return '';
+  }, [size, price]);
+
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setChecked(event.target.checked);
+    setIsTPSLChecked(event.target.checked);
   };
+
+  // Slider可用资产比例的保证金 计算size
+  const handleAvbSliderCalcSize = useCallback(
+    (v: number) => {
+      if (!accountAvbAmount || Decimal(accountAvbAmount).lte(0)) return;
+      if (!price || Decimal(price).lte(0)) return;
+      const marginAmount = Decimal.mul(accountAvbAmount, v).div(100).toFixed();
+      if (sizeType === SYMBOL_COINS.coin1) {
+        const qry = getSizeByMargin({
+          marginAmount,
+          price,
+          lever,
+          sizeType,
+          quantityDecimals,
+          amountDecimals,
+          tradeFeeRate,
+        });
+        setValue('size', qry);
+        setSize?.(qry);
+      } else {
+        const amt = getSizeByMargin({
+          marginAmount,
+          price,
+          lever,
+          sizeType,
+          quantityDecimals,
+          amountDecimals,
+          tradeFeeRate,
+        });
+        setValue('size', amt);
+        setSize?.(amt);
+      }
+    },
+    [
+      accountAvbAmount,
+      quantityDecimals,
+      price,
+      sizeType,
+      setValue,
+      setSize,
+      tradeFeeRate,
+      lever,
+      amountDecimals,
+    ],
+  );
+
+  // 输入size计算 保证金可用资产 slider 比例
+  const inputSizeCalcAvbSlider = useCallback(
+    (v: string) => {
+      const avbAmt = accountAvbAmount ?? '0';
+      const marginAmt = getMarginBySize({
+        price,
+        size: v,
+        tradeFeeRate,
+        lever,
+        sizeType,
+        amountDecimal: amountDecimals,
+      });
+
+      if (!marginAmt) return setAvbSlider(0);
+
+      if (Decimal(marginAmt).gte(avbAmt)) return setAvbSlider(1);
+
+      const sliderVal = Decimal.div(marginAmt, avbAmt).toNumber();
+      setAvbSlider(sliderVal);
+    },
+    [price, sizeType, accountAvbAmount, lever, tradeFeeRate, amountDecimals],
+  );
+
+  // 输入价格计算保证金可用资产 slider 比例
+  const inputPriceCalcAvbSlider = useCallback(
+    (v: string) => {
+      if (!v || Decimal(v).lte(0)) return;
+      if (!size || Decimal(size).lte(0)) return;
+      const avbAmt = accountAvbAmount ?? '0';
+      const marginAmt = getMarginBySize({
+        price,
+        size: v,
+        tradeFeeRate,
+        lever,
+        sizeType,
+        amountDecimal: amountDecimals,
+      });
+
+      const sliderVal = Decimal.div(marginAmt, avbAmt).toNumber();
+      setAvbSlider(sliderVal);
+    },
+    [accountAvbAmount, amountDecimals, lever, price, size, sizeType, tradeFeeRate],
+  );
+
+  // 切换sizeType类型 size 进行换算
+  const handleSizeChange = useCallback(
+    (sizeType: string) => {
+      if (!price || Decimal(price).lte(0) || !size || Decimal(size).lte(0)) {
+        setValue('size', '');
+        setSize?.('');
+      } else {
+        if (sizeType === SYMBOL_COINS.coin1) {
+          const qty = new Decimal(Decimal.div(size, price).toFixed(quantityDecimals)).valueOf();
+          setValue('size', qty);
+          setSize?.(qty);
+        } else {
+          const amt = new Decimal(Decimal.mul(size, price).toFixed(amountDecimals)).valueOf();
+          setValue('size', amt);
+          setSize?.(amt);
+        }
+      }
+    },
+    [price, size, amountDecimals, quantityDecimals, setSize, setValue],
+  );
+
+  // 验证价格
+  const validatePrice = useCallback((v: string) => {
+    if (!v) return 'Price is required.';
+    return true;
+  }, []);
+
+  // 验证size
+  const validateSize = useCallback((v: string) => {
+    if (!v) return 'Size is required.';
+    return true;
+  }, []);
+
+  const [btnLoading, setBtnLoading] = useState({
+    buy: false,
+    sell: false,
+  });
+  /**
+   * Submit open order
+   */
+  const submitOpenOrder = useCallback(
+    async ({ direction }: { direction: 'buy' | 'sell' }) => {
+      if (!(await trigger('price', { shouldFocus: true }))) return;
+      if (!(await trigger('size', { shouldFocus: true }))) return;
+      setBtnLoading((prev) => {
+        return {
+          ...prev,
+          [direction]: true,
+        };
+      });
+      try {
+        await handelOpenOrder({ isLong: true });
+      } catch (error) {
+        console.log(error);
+      } finally {
+        setBtnLoading((prev) => {
+          return {
+            ...prev,
+            [direction]: false,
+          };
+        });
+      }
+    },
+    [handelOpenOrder, trigger],
+  );
   return (
     <>
       <Box component={FormControl} className="flex flex-col">
         <Box className="flex flex-col gap-y-4 py-4">
           <Box className="flex flex-col gap-y-2">
             {type === 'limit' && (
-              <TradeInput
-                label="Price"
-                value={price}
-                onChange={setPrice}
-                priceMenu={{
-                  midText: 'Mid',
-                  onMid: () => {},
-                  symbol: symbolCoins[1]?.name,
-                }}
-              />
+              <Box className="flex flex-col gap-y-1">
+                <Controller
+                  name="price"
+                  control={control}
+                  rules={{
+                    validate: validatePrice,
+                  }}
+                  render={({ field }) => (
+                    <TradeInput
+                      label="Price"
+                      value={field.value}
+                      onChange={(v) => {
+                        field.onChange(v);
+                        setPrice?.(v);
+                        inputPriceCalcAvbSlider(v);
+                      }}
+                      priceMenu={{
+                        midText: 'Mid',
+                        onMid: () => {},
+                        symbol: symbolCoins[1]?.name,
+                      }}
+                    />
+                  )}
+                />
+
+                {errors.price?.message && (
+                  <Box>
+                    <Typography
+                      color="error"
+                      className="text-[12px] font-normal"
+                      variant="subtitle2"
+                    >
+                      {errors.price?.message}
+                    </Typography>
+                  </Box>
+                )}
+              </Box>
             )}
 
-            <TradeInput
-              label="Qty"
-              value={size}
-              onChange={setSize}
-              selectProps={{
-                value: coin,
-                menus: symbolCoins,
-                onChange: (v) => {
-                  setCoin(v as string);
-                },
-              }}
-            />
+            <Box className="flex flex-col gap-y-1">
+              <Controller
+                name="size"
+                control={control}
+                rules={{
+                  validate: validateSize,
+                }}
+                render={({ field }) => (
+                  <TradeInput
+                    label="Size"
+                    value={field.value}
+                    onChange={(v) => {
+                      field.onChange(v);
+                      setSize?.(v);
+                      inputSizeCalcAvbSlider(v);
+                    }}
+                    selectProps={{
+                      value: sizeType,
+                      menus: symbolCoins,
+                      onChange: (v) => {
+                        setSizeType?.(v as string);
+                        handleSizeChange(v as string);
+                      },
+                    }}
+                  />
+                )}
+              />
+              {errors.size?.message && (
+                <Box>
+                  <Typography color="error" className="text-[12px] font-normal" variant="subtitle2">
+                    {errors.size?.message}
+                  </Typography>
+                </Box>
+              )}
+            </Box>
           </Box>
           <Box className="flex flex-col">
             <LeverageSlider
               min={0}
+              value={avbSlider}
+              onChange={(_, v) => {
+                setAvbSlider(Number(v));
+                handleAvbSliderCalcSize(Number(v));
+              }}
               max={1}
               step={0.01}
               marks={[
@@ -108,7 +379,7 @@ export default function LimitMarket({
                   }}
                   control={
                     <Checkbox
-                      checked={checked}
+                      checked={isTPSLChecked}
                       onChange={handleChange}
                       icon={
                         <Box
@@ -157,70 +428,116 @@ export default function LimitMarket({
               )}
             </Box>
             {/**  TP/SL  */}
-            {checked && (
+            {isTPSLChecked && (
               <Box className="mt-2 flex flex-col gap-y-4">
-                <Box className="flex gap-x-4">
-                  <Box className="flex-1">
-                    <TradeInput
-                      value={tpTriggerPrice}
-                      onChange={setTpTriggerPrice}
-                      label="TP Trigger Price"
-                      selectProps={{
-                        value: tpslTriggerType,
-                        menus: TpSlTriggerMenus,
-                        onChange: (v) => {
-                          setTpslTriggerType?.(v as TpslTriggerType);
-                        },
-                      }}
-                    />
-                  </Box>
-                  <Box className="w-[36%] flex-none">
-                    <TradeInput
-                      value={tpGain}
-                      onChange={(v) => {
-                        setTpGain(v);
-                      }}
-                      selectProps={{
-                        value: gainType,
-                        menus: TpSlTriggerGainMenus,
-                        onChange: (v) => {
-                          setGainType?.(v as number);
-                        },
-                      }}
-                      label="Gain"
-                    />
+                <Box>
+                  <Box className="flex gap-x-4">
+                    <Tooltip
+                      title={tpSlInputTooltip}
+                      placement="top"
+                      arrow={false}
+                      slotProps={slotProps}
+                      disableHoverListener={!tpSlInputDisabled}
+                    >
+                      <Box className={`flex-1 ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}>
+                        <TradeInput
+                          value={tpTriggerPrice}
+                          onChange={setTpTriggerPrice}
+                          disabled={tpSlInputDisabled}
+                          label="TP Trigger Price"
+                          selectProps={{
+                            value: tpslTriggerType,
+                            menus: TpSlTriggerMenus,
+                            onChange: (v) => {
+                              setTpslTriggerType?.(v as TpslTriggerType);
+                            },
+                          }}
+                        />
+                      </Box>
+                    </Tooltip>
+
+                    <Box
+                      className={`w-[36%] flex-none ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}
+                    >
+                      <Tooltip
+                        title={tpSlInputTooltip}
+                        placement="top"
+                        arrow={false}
+                        slotProps={slotProps}
+                        disableHoverListener={!tpSlInputDisabled}
+                      >
+                        <TradeInput
+                          value={tpGain}
+                          disabled={tpSlInputDisabled}
+                          onChange={(v) => {
+                            setTpGain(v);
+                          }}
+                          selectProps={{
+                            value: gainType,
+                            menus: TpSlTriggerGainMenus,
+                            onChange: (v) => {
+                              setGainType?.(v as number);
+                            },
+                          }}
+                          label="Gain"
+                        />
+                      </Tooltip>
+                    </Box>
                   </Box>
                 </Box>
-                <Box className="flex gap-x-4">
-                  <Box className="flex-1">
-                    <TradeInput
-                      value={slTriggerPrice}
-                      onChange={setSlTriggerPrice}
-                      selectProps={{
-                        value: tpslTriggerType,
-                        menus: TpSlTriggerMenus,
-                        onChange: (v) => {
-                          setTpslTriggerType?.(v as TpslTriggerType);
-                        },
-                      }}
-                      label="SL Trigger Price"
-                    />
-                  </Box>
-                  <Box className="w-[36%] flex-none">
-                    <TradeInput
-                      value={slGain}
-                      onChange={(v) => {
-                        setSlGain(v);
-                      }}
-                      selectProps={{
-                        value: gainType,
-                        menus: TpSlTriggerGainMenus,
-                        onChange: (v) => {
-                          setGainType?.(v as TpslTriggerType);
-                        },
-                      }}
-                      label="Gain"
-                    />
+
+                <Box>
+                  <Box className="flex gap-x-4">
+                    <Box className={`flex-1 ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}>
+                      <Tooltip
+                        title={tpSlInputTooltip}
+                        placement="top"
+                        arrow={false}
+                        slotProps={slotProps}
+                        disableHoverListener={!tpSlInputDisabled}
+                      >
+                        <TradeInput
+                          value={slTriggerPrice}
+                          disabled={tpSlInputDisabled}
+                          onChange={setSlTriggerPrice}
+                          selectProps={{
+                            value: tpslTriggerType,
+                            menus: TpSlTriggerMenus,
+                            onChange: (v) => {
+                              setTpslTriggerType?.(v as TpslTriggerType);
+                            },
+                          }}
+                          label="SL Trigger Price"
+                        />
+                      </Tooltip>
+                    </Box>
+                    <Box
+                      className={`w-[36%] flex-none ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}
+                    >
+                      <Tooltip
+                        title={tpSlInputTooltip}
+                        placement="top"
+                        arrow={false}
+                        slotProps={slotProps}
+                        disableHoverListener={!tpSlInputDisabled}
+                      >
+                        <TradeInput
+                          value={slGain}
+                          disabled={tpSlInputDisabled}
+                          onChange={(v) => {
+                            setSlGain(v);
+                          }}
+                          selectProps={{
+                            value: gainType,
+                            menus: TpSlTriggerGainMenus,
+                            onChange: (v) => {
+                              setGainType?.(v as TpslTriggerType);
+                            },
+                          }}
+                          label="Gain"
+                        />
+                      </Tooltip>
+                    </Box>
                   </Box>
                 </Box>
               </Box>
@@ -231,10 +548,20 @@ export default function LimitMarket({
                 <WalletButton size="large" fullWidth />
               ) : (
                 <>
-                  <Button color="long" size="large">
+                  <Button
+                    color="long"
+                    size="large"
+                    onClick={() => submitOpenOrder({ direction: 'buy' })}
+                    loading={btnLoading.buy}
+                  >
                     Buy/Long
                   </Button>
-                  <Button color="short" size="large">
+                  <Button
+                    color="short"
+                    size="large"
+                    onClick={() => submitOpenOrder({ direction: 'sell' })}
+                    loading={btnLoading.sell}
+                  >
                     Sell/Short
                   </Button>
                 </>

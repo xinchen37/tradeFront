@@ -33,7 +33,8 @@ export default function AccountChartPanel() {
         </Tabs>
         <TimeRangeSelector options={TimeRanges} value={curTimeRange} onChange={setCurTimeRange} />
       </Box>
-      {curTabIndex === TabList.Account ? <AccountChart timeRange={curTimeRange} /> : null}
+      {/* {curTabIndex === TabList.Account ? <AccountChart timeRange={curTimeRange} /> : null} */}
+      <AccountChart timeRange={curTimeRange} />
     </Box>
   );
 }
