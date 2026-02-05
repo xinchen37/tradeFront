@@ -205,36 +205,17 @@ export default function LimitMarket({
         setSize?.('');
       } else {
         if (sizeType === SYMBOL_COINS.coin1) {
-          const qty = Decimal.div(size, price).toFixed(quantityDecimals);
+          const qty = new Decimal(Decimal.div(size, price).toFixed(quantityDecimals)).valueOf();
           setValue('size', qty);
           setSize?.(qty);
         } else {
-          const amt = Decimal.mul(size, price).toFixed(amountDecimals);
+          const amt = new Decimal(Decimal.mul(size, price).toFixed(amountDecimals)).valueOf();
           setValue('size', amt);
           setSize?.(amt);
         }
       }
     },
     [price, size, amountDecimals, quantityDecimals, setSize, setValue],
-  );
-
-  // limit 输入价格 sizeType === amount, size 需要根据价格换算
-  const inputPriceCalcSize = useCallback(
-    (price: string) => {
-      if (!size) return;
-      if (!price || Decimal(price).lte(0)) {
-        setValue('size', '');
-        setSize?.('');
-      } else {
-        if (sizeType === SYMBOL_COINS.coin2) {
-          const qty = Decimal.div(size, price).toFixed();
-          const amt = Decimal.mul(qty, price).toFixed(amountDecimals);
-          setValue('size', amt);
-          setSize?.(amt);
-        }
-      }
-    },
-    [size, sizeType, setValue, setSize, amountDecimals],
   );
 
   // 验证价格
@@ -340,7 +321,6 @@ export default function LimitMarket({
                     onChange={(v) => {
                       field.onChange(v);
                       setSize?.(v);
-                      inputPriceCalcSize(v);
                       inputSizeCalcAvbSlider(v);
                     }}
                     selectProps={{
