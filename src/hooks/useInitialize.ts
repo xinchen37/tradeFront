@@ -20,7 +20,7 @@ export const useInitialize = () => {
   const initUserData = useCallback(async () => {
     const token = useUserData.getState().token;
     if (!token) return [];
-    return [useUserData.getState().updateAccountAssetList];
+    return [useUserData.getState().updateAccountAssetList, useUserData.getState().updateUserList];
   }, []);
 
   const initialize = useCallback(async () => {
