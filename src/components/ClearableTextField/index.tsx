@@ -26,6 +26,7 @@ export default function ClearableTextfield({ slotProps, onChange, numberOpts, ..
         }
       }}
       variant="outlined"
+      autoComplete="off"
       slotProps={{
         ...slotProps,
         input: {
@@ -42,6 +43,7 @@ export default function ClearableTextfield({ slotProps, onChange, numberOpts, ..
               }
             </InputAdornment>
           ),
+          ...slotProps?.input,
         },
       }}
     />
