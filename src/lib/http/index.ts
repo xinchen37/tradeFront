@@ -22,6 +22,13 @@ http.interceptors.request.use((config) => {
 
 // 响应拦截器
 http.interceptors.response.use(
-  (res) => res.data,
+  (res) => {
+    const { data } = res;
+    // 普通接口
+    if (data.code === 200 && !data.error) {
+      return data;
+    }
+    return Promise.reject(data);
+  },
   (error) => Promise.reject(error),
 );
