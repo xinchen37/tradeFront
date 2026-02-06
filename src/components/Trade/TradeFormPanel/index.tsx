@@ -142,6 +142,7 @@ export default function TradeFormPanel() {
           price={price}
           tpslTriggerType={tpslTriggerType}
           size={size}
+          quantity={quantity}
           symbolCoins={symbolCoins}
           slTriggerPrice={slTriggerPrice}
           tpTriggerPrice={tpTriggerPrice}
