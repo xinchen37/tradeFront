@@ -128,16 +128,6 @@ export const useOpenOrder = () => {
     return isTPSLChecked && (!!tpTriggerPrice || !!slTriggerPrice);
   }, [tpTriggerPrice, slTriggerPrice, isTPSLChecked]);
 
-  // 买一价
-  const bidPrice = useMemo(() => {
-    return '';
-  }, []);
-
-  // 卖一价
-  const askPrice = useMemo(() => {
-    return '';
-  }, []);
-
   // @description 是否市价单
   const isMarket = useMemo(() => {
     const isMark = [1, 3].includes(orderType);
@@ -286,8 +276,6 @@ export const useOpenOrder = () => {
     tpslTriggerType,
     tpTriggerPrice,
     slTriggerPrice,
-    bidPrice,
-    askPrice,
     accountAvbAmount,
     isStopOrder,
     isMarket,
