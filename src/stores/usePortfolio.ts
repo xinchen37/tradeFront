@@ -22,14 +22,7 @@ export const usePortfolio = create<userPortfolio>((set) => ({
     try {
       const res = await bizPriTotal();
       console.log(res);
-      // set({ portfolioTotal: res.data });
-      const data: BizPriTotalResponse = {
-        totalUserAsset: '0', // 总用户资产
-        totalPnl: '0', // 总用户pnl
-        days14Volume: '0', // 14天交易量
-        totalVolume: '0', // 总交易量
-      };
-      set({ portfolioTotal: data });
+      set({ portfolioTotal: res.data });
     } catch (error) {
       console.log(error);
     }

@@ -12,10 +12,10 @@ import type { chainHistoryRecords } from '@/api/biz/biz-dto';
 import { bizChainHistory } from '@/api/biz/index';
 // import Typography from '@mui/material/Typography';
 
-// import IconUSD1 from '@/assets/icons/icon-usd1.png';
-// import { DepositBtn, WithdrawalBtn } from '@/components/DepositWithdrawalDialog/Button';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
+import { formatNumber } from '@/utils';
 
+// Decimal,
 export default function DepositWithdrawTable() {
   const [historyData, setHistoryData] = useState<chainHistoryRecords[]>([]);
   useEffect(() => {
@@ -37,21 +37,39 @@ export default function DepositWithdrawTable() {
         <Table stickyHeader>
           <TableHead>
             <TableRow>
-              <StyleThCell>Timer</StyleThCell>
-              <StyleThCell>User</StyleThCell>
-              <StyleThCell>Action</StyleThCell>
+              <StyleThCell>Time</StyleThCell>
+
+              <StyleThCell>Type</StyleThCell>
               <StyleThCell>Amount</StyleThCell>
-              <StyleThCell>Fee</StyleThCell>
+              <StyleThCell>Status</StyleThCell>
+              <StyleThCell>Network</StyleThCell>
+              <StyleThCell>Txid</StyleThCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            <TableRow>
+            {historyData?.map((item) => (
+              <TableRow>
+                <StyleTbCell>{item.createTime}</StyleTbCell>
+                <StyleTbCell>{item.type == 1 ? 'Deposit' : 'Withdraw'}</StyleTbCell>
+                <StyleTbCell>
+                  {' '}
+                  {formatNumber(item.amount ?? '0', {
+                    decimals: 2,
+                  })}
+                </StyleTbCell>
+                <StyleTbCell>{item.status == 1 ? 'Success' : 'Fail'}</StyleTbCell>
+                <StyleTbCell>{item.network}</StyleTbCell>
+                <StyleTbCell>{item.transHash}</StyleTbCell>
+              </TableRow>
+            ))}
+            {/* <TableRow>
               <StyleTbCell>2026/02/05 14:52:08{'--createTime--'}</StyleTbCell>
-              <StyleTbCell>0x4D9d08Cb...c23bb{'--address--'}</StyleTbCell>
               <StyleTbCell>Deposit{'--type--'}</StyleTbCell>
               <StyleTbCell>48.54{'--amount--'}</StyleTbCell>
-              <StyleTbCell>0</StyleTbCell>
-            </TableRow>
+              <StyleTbCell>Success{'--status--0-已签名 1-成功 2-失败'}</StyleTbCell>
+              <StyleTbCell>Success{'--network--'}</StyleTbCell>
+              <StyleTbCell>{'--transHash--'}</StyleTbCell>
+            </TableRow> */}
           </TableBody>
         </Table>
       </TableContainer>

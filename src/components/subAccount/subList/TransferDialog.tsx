@@ -26,65 +26,10 @@ export default function TransferDialog({ ...props }: Props) {
     }
   }, [props.data]);
 
-  const { updateSubAccountBalanceList } = useUserData(); // 接口数据,要打开
-  //  subAccountBalanceList,
-  // const nonPrimaryUsers = subAccountBalanceList.filter(item => item.userType !== 1); // 接口数据,要打开
-  const nonPrimaryUsers = [
-    {
-      userName: 'string1', //	用户名称(子用户有值)
-      userType: 1, //用户类型 1-主用户 2-子用户
-      accountType: 1, //	账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户；
-      balances: [
-        {
-          coin: 'string', // 币种
-          crossOverMarginLoss: '0', // 全仓超过初始保证金的亏损
-          balanceDetails: [
-            {
-              accountType: 1, //	账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户；
-              avbAmount: '1000', //	可用金额
-              frozenAmount: '1000', //	冻结金额
-            },
-          ],
-        },
-      ],
-    },
-    {
-      userName: 'string2', //	用户名称(子用户有值)
-      userType: 1, //用户类型 1-主用户 2-子用户
-      accountType: 1, //	账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户；
-      balances: [
-        {
-          coin: 'string', // 币种
-          crossOverMarginLoss: '0', // 全仓超过初始保证金的亏损
-          balanceDetails: [
-            {
-              accountType: 1, //	账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户；
-              avbAmount: '1100', //	可用金额
-              frozenAmount: '1100', //	冻结金额
-            },
-          ],
-        },
-      ],
-    },
-    {
-      userName: 'string3', //	用户名称(子用户有值)
-      userType: 1, //用户类型 1-主用户 2-子用户
-      accountType: 1, //	账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户；
-      balances: [
-        {
-          coin: 'string', // 币种
-          crossOverMarginLoss: '0', // 全仓超过初始保证金的亏损
-          balanceDetails: [
-            {
-              accountType: 1, //	账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户；
-              avbAmount: '1200', //	可用金额
-              frozenAmount: '1200', //	冻结金额
-            },
-          ],
-        },
-      ],
-    },
-  ];
+  const { subAccountBalanceList, updateSubAccountBalanceList } = useUserData(); // 接口数据,要打开
+
+  const nonPrimaryUsers = subAccountBalanceList.filter((item) => item.userType !== 1); // 接口数据,要打开
+
   const [inputValue, setInputValue] = useState('');
   const handleChange = (value: string) => {
     // setInputValue(value);
@@ -137,6 +82,12 @@ export default function TransferDialog({ ...props }: Props) {
         0,
       ) || 0;
   const handleConfirm = async () => {
+    const amount = Number(inputValue);
+    if (isNaN(amount) || amount <= 0) {
+      console.warn('Transfer amount must be greater than 0');
+      // 可以在这里添加提示信息给用户，例如使用 toast 或 alert
+      return;
+    }
     try {
       const response = await bizAssetTransfer({
         fromAccountType: 1,
