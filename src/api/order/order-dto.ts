@@ -8,6 +8,10 @@ export interface OrderOpenCheckRequest {
    */
   isMarket: boolean;
   /**
+   * @description 保证金模式：1-全仓、2-逐仓
+   */
+  marginType: number;
+  /**
    * @description true-多单；false-空单
    */
   isLong: boolean;
@@ -114,7 +118,7 @@ export interface OrderOpenRequest {
   /**
    * @description client来源
    */
-  clientFrom: number;
+  // clientFrom: number;
   /**
    * @description 客户端订单ID
    */
@@ -135,14 +139,14 @@ export interface OrderOpenResponse {
 export interface OrderCloseRequest {
   positionId: number; //	仓位ID
   isMarket: boolean; //		true-市价；false-限价
-  isLong: boolean; //		true-平空；false-平多
+  // isLong: boolean; //		true-平空；false-平多
   price?: string; //	价格
   quantity: string; //	数量
   slippage?: string; //	市价需要，可接受的最大滑点，可不设置
-  time_in_force: string; //	有效期：GTC、IOC、FOK
+  timeInForce: string; //	有效期：GTC、IOC、FOK
   signHash: string; //	签名Hash
   signMsg: string; //原始签名内容
-  networkId: string; //	链ID
+  // networkId: string; //	链ID
   clientOrderId?: string; //	客户端平仓订单ID
 }
 
@@ -154,7 +158,7 @@ export interface OrderCloseResponse {
 export interface OrderCloseAllRequest {
   signHash: string; //	签名Hash
   signMsg: string; //	原始签名内容(时间戳)
-  networkId: string; //	链ID
+  // networkId: string; //	链ID
 }
 
 export interface OrderPositionTpSlRequest {
@@ -162,7 +166,7 @@ export interface OrderPositionTpSlRequest {
   tpslList: TpslListInfo[]; //	止盈止损列表
   signHash: string; //	签名Hash
   signMsg: string; //	原始签名内容
-  networkId: string; //	链ID
+  // networkId: string; //	链ID
 }
 
 export interface TpslListInfo {
@@ -206,7 +210,7 @@ export interface OrderInfoResponse {
   isTPSL: boolean; //是否止盈止损单
   price: string; //下单价格
   quantity: string; //	下单数量
-  time_in_force: string; //	有效期：GTC、IOC、FOK
+  timeInForce: string; //	有效期：GTC、IOC、FOK
   tpslTriggerType: number; //触发价格类型:1-最新成交价、2-标记价
   tpTriggerPrice: string; //	止盈触发价格
   slTriggerPrice: string; //	止损触发价格
@@ -234,7 +238,7 @@ export interface orderActiveOrderListResponse {
   isTPSL: boolean; //是否止盈止损单
   price: string; //下单价格
   quantity: string; //下单数量
-  time_in_force: string; //	有效期：GTC、IOC、FOK
+  timeInForce: string; //	有效期：GTC、IOC、FOK
   tpslTriggerType: number; //触发价格类型:1-最新成交价、2-标记价
   tpTriggerPrice: string; //止盈触发价格
   slTriggerPrice: string; //止损触发价格
@@ -249,8 +253,8 @@ export interface orderHistoryRequest {
   symbol?: string; //	交易对，不传查询所有交易对
   previousId: string; //	上一页最后一笔订单ID
   limitSize: number; //	查询条数，最大支持50条
-  startTime: string; //	开始时间
-  endTime: string; //	结束时间
+  startTime?: string; //	开始时间
+  endTime?: string; //	结束时间
 }
 
 export interface orderHistoryResponse {
@@ -264,7 +268,7 @@ export interface orderHistoryResponse {
   isTPSL: boolean; //是否止盈止损单
   price: string; //下单价格
   quantity: string; //下单数量
-  time_in_force: string; //有效期：GTC、IOC、FOK
+  timeInForce: string; //有效期：GTC、IOC、FOK
   tpslTriggerType: number; //触发价格类型:1-最新成交价、2-标记价
   tpTriggerPrice: string; //止盈触发价格
   slTriggerPrice: string; //止损触发价格

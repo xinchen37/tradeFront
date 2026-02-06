@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -10,6 +10,8 @@ import ClearableTextField from '@/components/ClearableTextField';
 // import { MARGIN_TYPE } from '@/common/trade';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 import LeverageSlider from '@/components/LeverageSlider';
+import { useUserData } from '@/stores/useUserData';
+import { Decimal, formatNumber } from '@/utils/number';
 
 type Mark = {
   label: string;
@@ -49,26 +51,68 @@ const buildMarks = (max: number): Mark[] => {
   return marks;
 };
 
-// import { useUserData } from '@/stores/useUserData';
-
 type Props = DialogProps & {
-  symbol?: string;
+  symbol: string;
   min?: number;
   max?: number;
+  lever: number;
+  positionValue: string;
+  maxPositionAmt: string;
+  amountDecimal: number;
+  settleCoin: string;
   onFinish?(): void;
 };
 
-export default function ModifyLeverageDialog({ min = 1, max = 25, ...props }: Props) {
+export default function ModifyLeverageDialog({
+  min = 1,
+  max = 25,
+  lever,
+  positionValue,
+  // maxPositionAmt,
+  amountDecimal,
+  settleCoin,
+  symbol,
+  onFinish,
+  ...props
+}: Props) {
   const [loading, setLoading] = useState(false);
-  const [inputValue, setInputValue] = useState('10X');
+  const [inputValue, setInputValue] = useState(lever);
+
+  const { modifyUserSymbolSettings } = useUserData();
+
+  const leverage = useMemo(() => {
+    return `${inputValue}X`;
+  }, [inputValue]);
 
   const marks = useMemo(() => {
     const marks = buildMarks(max);
     return marks;
   }, [max]);
+
+  const addIsDisabled = useMemo(() => {
+    return inputValue >= max;
+  }, [inputValue, max]);
+
+  const minusIsDisabled = useMemo(() => {
+    return inputValue <= min;
+  }, [inputValue, min]);
+
+  const addLever = useCallback(() => {
+    if (Decimal(inputValue).gte(max)) return;
+
+    setInputValue(inputValue + 1);
+  }, [max, inputValue]);
+
+  const minusLever = useCallback(() => {
+    if (Decimal(inputValue).lte(min)) return;
+
+    setInputValue(inputValue - 1);
+  }, [min, inputValue]);
   const handleConfirm = async () => {
     try {
       setLoading(true);
+      await modifyUserSymbolSettings({ symbol, lever: inputValue });
+      onFinish?.();
     } catch (error) {
       console.log(error);
     } finally {
@@ -78,7 +122,7 @@ export default function ModifyLeverageDialog({ min = 1, max = 25, ...props }: Pr
   return (
     <Dialog
       {...props}
-      title={`SOL-USD1 Leverage`}
+      title={`${symbol} Leverage`}
       footer={
         <Button size="large" loading={loading} onClick={handleConfirm}>
           Confirm
@@ -93,7 +137,7 @@ export default function ModifyLeverageDialog({ min = 1, max = 25, ...props }: Pr
             </Typography>
 
             <Typography className="text-center text-[14px] font-medium" variant="body2">
-              10x
+              {lever}x
             </Typography>
           </Box>
           <Box className="flex flex-1 flex-col gap-y-2">
@@ -102,7 +146,8 @@ export default function ModifyLeverageDialog({ min = 1, max = 25, ...props }: Pr
             </Typography>
 
             <Typography className="text-center text-[14px] font-medium" variant="body2">
-              100USDT
+              {formatNumber(positionValue, { decimals: amountDecimal })}
+              {settleCoin}
             </Typography>
           </Box>
         </Box>
@@ -110,7 +155,7 @@ export default function ModifyLeverageDialog({ min = 1, max = 25, ...props }: Pr
         <Box>
           <ClearableTextField
             className="w-full"
-            value={inputValue}
+            value={leverage}
             sx={(t) => {
               return {
                 '& .MuiOutlinedInput-input': {
@@ -124,9 +169,9 @@ export default function ModifyLeverageDialog({ min = 1, max = 25, ...props }: Pr
                 readOnly: true,
                 startAdornment: (
                   <Box
-                    className="cursor-pointer pt-1"
+                    className={`pt-1 ${minusIsDisabled ? 'cursor-no-drop opacity-50' : 'cursor-pointer'}`}
                     onClick={() => {
-                      setInputValue('1');
+                      minusLever();
                     }}
                   >
                     <IconSub />
@@ -134,9 +179,9 @@ export default function ModifyLeverageDialog({ min = 1, max = 25, ...props }: Pr
                 ),
                 endAdornment: (
                   <Box
-                    className="cursor-pointer pt-0.5"
+                    className={`pt-0.5 ${addIsDisabled ? 'cursor-no-drop opacity-50' : 'cursor-pointer'}`}
                     onClick={() => {
-                      setInputValue('1');
+                      addLever();
                     }}
                   >
                     <IconPush />
@@ -149,18 +194,28 @@ export default function ModifyLeverageDialog({ min = 1, max = 25, ...props }: Pr
 
         {/** laver slider */}
         <Box className="mx-auto w-[96%]">
-          <LeverageSlider min={min} onChange={() => {}} max={max} step={0.01} marks={marks} />
+          <LeverageSlider
+            min={min}
+            onChange={(_, v) => {
+              setInputValue(Number(v));
+            }}
+            value={inputValue}
+            max={max}
+            marks={marks}
+          />
         </Box>
 
-        <Box className="flex flex-col gap-y-2">
+        {/*** leverage slider */}
+        {/* <Box className="flex flex-col gap-y-2">
           <Typography color="textSecondary" className="text-[12px]" variant="body2">
             Maximum position at current leverage:
           </Typography>
 
           <Typography className="text-[14px] font-medium" variant="body2">
-            300,000 USD1
+            {formatNumber(maxPositionAmt, { decimals: amountDecimal })}
+            {settleCoin}
           </Typography>
-        </Box>
+        </Box> */}
 
         <Typography color="error" variant="body2">
           Adjusting the leverage will only apply it to your current position and maker order.

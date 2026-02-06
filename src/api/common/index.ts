@@ -9,10 +9,12 @@ import type {
   CommonLoginTokenRequest,
   // CommonLoginTokenResponse,
   CommonPerpSymbolInfoResponse,
+  CommonPerpSymbolPositionTierResponse,
   CommonPerpSymbolRecommendResponse,
   CommonPerpSymbolResponse,
   CommonPerpSymbolSettingRequest,
   CommonPerpSymbolSettingResponse,
+  CommonPositionTierConfigsRequest,
   CommonSettingModifyRequest,
   CommonSubAddRequest,
   CommonSymbolSettingsResponse,
@@ -56,7 +58,7 @@ export const commonPerpSymbolSetting = (params: CommonPerpSymbolSettingRequest) 
  * @description  获取单个交易对信息
 
  */
-export const commonPerpSymbolInfo = (params: CommonPerpSymbolSettingResponse) => {
+export const commonPerpSymbolInfo = (params: CommonPerpSymbolSettingRequest) => {
   return http.get<CommonPerpSymbolInfoResponse>(`${prefix}/pub/perp-symbol/info`, { params });
 };
 
@@ -68,6 +70,19 @@ export const commonPerpSymbolInfo = (params: CommonPerpSymbolSettingResponse) =>
  */
 export const commonPerpSymbolRecommendList = () => {
   return http.get<CommonPerpSymbolRecommendResponse[]>(`${prefix}/pub/perp-symbol/recommend-list`);
+};
+
+/**
+ * @接口地址   /api/common/pub/perp-symbol/position-tier-configs
+ * @method GET
+ * @description   获取交易对仓位等级配置
+
+ */
+export const commonPerpSymbolPositionTier = (params: CommonPerpSymbolSettingRequest) => {
+  return http.get<CommonPerpSymbolPositionTierResponse>(
+    `${prefix}/pub/perp-symbol/position-tier-configs`,
+    { params },
+  );
 };
 
 /**
@@ -94,7 +109,8 @@ export const commonSymbolRemove = (data: CommonPerpSymbolSettingRequest) => {
  * @description 查询用户自选交易对列表
  */
 export const commonSymbolList = () => {
-  return http.post<CommonPerpSymbolSettingResponse[]>(`${prefix}/pri/user/favorite/symbol-list`);
+  // CommonPerpSymbolSettingResponse
+  return http.post<CommonPerpSymbolSettingRequest[]>(`${prefix}/pri/user/favorite/symbol-list`);
 };
 
 /**
@@ -210,4 +226,19 @@ export const commonUserChartSet = (data: CommonUserChartSetRequest) => {
  */
 export const commonUserChartSetList = () => {
   return http.get<CommonUserChartSetRequest>(`${prefix}/pri/user/chart-set-list`);
+};
+
+/**
+ * @接口地址 /api/common/pri/user/chart-set-list
+ * @method GET
+ * @description 获取交易对仓位等级配置
+
+ */
+export const commonUserPositionTierConfigs = (params: { symbol: string }) => {
+  return http.get<CommonPositionTierConfigsRequest>(
+    `${prefix}/pub/perp-symbol/position-tier-configs`,
+    {
+      params,
+    },
+  );
 };

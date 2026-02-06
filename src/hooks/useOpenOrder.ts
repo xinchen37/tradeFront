@@ -3,8 +3,15 @@ import { useCallback, useMemo, useState } from 'react';
 import { useSignMessage } from 'wagmi';
 
 import { orderOpen, orderOpenCheck } from '@/api/order';
-import { SYMBOL_COINS, getMarginBySize } from '@/common/trade';
+import {
+  MARGIN_TYPE,
+  SYMBOL_COINS,
+  calcCrossLiquidationPrice,
+  calcIsolatedLiquidationPrice,
+  getMarginBySize,
+} from '@/common/trade';
 import { useTradeOrder } from '@/stores/useTradeOrder';
+import { useUserData } from '@/stores/useUserData';
 import type { TpslTriggerType } from '@/types/common';
 import { Decimal } from '@/utils/number';
 import { signExpire } from '@/utils/serverTime';
@@ -26,10 +33,12 @@ export const stopMenus = [
 export const useOpenOrder = () => {
   const signMessage = useSignMessage();
 
+  const { userSymbolSettings } = useUserData();
+
   const { accountAddress, accountAvbAmount, accountCoinName, isLogin, marginType, lever } =
     useAccount();
 
-  const { symbol, amountDecimal, priceDecimal, quantityDecimal, perpSymbolInfo } =
+  const { symbol, amountDecimal, priceDecimal, quantityDecimal, perpSymbolInfo, holdMarginRate } =
     useTradePerpSymbol();
 
   /**
@@ -69,13 +78,6 @@ export const useOpenOrder = () => {
   const [sizeType, setSizeType] = useState(SYMBOL_COINS.coin1);
 
   /**
-   *  @description 手续费率
-   */
-  const tradeFeeRate = useMemo(() => {
-    return '0.00';
-  }, []);
-
-  /**
    * @description 下单数量
    */
   const getQuantity = useCallback(() => {
@@ -103,10 +105,9 @@ export const useOpenOrder = () => {
       size,
       lever,
       amountDecimal,
-      tradeFeeRate,
     });
     return marginAmt;
-  }, [size, price, sizeType, amountDecimal, lever, tradeFeeRate]);
+  }, [size, price, sizeType, amountDecimal, lever]);
 
   /**
    * 市价需要，可接受的最大滑点，可不设置
@@ -126,16 +127,6 @@ export const useOpenOrder = () => {
   const isTPSL = useMemo(() => {
     return isTPSLChecked && (!!tpTriggerPrice || !!slTriggerPrice);
   }, [tpTriggerPrice, slTriggerPrice, isTPSLChecked]);
-
-  // 买一价
-  const bidPrice = useMemo(() => {
-    return '';
-  }, []);
-
-  // 卖一价
-  const askPrice = useMemo(() => {
-    return '';
-  }, []);
 
   // @description 是否市价单
   const isMarket = useMemo(() => {
@@ -161,6 +152,55 @@ export const useOpenOrder = () => {
     });
     return coinsInfo;
   }, [symbol]);
+
+  // @description 计算爆仓价
+  const orderLiqPrice = useMemo(() => {
+    const params = {
+      entryPrice: price,
+      qty: quantity,
+      leverage: lever,
+      maintenanceRate: holdMarginRate,
+    };
+    if (marginType === MARGIN_TYPE.cross) {
+      const longLiqPrice = calcCrossLiquidationPrice({
+        ...params,
+        side: 'long',
+        walletBalance: '0',
+      });
+      const shortLiqPrice = calcCrossLiquidationPrice({
+        ...params,
+        side: 'short',
+        walletBalance: '0',
+      });
+      return {
+        longLiqPrice,
+        shortLiqPrice,
+      };
+    } else {
+      const longLiqPrice = calcIsolatedLiquidationPrice({ ...params, side: 'long' });
+      const shortLiqPrice = calcIsolatedLiquidationPrice({ ...params, side: 'short' });
+
+      return {
+        longLiqPrice,
+        shortLiqPrice,
+      };
+    }
+  }, [holdMarginRate, lever, marginType, price, quantity]);
+
+  // @description 手续费率
+  const tradeFeeRate = useMemo(() => {
+    if (userSymbolSettings && isLogin) {
+      return {
+        takerFeeRate: userSymbolSettings.takerFeeRate,
+        makerFeeRate: userSymbolSettings.makerFeeRate,
+      };
+    } else {
+      return {
+        takerFeeRate: perpSymbolInfo?.takerFeeRate,
+        makerFeeRate: perpSymbolInfo?.makerFeeRate,
+      };
+    }
+  }, [userSymbolSettings, perpSymbolInfo, isLogin]);
 
   const handlerOpenOrder = useCallback(
     async ({ isLong }: { isLong: boolean }) => {
@@ -236,8 +276,6 @@ export const useOpenOrder = () => {
     tpslTriggerType,
     tpTriggerPrice,
     slTriggerPrice,
-    bidPrice,
-    askPrice,
     accountAvbAmount,
     isStopOrder,
     isMarket,
@@ -254,6 +292,7 @@ export const useOpenOrder = () => {
     marginAmount,
     tradeFeeRate,
     symbol,
+    orderLiqPrice,
     setSizeType,
     setIsTPSLChecked,
     setSize,

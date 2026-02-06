@@ -14,12 +14,24 @@ import { theme } from '@/theme/mui-theme';
 
 const queryClient = new QueryClient();
 
+const DefaultTradePair = import.meta.env.SOJU_APP_API_DEFAULT_TRADE_PAIR;
+
+function getSymbolFromPath(pathname = window.location.pathname) {
+  const match = pathname.match(/^\/trade\/([^/]+)/);
+  return match?.[1];
+}
+
 export default function App() {
-  const { initialize } = useInitialize();
+  const { initialize, switchSymbolData } = useInitialize();
 
   useEffect(() => {
     initialize();
   }, [initialize]);
+
+  useEffect(() => {
+    const symbol = getSymbolFromPath();
+    switchSymbolData({ symbol: symbol || DefaultTradePair });
+  }, [switchSymbolData]);
 
   return (
     <QueryClientProvider client={queryClient}>

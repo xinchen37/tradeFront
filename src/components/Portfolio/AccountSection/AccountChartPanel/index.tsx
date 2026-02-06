@@ -4,10 +4,14 @@ import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
+// import { usePortfolio } from '@/stores/usePortfolio';
+
 import AccountChart from './src/AccountChart';
 import TimeRangeSelector from './src/TimeRangeSelector';
 
 export default function AccountChartPanel() {
+  // const { updateUserOwnPortfolioInfo } = usePortfolio();
+
   const TabList = {
     Account: 0,
     PnL: 1,
@@ -34,7 +38,7 @@ export default function AccountChartPanel() {
         <TimeRangeSelector options={TimeRanges} value={curTimeRange} onChange={setCurTimeRange} />
       </Box>
       {/* {curTabIndex === TabList.Account ? <AccountChart timeRange={curTimeRange} /> : null} */}
-      <AccountChart timeRange={curTimeRange} />
+      <AccountChart timeRange={curTimeRange} curTabIndex={curTabIndex} />
     </Box>
   );
 }

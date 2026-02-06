@@ -10,12 +10,13 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import Tooltip from '@mui/material/Tooltip';
 
 import { SYMBOL_COINS, getMarginBySize, getSizeByMargin } from '@/common/trade';
-// import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import { TpSlTriggerGainMenus, TpSlTriggerMenus, timeInForceMenus } from '@/common/trade';
 import LeverageSlider from '@/components/LeverageSlider';
 import TooltipSelect from '@/components/Tooltip/TooltipSelect';
+import OrderConfirmDialog from '@/components/Trade/TradeFormPanel/src/OrderConfirmDialog';
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
+import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { OpenOrderProps, TimeInForceType, TpslTriggerType } from '@/types/common';
 import { Decimal } from '@/utils/number';
 
@@ -57,8 +58,8 @@ export default function LimitMarket({
   amountDecimals,
   priceDecimals,
   accountAvbAmount,
-  // marginAmount,
-  tradeFeeRate,
+  marginAmount,
+  quantity,
   lever,
   setSizeType,
   setTimeInForce,
@@ -86,12 +87,16 @@ export default function LimitMarket({
     },
   });
 
+  const { orderNoConfirmed } = useTradeOrder();
+
   const [gainType, setGainType] = useState(1);
 
   const [tpGain, setTpGain] = useState('');
   const [slGain, setSlGain] = useState('');
 
   const [avbSlider, setAvbSlider] = useState(0);
+
+  const [openOrderConfirmDialog, setOpenOrderConfirmDialog] = useState(false);
 
   const tpSlInputDisabled = useMemo(() => {
     return !size || !price;
@@ -127,7 +132,6 @@ export default function LimitMarket({
           sizeType,
           quantityDecimals,
           amountDecimals,
-          tradeFeeRate,
         });
         setValue('size', qry);
         setSize?.(qry);
@@ -139,23 +143,12 @@ export default function LimitMarket({
           sizeType,
           quantityDecimals,
           amountDecimals,
-          tradeFeeRate,
         });
         setValue('size', amt);
         setSize?.(amt);
       }
     },
-    [
-      accountAvbAmount,
-      quantityDecimals,
-      price,
-      sizeType,
-      setValue,
-      setSize,
-      tradeFeeRate,
-      lever,
-      amountDecimals,
-    ],
+    [accountAvbAmount, quantityDecimals, price, sizeType, setValue, setSize, lever, amountDecimals],
   );
 
   // 输入size计算 保证金可用资产 slider 比例
@@ -165,7 +158,7 @@ export default function LimitMarket({
       const marginAmt = getMarginBySize({
         price,
         size: v,
-        tradeFeeRate,
+
         lever,
         sizeType,
         amountDecimal: amountDecimals,
@@ -178,7 +171,7 @@ export default function LimitMarket({
       const sliderVal = Decimal.div(marginAmt, avbAmt).toNumber();
       setAvbSlider(sliderVal);
     },
-    [price, sizeType, accountAvbAmount, lever, tradeFeeRate, amountDecimals],
+    [price, sizeType, accountAvbAmount, lever, amountDecimals],
   );
 
   // 输入价格计算保证金可用资产 slider 比例
@@ -190,7 +183,7 @@ export default function LimitMarket({
       const marginAmt = getMarginBySize({
         price,
         size: v,
-        tradeFeeRate,
+
         lever,
         sizeType,
         amountDecimal: amountDecimals,
@@ -199,7 +192,7 @@ export default function LimitMarket({
       const sliderVal = Decimal.div(marginAmt, avbAmt).toNumber();
       setAvbSlider(sliderVal);
     },
-    [accountAvbAmount, amountDecimals, lever, price, size, sizeType, tradeFeeRate],
+    [accountAvbAmount, amountDecimals, lever, price, size, sizeType],
   );
 
   // 切换sizeType类型 size 进行换算
@@ -236,20 +229,30 @@ export default function LimitMarket({
   }, []);
 
   const [btnLoading, setBtnLoading] = useState({
-    buy: false,
-    sell: false,
+    long: false,
+    short: false,
   });
+
+  const [side, setSide] = useState<'long' | 'short'>('long');
   /**
    * Submit open order
    */
   const submitOpenOrder = useCallback(
-    async ({ direction }: { direction: 'buy' | 'sell' }) => {
+    async ({ side, isOrderConfirm }: { side: 'long' | 'short'; isOrderConfirm?: boolean }) => {
       if (!(await trigger('price', { shouldFocus: true }))) return;
       if (!(await trigger('size', { shouldFocus: true }))) return;
+
+      setSide(side);
+
+      // 是否需要确认订单窗口
+      if (!orderNoConfirmed && !isOrderConfirm) {
+        setOpenOrderConfirmDialog(true);
+        return;
+      }
       setBtnLoading((prev) => {
         return {
           ...prev,
-          [direction]: true,
+          [side]: true,
         };
       });
       try {
@@ -260,12 +263,12 @@ export default function LimitMarket({
         setBtnLoading((prev) => {
           return {
             ...prev,
-            [direction]: false,
+            [side]: false,
           };
         });
       }
     },
-    [handelOpenOrder, trigger],
+    [handelOpenOrder, trigger, orderNoConfirmed],
   );
   return (
     <>
@@ -568,16 +571,16 @@ export default function LimitMarket({
                   <Button
                     color="long"
                     size="large"
-                    onClick={() => submitOpenOrder({ direction: 'buy' })}
-                    loading={btnLoading.buy}
+                    onClick={() => submitOpenOrder({ side: 'long' })}
+                    loading={btnLoading.long}
                   >
                     Buy/Long
                   </Button>
                   <Button
                     color="short"
                     size="large"
-                    onClick={() => submitOpenOrder({ direction: 'sell' })}
-                    loading={btnLoading.sell}
+                    onClick={() => submitOpenOrder({ side: 'short' })}
+                    loading={btnLoading.short}
                   >
                     Sell/Short
                   </Button>
@@ -587,6 +590,22 @@ export default function LimitMarket({
           </Box>
         </Box>
       </Box>
+
+      <OrderConfirmDialog
+        open={openOrderConfirmDialog}
+        side={side}
+        size={quantity}
+        price={price}
+        lever={lever}
+        stopPrice={'2323'}
+        liqPrice={'222'}
+        takeProfit={'222'}
+        stopLoss={'333'}
+        marginAmt={marginAmount}
+        handelOpenOrder={() => submitOpenOrder({ side, isOrderConfirm: true })}
+        onClose={() => setOpenOrderConfirmDialog(false)}
+        onFinish={() => setOpenOrderConfirmDialog(false)}
+      />
     </>
   );
 }

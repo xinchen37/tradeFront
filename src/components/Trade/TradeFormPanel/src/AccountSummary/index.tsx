@@ -1,8 +1,19 @@
 import { Box, Typography } from '@mui/material';
 
 import { DepositBtn, WithdrawalBtn } from '@/components/DepositWithdrawalDialog/Button';
+import DisplayValue from '@/components/DisplayValue';
+import { useAccount } from '@/hooks/useAccount';
+import { formatNumber } from '@/utils/number';
 
-const AccountSummary = () => {
+const AccountSummary = ({
+  amountDecimal = 2,
+  settleCoin,
+}: {
+  amountDecimal?: number;
+  settleCoin: string;
+}) => {
+  const { totalEquity, totalPnl } = useAccount();
+
   return (
     <Box className="flex flex-col gap-y-4">
       <Box className="flex justify-between">
@@ -17,19 +28,26 @@ const AccountSummary = () => {
           Total Equity
         </Typography>
         <Box className="flex gap-x-1">
-          <Typography variant="subtitle2" color="long">
-            -
-          </Typography>
+          <DisplayValue value={totalEquity}>
+            {formatNumber(totalEquity ?? '0', { decimals: amountDecimal })} {settleCoin}
+          </DisplayValue>
         </Box>
       </Box>
       <Box className="flex justify-between">
         <Typography variant="subtitle2" color="textSecondary">
-          Fee Rate
+          Unrealized P&L
         </Typography>
         <Box className="flex gap-x-1">
-          <Typography variant="subtitle2" color="long">
-            -
-          </Typography>
+          <DisplayValue value={totalPnl}>
+            <Typography
+              component={'span'}
+              variant="subtitle2"
+              color={Number(totalPnl) > 0 ? 'long' : Number(totalPnl) < 0 ? 'short' : ''}
+            >
+              {formatNumber(totalPnl ?? '0', { decimals: amountDecimal })}{' '}
+            </Typography>
+            {settleCoin}
+          </DisplayValue>
         </Box>
       </Box>
     </Box>

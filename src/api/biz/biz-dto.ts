@@ -60,7 +60,7 @@ export interface BizAssetHistoryRequest {
   fromDate: string; //			开始时间(时间戳)
   toDate: string; //			截止时间(时间戳)
   recordType: number; //			记录类型 0.不限; 1.充值 2.提币 3.手续费 4.强平结算 5.自动减仓结算 6.平仓结算
-  coinId: string; //			币种id
+  coin: string; //			币种
   pageSize?: string; //页大小;
   pageNo?: string; //页编号
 }
@@ -82,7 +82,7 @@ export interface assetsRecords {
   symbol: string; //	交易对
   accountAmount: string; //	账户金额
   chainId: string; //	链id		充提有值
-  netCoinId: string; //	网络币种id
+  chainCoinId: string; //	网络币种id
   txHash: string; //	交易哈希		充提有值
 }
 
@@ -135,16 +135,16 @@ export interface TransferRecords {
   subUserName: string; //	子用户名称
   isToMain: boolean; //	是否是划给主用户
   transferAmt: string; //	划转金额
-  coinId: string; //	划转币种
+  coin: string; //	划转币种
 }
 
 export interface BizAssetTransferRequest {
-  fromAccountType: string; //		划出账户类型
-  toAccountType: string; //		划入账户类型
+  fromAccountType: number; //		划出账户类型
+  toAccountType: number; //		划入账户类型
   subUserName?: string; //	子用户名称
   isToMain: boolean; //		是否是划给主用户
   transferAmt: string; //		划出金额
-  coinId: string; //	划出币种
+  coin: string; //	划出币种
 }
 
 export interface BizNoticeListRequest {
@@ -178,7 +178,7 @@ export interface BizAwardRecordResponse {
   awardDate: string; //		发奖日期(毫秒时间戳)
   awardType: string; //	奖励类型：1-交易返佣
   awardAmt: string; //		奖励金额
-  awardCoinId: string; //	交易币种id
+  awardCoin: string; //	交易币种
   awardStatus: string; //	状态 0-未结算 1-已结算
 }
 

@@ -29,9 +29,12 @@ export type TpSlType = 'tp' | 'sl';
 
 // 保证金模式 1: 全仓 2: 逐仓
 export const MARGIN_TYPE = {
-  iso: 2,
-  cross: 1,
+  iso: 1,
+  cross: 2,
 };
+
+// 维持保证金率
+export const MMR = 0.005;
 
 /**
  * @description 获取下单所需保证金
@@ -190,4 +193,129 @@ export function tpSlPriceToPercent({
   const round = isUp ? Decimal.ROUND_UP : Decimal.ROUND_DOWN;
   const percent = Decimal.div(priceDiff, entryPrice).mul(leverage).mul(100).toFixed(2, round); // (priceDiff / entryPrice) * leverage * 100;
   return percent;
+}
+
+/**
+ * 计算逐仓模式（Isolated）的爆仓价
+ *
+ * @param params.entryPrice 开仓价 P0
+ * @param params.qty        仓位数量（基础资产数量）
+ * @param params.side       "long" 或 "short"
+ * @param params.leverage   杠杆（>0）
+ * @param params.maintenanceRate 维持保证金率（小数，例如 0.005）
+ * @param params.fee       绝对费用（计价货币），默认 0，可与 feeRate 二选一使用
+ * @param params.feeRate   按名义价值的费用比例（可选），将计算 fee = feeRate * entryPrice * qty
+ *
+ * @returns 爆仓价（number），若无法计算或输入非法则返回 null
+ */
+
+export function calcIsolatedLiquidationPrice(params: {
+  entryPrice: string;
+  qty: string;
+  side: Side;
+  leverage: number;
+  maintenanceRate: number;
+  fee?: string;
+  feeRate?: number;
+}): string | null {
+  try {
+    const ONE = new Decimal(1);
+    const P0 = new Decimal(params.entryPrice);
+    const q = new Decimal(params.qty);
+    const leverage = new Decimal(params.leverage);
+    const mm = new Decimal(params.maintenanceRate);
+    const feeAbs = new Decimal(params.fee ?? 0);
+    const feeRate = params.feeRate != null ? new Decimal(params.feeRate) : null;
+
+    // 基本输入校验
+    if (P0.lte(0) || q.lte(0) || leverage.lte(0) || mm.isNegative()) return null;
+
+    // 计算手续费（绝对值 + 按名义比例）
+    const fee = feeRate ? feeAbs.plus(feeRate.times(P0).times(q)) : feeAbs;
+
+    // 逐仓的初始保证金（margin = entryPrice * qty / leverage）
+    const margin = P0.times(q).div(leverage);
+
+    if (params.side === 'long') {
+      // 分母 q * (1 - mm)
+      const denom = q.times(ONE.minus(mm));
+      if (denom.lte(0)) return null;
+      // P_liq = (q*P0 - margin - fee) / ( q*(1 - maintenanceRate) )
+      const numerator = q.times(P0).minus(margin).minus(fee);
+      const P_liq = numerator.div(denom);
+      return P_liq.toFixed();
+    } else {
+      // short
+      // denom = q * (1 + mm)
+      const denom = q.times(ONE.plus(mm));
+      if (denom.lte(0)) return null;
+      // P_liq = (margin + q*P0 - fee) / ( q*(1 + maintenanceRate) )
+      const numerator = margin.plus(q.times(P0)).minus(fee);
+      const P_liq = numerator.div(denom);
+      return P_liq.toFixed();
+    }
+  } catch {
+    // 任何运算异常返回 null
+    return null;
+  }
+}
+
+/**
+ * 计算全仓模式（Cross）的爆仓价
+ *
+ * @param params.entryPrice 开仓价 P0
+ * @param params.qty        仓位数量（基础资产数量）
+ * @param params.side       "long" 或 "short"
+ * @param params.walletBalance 全仓账户可用权益（计价货币），用于抵御亏损
+ * @param params.maintenanceRate 维持保证金率（小数，例如 0.005）
+ * @param params.fee       绝对费用（计价货币），默认 0，可与 feeRate 二选一使用
+ * @param params.feeRate   按名义价值的费用比例（可选），将计算 fee = feeRate * entryPrice * qty
+ *
+ * @returns 爆仓价（number），若无法计算或输入非法则返回 null
+ */
+export function calcCrossLiquidationPrice(params: {
+  entryPrice: string;
+  qty: string;
+  side: Side;
+  walletBalance: string;
+  maintenanceRate: number;
+  fee?: string;
+  feeRate?: number;
+}): string | null {
+  try {
+    const ONE = new Decimal(1);
+    const P0 = new Decimal(params.entryPrice);
+    const q = new Decimal(params.qty);
+    const W = new Decimal(params.walletBalance ?? 0);
+    const mm = new Decimal(params.maintenanceRate);
+    const feeAbs = new Decimal(params.fee ?? 0);
+    const feeRate = params.feeRate != null ? new Decimal(params.feeRate) : null;
+
+    // 校验输入
+    if (P0.lte(0) || q.lte(0) || mm.isNegative()) return null;
+
+    // 计算手续费（绝对值 + 按名义比例）
+    const fee = feeRate ? feeAbs.plus(feeRate.times(P0).times(q)) : feeAbs;
+
+    if (params.side === 'long') {
+      // 推导: W + q*(P_liq - P0) = mm * q * P_liq + fee
+      // => q*P_liq*(1 - mm) = q*P0 - W + fee
+      const denom = q.times(ONE.minus(mm));
+      if (denom.lte(0)) return null;
+      const numerator = q.times(P0).minus(W).plus(fee);
+      const P_liq = numerator.div(denom);
+      return P_liq.toFixed();
+    } else {
+      // short:
+      // 推导: W + q*(P0 - P_liq) = mm * q * P_liq + fee
+      // => q*P_liq*(1 + mm) = W + q*P0 - fee
+      const denom = q.times(ONE.plus(mm));
+      if (denom.lte(0)) return null;
+      const numerator = W.plus(q.times(P0)).minus(fee);
+      const P_liq = numerator.div(denom);
+      return P_liq.toFixed();
+    }
+  } catch {
+    return null;
+  }
 }

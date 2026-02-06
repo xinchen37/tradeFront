@@ -15,7 +15,6 @@ import LeverageButton from './src/Leverage';
 import LimitMarket from './src/LimitMarket';
 import MarginModeButton from './src/MarginModeSwitch';
 import MarginOverview from './src/MarginOverview';
-import MarginSummary from './src/MarginSummary';
 import MarketToolbar from './src/MarketToolbar';
 import OrderSummary from './src/OrderSummary';
 
@@ -51,9 +50,11 @@ export default function TradeFormPanel() {
     sizeType,
     marginAmount,
     lever,
-    tradeFeeRate,
     quantity,
     symbol,
+    perpSymbolInfo,
+    orderLiqPrice,
+    tradeFeeRate,
     setSizeType,
     setIsTPSLChecked,
     handlerOpenOrder,
@@ -122,7 +123,11 @@ export default function TradeFormPanel() {
         <Box className="mt-4 flex flex-col gap-y-4">
           <Box className="flex justify-stretch gap-x-2">
             <MarginModeButton symbol={symbol} />
-            <LeverageButton />
+            <LeverageButton
+              symbol={symbol}
+              settleCoin={perpSymbolInfo?.settleCoin}
+              positionValue={'0'}
+            />
             <Button color="tertiary" size="small" className="flex-1">
               One-way
             </Button>
@@ -137,6 +142,7 @@ export default function TradeFormPanel() {
           price={price}
           tpslTriggerType={tpslTriggerType}
           size={size}
+          quantity={quantity}
           symbolCoins={symbolCoins}
           slTriggerPrice={slTriggerPrice}
           tpTriggerPrice={tpTriggerPrice}
@@ -149,7 +155,7 @@ export default function TradeFormPanel() {
           sizeType={sizeType}
           marginAmount={marginAmount}
           lever={lever}
-          tradeFeeRate={tradeFeeRate}
+          tradeFeeRate={'0'}
           setIsTPSLChecked={setIsTPSLChecked}
           setPrice={setPrice}
           setTpslTriggerType={setTpslTriggerType}
@@ -170,10 +176,10 @@ export default function TradeFormPanel() {
         <OrderSummary
           max={quantity}
           margin={marginAmount}
-          longLiqPrice={'2222'}
-          shortLiqPrice={'555'}
-          takerFeeRate={'0.003'}
-          markFeeRate={'0.004'}
+          longLiqPrice={orderLiqPrice?.longLiqPrice ?? ''}
+          shortLiqPrice={orderLiqPrice?.shortLiqPrice ?? ''}
+          takerFeeRate={tradeFeeRate?.takerFeeRate ?? ''}
+          markFeeRate={tradeFeeRate?.makerFeeRate ?? ''}
           quantityDecimal={quantityDecimal}
           priceDecimal={priceDecimal}
           amountDecimal={amountDecimal}
@@ -183,13 +189,13 @@ export default function TradeFormPanel() {
       <Divider />
 
       <Box className="mt-4 flex flex-col gap-y-4 px-4">
-        <AccountSummary />
+        <AccountSummary
+          settleCoin={perpSymbolInfo?.settleCoin ?? ''}
+          amountDecimal={amountDecimal}
+        />
         <Divider className="border-[#6666664D]" />
-        <MarginSummary />
 
-        <Divider className="border-[#6666664D]" />
-
-        <MarginOverview />
+        <MarginOverview isLogin={isLogin} />
       </Box>
     </Box>
   );

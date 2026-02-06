@@ -103,9 +103,8 @@ export const getDecimalPlaces = (value: number | string): number => {
  *    - 'down' => 向 0 截断（truncate toward zero）
  *    - 'up'   => 四舍五入（round half up）
  * - 可选固定小数位（fixedDecimals），否则去掉末尾 0
+ * - 可选在正数前显示 '+'（showPlus），默认不显示
  *
- * 依赖：
- *   npm install decimal.js
  */
 
 export type Currency = 'CNY' | 'USD' | 'EUR';
@@ -148,6 +147,12 @@ export interface FormatOptions {
    * 默认：'down'
    */
   rounding?: 'down' | 'up';
+
+  /**
+   * 是否在正数前显示 '+' 符号（仅在 > 0 的数时显示）
+   * 默认：false
+   */
+  showPlus?: boolean;
 }
 
 /**
@@ -162,7 +167,12 @@ const CURRENCY_SYMBOL: Record<Currency, string> = {
 const DEFAULTS: Required<
   Pick<
     FormatOptions,
-    'decimals' | 'fixedDecimals' | 'thousandsSeparator' | 'decimalSeparator' | 'rounding'
+    | 'decimals'
+    | 'fixedDecimals'
+    | 'thousandsSeparator'
+    | 'decimalSeparator'
+    | 'rounding'
+    | 'showPlus'
   >
 > = {
   decimals: 2,
@@ -170,6 +180,7 @@ const DEFAULTS: Required<
   thousandsSeparator: ',',
   decimalSeparator: '.',
   rounding: 'down',
+  showPlus: false,
 };
 
 /**
@@ -241,6 +252,8 @@ function canUseNumberPath(val: number | string, decimals: number): boolean {
  * Number 快速路径格式化（针对常见、范围安全的数值）
  * - 使用整数缩放 + Math.trunc / Math.round 提高速度
  * - 不依赖 decimal.js
+ *
+ * 返回的字符串包含符号（可能是 '-', '+', 或无符号）但不包含货币符号（货币符号由上层统一处理）
  */
 function formatNumberFast(
   rawValue: number | string,
@@ -249,6 +262,7 @@ function formatNumberFast(
   thousandsSeparator: string,
   decimalSeparator: string,
   rounding: 'down' | 'up',
+  showPlus: boolean,
 ): string {
   // 转为 number
   const n = typeof rawValue === 'number' ? rawValue : Number(rawValue);
@@ -289,14 +303,17 @@ function formatNumberFast(
   }
 
   // 组装
-  const sign = negative ? '-' : '';
+  const hasPlus = showPlus && !negative && abs !== 0;
+  const sign = negative ? '-' : hasPlus ? '+' : '';
   const numberStr = fracStr.length > 0 ? `${intStr}${decimalSeparator}${fracStr}` : intStr;
 
   return sign + numberStr;
 }
 
 /**
- * decimal.js 路径格式化（用于高精度或超出 Number 安全范围的情况）
+ * decimal.js 路径格式化（用于高精度或���出 Number 安全范围的情况）
+ *
+ * 返回包含符号和货币符号的完整字符串（例如 "-¥1,234.56" 或 "+¥1,234.56" 或 "¥1,234.56"）
  */
 function formatNumberDecimal(
   rawValue: number | string | Decimal,
@@ -305,6 +322,7 @@ function formatNumberDecimal(
   thousandsSeparator: string,
   decimalSeparator: string,
   rounding: 'down' | 'up',
+  showPlus: boolean,
   currency?: Currency | null,
 ): string {
   let decValue: Decimal;
@@ -326,6 +344,8 @@ function formatNumberDecimal(
     sign = '-';
     fixedStr = fixedStr.slice(1);
   } else if (fixedStr[0] === '+') {
+    // 虽然通常 toFixed 不会产生 '+', 但保留处理
+    sign = '+';
     fixedStr = fixedStr.slice(1);
   }
 
@@ -341,6 +361,11 @@ function formatNumberDecimal(
   const numberStr = frac.length > 0 ? `${intPart}${decimalSeparator}${frac}` : intPart;
   const symbol = currency ? (CURRENCY_SYMBOL[currency] ?? '') : '';
 
+  // 若没有负号且需要显示 '+'，且不为零，则添加 '+'
+  if (sign === '' && showPlus && !decValue.isZero()) {
+    sign = '+';
+  }
+
   return sign + symbol + numberStr;
 }
 
@@ -352,7 +377,7 @@ function formatNumberDecimal(
 export function formatNumber(value: number | string | Decimal, opts: FormatOptions = {}): string {
   if (value === null || value === undefined) return '';
 
-  const { decimals, fixedDecimals, thousandsSeparator, decimalSeparator, rounding } = {
+  const { decimals, fixedDecimals, thousandsSeparator, decimalSeparator, rounding, showPlus } = {
     ...DEFAULTS,
     ...opts,
   };
@@ -377,7 +402,7 @@ export function formatNumber(value: number | string | Decimal, opts: FormatOptio
 
   if (useFastPath) {
     try {
-      // Number 快速路径不带货币符号（因为货币符号只影响最终字符串拼接，安全）
+      // Number 快速路径返回包含符号（可能为 '+', '-', 或无符号）的字符串，但不包含货币符号
       const s = formatNumberFast(
         value as number | string,
         dPlaces,
@@ -385,12 +410,13 @@ export function formatNumber(value: number | string | Decimal, opts: FormatOptio
         thousandsSeparator,
         decimalSeparator,
         rounding,
+        showPlus,
       );
       // 添加货币符号（前缀）
       const symbol = currency ? (CURRENCY_SYMBOL[currency] ?? '') : '';
-      // 保持符号在开始处：若原字符串以 '-' 开头，symbol 应在 '-' 之后
-      if (s[0] === '-') {
-        return '-' + symbol + s.slice(1);
+      // 保持符号在开始处：若原字符串以 '-' 或 '+' 开头，symbol 应在符号之后
+      if (s[0] === '-' || s[0] === '+') {
+        return s[0] + symbol + s.slice(1);
       } else {
         return symbol + s;
       }
@@ -403,6 +429,7 @@ export function formatNumber(value: number | string | Decimal, opts: FormatOptio
         thousandsSeparator,
         decimalSeparator,
         rounding,
+        showPlus,
         currency,
       );
     }
@@ -415,9 +442,9 @@ export function formatNumber(value: number | string | Decimal, opts: FormatOptio
       thousandsSeparator,
       decimalSeparator,
       rounding,
+      showPlus,
       currency,
     );
   }
 }
-
 export { Decimal };

@@ -19,7 +19,7 @@ export interface CommonPerpSymbolResponse {
   quantityDecimal: number; //	数量精度
   amountDecimal: number; //amount精度
   categoryIds: string; //	分类id列表，多个,隔开
-  maxWayPosition: string; //	单向最大持仓数量
+  maxPosition: string; //	最大持仓数量
   tariffInterestRate: string; //	资金费利率%
   ticks: string; //订单簿聚合ticks,多个用,隔开，空为不聚合
   priceLimitRate: string; //	下单价格限制率(高于或低于这个rate就不能下单)
@@ -32,6 +32,19 @@ export interface CommonPerpSymbolResponse {
   releaseTime: string; //	发布时间
   takerFeeRate: string; // taker费率
   makerFeeRate: string; // maker费率
+  leverMin: number; //	最小杠杆倍数
+  leverMax: number; //最大杠杆倍数
+  leverDefault: number; //	默认杠杆倍数
+  quantityMin: string; //	最小交易数量
+  quantityMax: string; //	最大交易数量
+  amountMin: string; //	最小挂单交易额
+  amountMax: string; //	最大挂单交易额
+  maxPrice: string; //	最高挂单价
+  minPrice: string; //	最低挂单价
+  positionWayMax: string; //	单人单向最大持仓金额
+  marginTypeLimitEnabled: boolean; //	是否限制保证金类型
+  marginTypeLimit: string; //	允许保证金类型(多个用,隔开) 1-全仓 2-逐仓
+  marginTypeDefault: number; //	默认的保证金类型 1-全仓 2-逐仓
 }
 
 export interface CommonPerpSymbolSettingRequest {
@@ -43,21 +56,34 @@ export interface CommonPerpSymbolSettingResponse {
   priceDecimal: string; //	价格精度
   quantityDecimal: string; //	数量精度
   amountDecimal: string; //	amount精度
-  maxWayPosition: string; //	单向最大持仓数量
+  maxPosition: string; //	最大持仓数量
   tariffInterestRate: string; //	资金费利率%
   ticks: string; //	订单簿聚合ticks,多个用,隔开，空为不聚合
   priceLimitRate: string; //下单价格限制率(高于或低于这个rate就不能下单)
   priceAlarmRate: string; //下单价格限制率提醒(高于或低于这个rate就提醒)
   takerFeeRate: string; // taker费率
   makerFeeRate: string; // maker费率
+  leverMin: number; //	最小杠杆倍数
+  leverMax: number; //最大杠杆倍数
+  leverDefault: number; //默认杠杆倍数
+  quantityMin: string; //最小交易数量
+  quantityMax: string; //最大交易数量
+  amountMin: string; //最小挂单交易额
+  amountMax: string; //最大挂单交易额
+  maxPrice: string; //最高挂单价
+  minPrice: string; //最低挂单价
+  positionWayMax: string; //单人单向最大持仓金额
+  marginTypeLimitEnabled: boolean; //是否限制保证金类型
+  marginTypeLimit: string; //允许保证金类型(多个用,隔开) 1-全仓 2-逐仓
+  marginTypeDefault: number; //默认的保证金类型 1-全仓 2-逐仓
 }
 
 export interface CommonPerpSymbolInfoResponse {
   id: string; //	交易对id
   symbol: string; //交易对符号
   showSymbol: string; //	交易对展示名称
-  tradeCoinId: string; //	交易币种id
-  settleCoinId: string; //	结算币种id
+  tradeCoin: string; //	交易币种
+  settleCoin: string; //	结算币种
   categoryIds: string; //	分类id列表，多个,隔开
   tradable: boolean; //	是否可交易：true是;false否;
   visible: boolean; //	前端交易面板可见状态 1.可见 2不可见
@@ -75,11 +101,20 @@ export interface CommonPerpSymbolRecommendResponse {
   platform: string; //	平台
 }
 
+export interface CommonPerpSymbolPositionTierResponse {
+  symbol: string; //	交易对符号
+  tierLevel: number; //	等级
+  lowerLimit: string; //	额度范围下限
+  upperLimit: string; //	额度范围上限
+  maxPosLevel: number; //	最大仓位杠杆
+  holdMarginRate: string; //	维持保证金率
+}
+
 export interface CommonSymbolSettingsResponse {
   symbol: string; //	交易对
   marginType: number; //	保证金模式(1-逐仓 2-全仓)
   lever: number; //	杠杆
-  slippageTolerance: string; //	可接受的滑点
+  // slippageTolerance: string; //	可接受的滑点
   takerFeeRate: string; // taker费率
   makerFeeRate: string; // maker费率
 }
@@ -97,8 +132,8 @@ export interface CommonChainCoinResponse {
   chainId: number; //	链id	Long
   icon: string; //	链图标
   proxyAddr: string; //	代理合约地址
-  explorerUrl: string; //	浏览器URL
   walletAddr: string; //	热钱包地址
+  explorerUrl: string; //	浏览器URL
   chainCoinList: chainCoinListInfo[]; //	链币种列表	List
 }
 
@@ -174,4 +209,13 @@ export interface CommonUserChartSetRequest {
   klinePositionsSwitch?: boolean; //k线仓位展示开关
   klineOrdersSwitch?: boolean; //	k线订单展示开关
   klineFillsSwitch?: boolean; //	k线成交展示开关
+}
+
+export interface CommonPositionTierConfigsRequest {
+  symbol: string; //	交易对
+  tierLevel: string; //	等级
+  lowerLimit: number; //	额度范围下限
+  upperLimit: number; // 额度范围上限
+  maxPosLevel: number; //	最大可开杠杆
+  holdMarginRate: number; // 维持保证金率
 }
