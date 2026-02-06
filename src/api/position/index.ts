@@ -11,45 +11,45 @@ import type {
   PositionSelectProfitRecordResponse,
 } from './position-dto';
 
-const prefix = '/api/pri/pos';
+const prefix = '/api/position';
 
 /**
- * @接口地址   /api/pri/pos/positions
+ * @接口地址  /api/position/pri/positions/list
  * @method GET
  * @description 查询合约持仓列表接口
  */
 export const getPosition = (params: PosPositionRequest) => {
-  return http.get<PosPositionResponse[]>(`${prefix}/positions`, {
+  return http.get<PosPositionResponse[]>(`${prefix}/pri/positions/list`, {
     params,
   });
 };
 
 /**
- * @接口地址 /api/pri/pos/callMarginAmt
+ * @接口地址 /api/position/pri/margin/adjust
  * @method POST
  * @description 追加 / 减持保证金接口
  */
 export const positionCallMarginAmt = (data: PositionCallMarginAmtRequest) => {
-  return http.post<PositionCallMarginAmtResponse>(`${prefix}/callMarginAmt`, data);
+  return http.post<PositionCallMarginAmtResponse>(`${prefix}/pri/margin/adjust`, data);
 };
 
 /**
- * @接口地址   /api/pri/pos/fundings
+ * @接口地址   /api/position/pri/funding-fee/history
  * @method GET
  * @description 查询资费记录列表接口
  */
 export const positionFundings = (params: PositionFundingsRequest) => {
-  return http.get<PositionFundingsResponse>(`${prefix}/fundings`, {
+  return http.get<PositionFundingsResponse>(`${prefix}/pri/funding-fee/history`, {
     params,
   });
 };
 /**
- * @接口地址   /api/pri/pos/selectProfitRecordList
+ * @接口地址   /api/position/pnl/realized/records
  * @method GET
  * @description 查询已实现盈亏记录列表接口
  */
 export const positionSelectProfitRecordList = (params: PositionSelectProfitRecordRequest) => {
-  return http.get<PositionSelectProfitRecordResponse>(`${prefix}/selectProfitRecordList`, {
+  return http.get<PositionSelectProfitRecordResponse>(`${prefix}/pnl/realized/records`, {
     params,
   });
 };

@@ -49,5 +49,5 @@ export const oracleMarkPrice = (params: OraclePubPriceRequest) => {
 
  */
 export const postMarkPrice = (data: OraclePubPriceRequest[]) => {
-  return http.post<OracleMarkPriceResponse>(`${prefix}/query-price/pub/mark-prices`, data);
+  return http.post<OracleMarkPriceResponse[]>(`${prefix}/query-price/pub/mark-prices`, data);
 };
