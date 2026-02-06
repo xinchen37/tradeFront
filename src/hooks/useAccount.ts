@@ -62,12 +62,13 @@ export const useAccount = () => {
    * 当前账户总权益 可用余额 + 持仓价值 + 冻结金额
    */
   const totalEquity = useMemo(() => {
-    if (!isLogin && !!curAccountAsset) return '';
+    if (!isLogin) return '';
+    if (!curAccountAsset) return '';
     const total = Decimal.add(
       curAccountAsset?.avbAmount || '0',
       curAccountAsset?.frozenAmount || '0',
     )
-      .add(totalPnl)
+      .add(totalPnl || '0')
       .toFixed();
     return total;
   }, [isLogin, curAccountAsset, totalPnl]);
