@@ -61,6 +61,7 @@ export default function LimitMarket({
   marginAmount,
   quantity,
   lever,
+  orderLiqPrice,
   setSizeType,
   setTimeInForce,
   setSlTriggerPrice,
@@ -597,8 +598,9 @@ export default function LimitMarket({
         size={quantity}
         price={price}
         lever={lever}
+        isTpSp={isTPSLChecked}
         stopPrice={'2323'}
-        liqPrice={'222'}
+        liqPrice={side === 'long' ? orderLiqPrice.longLiqPrice : orderLiqPrice.shortLiqPrice}
         takeProfit={'222'}
         stopLoss={'333'}
         marginAmt={marginAmount}

@@ -16,10 +16,11 @@ type Props = DialogProps & {
   price: string;
   size: string;
   stopPrice: string;
-  liqPrice: string;
+  liqPrice: string | null;
   takeProfit: string;
   stopLoss: string;
   marginAmt: string;
+  isTpSp: boolean;
   handelOpenOrder: () => Promise<void>; // 下单
   onFinish?(): void;
 };
@@ -34,6 +35,7 @@ export default function OrderConfirmDialog({
   takeProfit,
   stopLoss,
   size,
+  isTpSp,
   handelOpenOrder,
   onFinish,
   ...props
@@ -95,48 +97,54 @@ export default function OrderConfirmDialog({
               Size
             </Typography>
             <Typography variant="body2">
-              {formatNumber(size ?? '0', { decimals: quantityDecimal })} {perpSymbolInfo?.tradeCoin}
+              {formatNumber(size || '0', { decimals: quantityDecimal })} {perpSymbolInfo?.tradeCoin}
             </Typography>
           </Box>
 
-          <Box className="gpa-x-2 flex justify-between">
-            <Typography variant="body2" color="textSecondary">
-              Stop Price
-            </Typography>
-            <Typography variant="body2">
-              {formatNumber(stopPrice ?? '0', { decimals: priceDecimal })}{' '}
-              {perpSymbolInfo?.settleCoin}
-            </Typography>
-          </Box>
+          {isTpSp && (
+            <Box className="gpa-x-2 flex justify-between">
+              <Typography variant="body2" color="textSecondary">
+                Stop Price
+              </Typography>
+              <Typography variant="body2">
+                {formatNumber(stopPrice || '0', { decimals: priceDecimal })}{' '}
+                {perpSymbolInfo?.settleCoin}
+              </Typography>
+            </Box>
+          )}
 
           <Box className="gpa-x-2 flex justify-between">
             <Typography variant="body2" color="textSecondary">
               Price
             </Typography>
             <Typography variant="body2">
-              {formatNumber(price ?? '0', { decimals: priceDecimal })} {perpSymbolInfo?.settleCoin}
+              {formatNumber(price || '0', { decimals: priceDecimal })} {perpSymbolInfo?.settleCoin}
             </Typography>
           </Box>
 
-          <Box className="gpa-x-2 flex justify-between">
-            <Typography variant="body2" color="textSecondary">
-              Take Profit
-            </Typography>
-            <Typography variant="body2">
-              Mark ≥ {formatNumber(takeProfit ?? '0', { decimals: amountDecimal })}{' '}
-              {perpSymbolInfo?.settleCoin}
-            </Typography>
-          </Box>
+          {isTpSp && (
+            <Box className="gpa-x-2 flex justify-between">
+              <Typography variant="body2" color="textSecondary">
+                Take Profit
+              </Typography>
+              <Typography variant="body2">
+                Mark ≥ {formatNumber(takeProfit || '0', { decimals: amountDecimal })}{' '}
+                {perpSymbolInfo?.settleCoin}
+              </Typography>
+            </Box>
+          )}
 
-          <Box className="gpa-x-2 flex justify-between">
-            <Typography variant="body2" color="textSecondary">
-              Stop Loss
-            </Typography>
-            <Typography variant="body2">
-              Mark ≤ {formatNumber(stopLoss ?? '0', { decimals: amountDecimal })}{' '}
-              {perpSymbolInfo?.settleCoin}
-            </Typography>
-          </Box>
+          {isTpSp && (
+            <Box className="gpa-x-2 flex justify-between">
+              <Typography variant="body2" color="textSecondary">
+                Stop Loss
+              </Typography>
+              <Typography variant="body2">
+                Mark ≤ {formatNumber(stopLoss || '0', { decimals: amountDecimal })}{' '}
+                {perpSymbolInfo?.settleCoin}
+              </Typography>
+            </Box>
+          )}
 
           <Divider />
 
@@ -145,7 +153,7 @@ export default function OrderConfirmDialog({
               Margin
             </Typography>
             <Typography variant="body2">
-              {formatNumber(marginAmt ?? '0', { decimals: amountDecimal })}{' '}
+              {formatNumber(marginAmt || '0', { decimals: amountDecimal })}{' '}
               {perpSymbolInfo?.settleCoin}
             </Typography>
           </Box>
@@ -155,7 +163,7 @@ export default function OrderConfirmDialog({
               Order Value
             </Typography>
             <Typography variant="body2">
-              {formatNumber(orderValue ?? '0', { decimals: amountDecimal })}{' '}
+              {formatNumber(orderValue || '0', { decimals: amountDecimal })}{' '}
               {perpSymbolInfo?.settleCoin}
             </Typography>
           </Box>
@@ -165,7 +173,7 @@ export default function OrderConfirmDialog({
               Est. Liq. Price
             </Typography>
             <Typography variant="body2">
-              {formatNumber(liqPrice ?? '0', { decimals: priceDecimal })}{' '}
+              {formatNumber(liqPrice || '0', { decimals: priceDecimal })}{' '}
               {perpSymbolInfo?.settleCoin}
             </Typography>
           </Box>

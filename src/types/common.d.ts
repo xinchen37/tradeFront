@@ -42,6 +42,10 @@ export interface OpenOrderProps {
   sizeType: string;
   lever: number;
   tradeFeeRate: string;
+  orderLiqPrice: {
+    longLiqPrice: string | null;
+    shortLiqPrice: string | null;
+  };
   setSizeType?: (v: string) => void;
   setIsTPSLChecked: (v: boolean) => void;
   handelOpenOrder: ({ isLong }: { isLong: boolean }) => Promise<void>; // 下单

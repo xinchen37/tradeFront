@@ -154,6 +154,7 @@ export default function TradeFormPanel() {
           amountDecimals={amountDecimal}
           sizeType={sizeType}
           marginAmount={marginAmount}
+          orderLiqPrice={orderLiqPrice}
           lever={lever}
           tradeFeeRate={'0'}
           setIsTPSLChecked={setIsTPSLChecked}
