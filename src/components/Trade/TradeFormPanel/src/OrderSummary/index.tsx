@@ -77,13 +77,13 @@ const OrderSummary = ({
           Fee Rate
         </Typography>
         <Box className="flex gap-x-1">
-          <DisplayValue
-            value={takerFeeRate}
-          >{`${Decimal.mul(takerFeeRate || 0, 100).toFixed()}%`}</DisplayValue>
+          <DisplayValue value={takerFeeRate}>
+            Taker {`${Decimal.mul(takerFeeRate || 0, 100).toFixed()}%`}
+          </DisplayValue>
           <Typography variant="subtitle2">/</Typography>
-          <DisplayValue
-            value={takerFeeRate}
-          >{`${Decimal.mul(markFeeRate || 0, 100).toFixed()}%`}</DisplayValue>
+          <DisplayValue value={takerFeeRate}>
+            Maker {`${Decimal.mul(markFeeRate || 0, 100).toFixed()}%`}
+          </DisplayValue>
         </Box>
       </Box>
     </Box>
