@@ -38,5 +38,18 @@ export const useInitialize = () => {
       setInitLoading(false);
     }
   }, [initPublData, initUserData]);
-  return { initialize, initLoading };
+
+  /**
+   * @description 切换交易对需要更新的数据
+   */
+
+  const switchSymbolData = useCallback(({ symbol }: { symbol: string }) => {
+    const token = useUserData.getState().token;
+    const userList = token ? [useUserData.getState().updateUserSymbolSettings({ symbol })] : [];
+    Promise.allSettled([
+      ...userList,
+      usePerpSymbol.getState().updatePositionTierConfigs({ symbol }),
+    ]);
+  }, []);
+  return { initialize, initLoading, switchSymbolData };
 };
