@@ -32,7 +32,7 @@ export interface OpenOrderProps {
   priceDecimals: number; // 价格小数位数
   quantityDecimals: number; // 数量小数位数
   amountDecimals: number; // 交易数额小数位数
-  accountAvbAmount: string | null; // 可用余额
+  accountAvbAmount?: string | null; // 可用余额
   isTPSLChecked: boolean; // 是否勾选止盈止损
   marginAmount: string; // 保证金
   symbolCoins: TooltipSelectMenu[];

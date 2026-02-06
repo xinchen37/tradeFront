@@ -5,7 +5,10 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 
 import IconHook from '@/assets/icons/icon-hook.svg?react';
+import { MARGIN_TYPE } from '@/common/trade';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
+import { useUserData } from '@/stores/useUserData';
+import type { MarginType } from '@/types/common';
 
 function ContentWrap({
   children,
@@ -27,26 +30,49 @@ function ContentWrap({
   );
 }
 
-type Props = DialogProps & {};
+type Props = DialogProps & {
+  marginType: number;
+  setMarginType: (marginType: MarginType) => void;
+  symbol: string;
+  onFinish?(): void;
+};
 
-export default function AdjustMarginDialog({ ...props }: Props) {
-  const OptionMap = { 'Cross Margin': 0, 'Isolated Margin': 1 };
+export default function AdjustMarginDialog({
+  marginType,
+  symbol,
+  setMarginType,
+  onFinish,
+  ...props
+}: Props) {
+  const { modifyUserSymbolSettings } = useUserData();
+  const OptionMap = { 'Cross Margin': MARGIN_TYPE.cross, 'Isolated Margin': MARGIN_TYPE.iso };
 
-  const [curSelect, setCurSelect] = useState<EnumValue<typeof OptionMap>>(
-    OptionMap['Cross Margin'],
-  );
+  const [curSelect, setCurSelect] = useState<EnumValue<typeof OptionMap>>(marginType);
 
+  const [loading, setLoading] = useState(false);
+  const handleConfirm = async () => {
+    try {
+      setLoading(true);
+      await modifyUserSymbolSettings({ symbol, marginType: curSelect });
+      setMarginType(curSelect as MarginType);
+      onFinish?.();
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <Dialog
       {...props}
-      title="SOL-USD1 Margin Mode"
+      title={`${symbol} Margin Mode`}
       footer={
-        <Button size="large" loading>
+        <Button size="large" loading={loading} onClick={handleConfirm}>
           Confirm
         </Button>
       }
     >
-      <Box className="flex w-[360px] flex-col gap-y-4 py-4">
+      <Box className="flex w-90 flex-col gap-y-4 py-4">
         <ContentWrap
           isActive={curSelect === OptionMap['Cross Margin']}
           onClick={() => setCurSelect(OptionMap['Cross Margin'])}

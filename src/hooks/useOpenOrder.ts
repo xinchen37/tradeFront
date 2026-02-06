@@ -26,7 +26,8 @@ export const stopMenus = [
 export const useOpenOrder = () => {
   const signMessage = useSignMessage();
 
-  const { accountAddress, accountAvbAmount, accountCoinName, isLogin } = useAccount();
+  const { accountAddress, accountAvbAmount, accountCoinName, isLogin, marginType, lever } =
+    useAccount();
 
   const { symbol, amountDecimal, priceDecimal, quantityDecimal, perpSymbolInfo } =
     useTradePerpSymbol();
@@ -34,10 +35,9 @@ export const useOpenOrder = () => {
   /**
    * marginType 仓位类型
    * lever 杠杠倍数
-  
    * timeInForce 限价有效时间：GTC-永久有效、IOC-立即成交或取消、FOK-立即全部成交或取消
    */
-  const { marginType, lever, timeInForce, setTimeInForce } = useTradeOrder();
+  const { timeInForce, setTimeInForce } = useTradeOrder();
   /**
    * @description 订单类型
    */
@@ -87,6 +87,11 @@ export const useOpenOrder = () => {
     const qty = Decimal.div(size ?? '0', price).toFixed();
     return qty;
   }, [size, sizeType, price]);
+
+  const quantity = useMemo(() => {
+    const qty = getQuantity();
+    return qty;
+  }, [getQuantity]);
 
   /**
    * @description 计算初始保证金
@@ -170,11 +175,11 @@ export const useOpenOrder = () => {
         isTPSL,
         price: limitPrice,
         quantity,
-        slippage,
+        slippage: undefined,
         timeInForce,
         tpslTriggerType,
-        tpTriggerPrice,
-        slTriggerPrice,
+        tpTriggerPrice: tpTriggerPrice || undefined,
+        slTriggerPrice: slTriggerPrice || undefined,
       };
       // 下单检查
       await orderOpenCheck(checkParams);
@@ -210,8 +215,6 @@ export const useOpenOrder = () => {
       marginType,
       isTPSL,
       price,
-
-      slippage,
       timeInForce,
       tpslTriggerType,
       tpTriggerPrice,
@@ -226,7 +229,7 @@ export const useOpenOrder = () => {
     marginType,
     lever,
     price,
-    // quantity,
+    quantity,
     slippage,
     isTPSL,
     timeInForce,
@@ -250,6 +253,7 @@ export const useOpenOrder = () => {
     perpSymbolInfo,
     marginAmount,
     tradeFeeRate,
+    symbol,
     setSizeType,
     setIsTPSLChecked,
     setSize,

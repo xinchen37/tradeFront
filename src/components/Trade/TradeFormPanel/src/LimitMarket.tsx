@@ -55,6 +55,7 @@ export default function LimitMarket({
   sizeType,
   quantityDecimals,
   amountDecimals,
+  priceDecimals,
   accountAvbAmount,
   // marginAmount,
   tradeFeeRate,
@@ -107,6 +108,10 @@ export default function LimitMarket({
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setIsTPSLChecked(event.target.checked);
   };
+
+  const sizeDecimals = useMemo(() => {
+    return sizeType === SYMBOL_COINS.coin1 ? quantityDecimals : amountDecimals;
+  }, [sizeType, quantityDecimals, amountDecimals]);
 
   // Slider可用资产比例的保证金 计算size
   const handleAvbSliderCalcSize = useCallback(
@@ -279,6 +284,9 @@ export default function LimitMarket({
                     <TradeInput
                       label="Price"
                       value={field.value}
+                      numberOpts={{
+                        decimals: priceDecimals,
+                      }}
                       onChange={(v) => {
                         field.onChange(v);
                         setPrice?.(v);
@@ -318,6 +326,9 @@ export default function LimitMarket({
                   <TradeInput
                     label="Size"
                     value={field.value}
+                    numberOpts={{
+                      decimals: sizeDecimals,
+                    }}
                     onChange={(v) => {
                       field.onChange(v);
                       setSize?.(v);
@@ -445,6 +456,9 @@ export default function LimitMarket({
                           onChange={setTpTriggerPrice}
                           disabled={tpSlInputDisabled}
                           label="TP Trigger Price"
+                          numberOpts={{
+                            decimals: priceDecimals,
+                          }}
                           selectProps={{
                             value: tpslTriggerType,
                             menus: TpSlTriggerMenus,
@@ -500,6 +514,9 @@ export default function LimitMarket({
                           value={slTriggerPrice}
                           disabled={tpSlInputDisabled}
                           onChange={setSlTriggerPrice}
+                          numberOpts={{
+                            decimals: priceDecimals,
+                          }}
                           selectProps={{
                             value: tpslTriggerType,
                             menus: TpSlTriggerMenus,

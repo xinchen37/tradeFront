@@ -1,7 +1,17 @@
 import { create } from 'zustand';
 
-import { commonClassifyAll, commonPerpSymbolList } from '@/api/common';
-import type { CommonClassifyAllResponse, CommonPerpSymbolResponse } from '@/api/common/common-dto';
+import {
+  commonClassifyAll,
+  commonPerpSymbolList,
+  commonPerpSymbolRecommendList,
+  commonSymbolList,
+} from '@/api/common';
+import type {
+  CommonClassifyAllResponse,
+  CommonPerpSymbolRecommendResponse,
+  CommonPerpSymbolResponse,
+  CommonPerpSymbolSettingResponse,
+} from '@/api/common/common-dto';
 
 interface PerpSymbolStore {
   /**
@@ -20,6 +30,22 @@ interface PerpSymbolStore {
    * @description 更新所有交易对列表
    */
   updatePerpSymbolList(): Promise<void>;
+  /**
+   * @description 用户自选交易对
+   */
+  userFavoriteSymbolList: CommonPerpSymbolSettingResponse[];
+  /**
+   *  @description 更新用户自选交易对
+   */
+  updateUserFavoriteSymbolList(): Promise<void>;
+  /**
+   * @description 推荐的交易对
+   */
+  recommendSymbolList: CommonPerpSymbolRecommendResponse[];
+  /**
+   * @description 更新推荐的交易对
+   */
+  updateRecommendSymbolList(): Promise<void>;
 }
 /**
  * @description 交易对 store
@@ -27,6 +53,8 @@ interface PerpSymbolStore {
 export const usePerpSymbol = create<PerpSymbolStore>()((set) => ({
   classifyAll: [],
   list: [],
+  userFavoriteSymbolList: [],
+  recommendSymbolList: [],
   async updateClassify() {
     try {
       const { data: classifyAll } = await commonClassifyAll();
@@ -39,6 +67,22 @@ export const usePerpSymbol = create<PerpSymbolStore>()((set) => ({
     try {
       const { data: list } = await commonPerpSymbolList();
       set({ list });
+    } catch (error) {
+      console.log('error:', error);
+    }
+  },
+  async updateUserFavoriteSymbolList() {
+    try {
+      const { data: userFavoriteSymbolList } = await commonSymbolList();
+      set({ userFavoriteSymbolList });
+    } catch (error) {
+      console.log('error:', error);
+    }
+  },
+  async updateRecommendSymbolList() {
+    try {
+      const { data: recommendSymbolList } = await commonPerpSymbolRecommendList();
+      set({ recommendSymbolList });
     } catch (error) {
       console.log('error:', error);
     }

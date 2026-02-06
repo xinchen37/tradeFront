@@ -1,6 +1,31 @@
 import { Box, Typography } from '@mui/material';
 
-const OrderSummary = () => {
+import DisplayValue from '@/components/DisplayValue';
+import { formatNumber } from '@/utils/number';
+
+type Props = {
+  margin: string;
+  max: string;
+  longLiqPrice: string;
+  shortLiqPrice: string;
+  takerFeeRate: string;
+  markFeeRate: string;
+  quantityDecimal: number;
+  priceDecimal: number;
+  amountDecimal: number;
+};
+
+const OrderSummary = ({
+  margin,
+  max,
+  longLiqPrice,
+  shortLiqPrice,
+  takerFeeRate,
+  markFeeRate,
+  quantityDecimal,
+  priceDecimal,
+  amountDecimal,
+}: Props) => {
   return (
     <Box className="flex flex-col gap-y-4 py-4">
       <Box className="flex justify-between">
@@ -8,13 +33,14 @@ const OrderSummary = () => {
           Margin
         </Typography>
         <Box className="flex gap-x-1">
-          <Typography variant="subtitle2" color="long">
-            -
-          </Typography>
+          <DisplayValue value={margin} color="long">
+            {formatNumber(margin, { decimals: amountDecimal })}
+          </DisplayValue>
           <Typography variant="subtitle2">/</Typography>
-          <Typography variant="subtitle2" color="short">
-            -
-          </Typography>
+
+          <DisplayValue value={margin} color="short">
+            {formatNumber(margin, { decimals: amountDecimal })}
+          </DisplayValue>
         </Box>
       </Box>
       <Box className="flex justify-between">
@@ -22,13 +48,14 @@ const OrderSummary = () => {
           Max
         </Typography>
         <Box className="flex gap-x-1">
-          <Typography variant="subtitle2" color="long">
-            -
-          </Typography>
+          <DisplayValue value={max} color="long">
+            {formatNumber(max, { decimals: quantityDecimal })}
+          </DisplayValue>
           <Typography variant="subtitle2">/</Typography>
-          <Typography variant="subtitle2" color="short">
-            -
-          </Typography>
+
+          <DisplayValue value={max} color="short">
+            {formatNumber(max, { decimals: quantityDecimal })}
+          </DisplayValue>
         </Box>
       </Box>
       <Box className="flex justify-between">
@@ -36,13 +63,13 @@ const OrderSummary = () => {
           Liq. Price
         </Typography>
         <Box className="flex gap-x-1">
-          <Typography variant="subtitle2" color="long">
-            -
-          </Typography>
+          <DisplayValue value={longLiqPrice} color="long">
+            {formatNumber(longLiqPrice, { decimals: priceDecimal })}
+          </DisplayValue>
           <Typography variant="subtitle2">/</Typography>
-          <Typography variant="subtitle2" color="short">
-            -
-          </Typography>
+          <DisplayValue value={shortLiqPrice} color="short">
+            {formatNumber(shortLiqPrice, { decimals: priceDecimal })}
+          </DisplayValue>
         </Box>
       </Box>
       <Box className="flex justify-between">
@@ -50,13 +77,9 @@ const OrderSummary = () => {
           Fee Rate
         </Typography>
         <Box className="flex gap-x-1">
-          <Typography variant="subtitle2" color="long">
-            -
-          </Typography>
+          <DisplayValue value={takerFeeRate}>{takerFeeRate}</DisplayValue>
           <Typography variant="subtitle2">/</Typography>
-          <Typography variant="subtitle2" color="short">
-            -
-          </Typography>
+          <DisplayValue value={takerFeeRate}>{markFeeRate}</DisplayValue>
         </Box>
       </Box>
     </Box>

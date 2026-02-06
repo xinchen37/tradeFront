@@ -10,7 +10,7 @@ import { resolveSymbol, searchSymbols } from './symbols';
 
 const configuration: DatafeedConfiguration = {
   supports_time: true,
-  supported_resolutions: ['1', '5', '15', '30', '60', 'D', 'W', 'M'] as ResolutionString[],
+  supported_resolutions: ['1', '5', '15', '30', '60', '360', '4H', 'D', 'W'] as ResolutionString[],
 };
 
 export const datafeed: ChartingLibraryWidgetOptions['datafeed'] = {

@@ -153,7 +153,7 @@ export const theme = createTheme({
       styleOverrides: {
         paper: {
           backgroundImage: 'none',
-          borderRadius: 16,
+          // borderRadius: 16,
         },
       },
       defaultProps: {

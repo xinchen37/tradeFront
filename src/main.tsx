@@ -11,6 +11,7 @@ import '@/prototypes/number';
 import '@/theme/global.css';
 
 import App from './App';
+import './lib/ws/market-data';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

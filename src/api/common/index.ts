@@ -67,7 +67,7 @@ export const commonPerpSymbolInfo = (params: CommonPerpSymbolSettingResponse) =>
 
  */
 export const commonPerpSymbolRecommendList = () => {
-  return http.get<CommonPerpSymbolRecommendResponse>(`${prefix}/pub/perp-symbol/recommend-list`);
+  return http.get<CommonPerpSymbolRecommendResponse[]>(`${prefix}/pub/perp-symbol/recommend-list`);
 };
 
 /**
@@ -94,7 +94,7 @@ export const commonSymbolRemove = (data: CommonPerpSymbolSettingRequest) => {
  * @description 查询用户自选交易对列表
  */
 export const commonSymbolList = () => {
-  return http.post<CommonPerpSymbolSettingRequest[]>(`${prefix}/pri/user/favorite/symbol-list`);
+  return http.post<CommonPerpSymbolSettingResponse[]>(`${prefix}/pri/user/favorite/symbol-list`);
 };
 
 /**
