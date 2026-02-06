@@ -1,10 +1,18 @@
 import { Box, Typography } from '@mui/material';
 
-const MarginOverview = () => {
+type Props = {
+  isLogin: boolean;
+};
+const MarginOverview = ({ isLogin }: Props) => {
+  const isPosition = true;
   return (
     <Box className="flex flex-col gap-y-4">
       <Box className="flex justify-between">
-        <Typography variant="button">USD1 Cross</Typography>
+        {isLogin && isPosition ? (
+          <Typography variant="button">USD1 Cross</Typography>
+        ) : (
+          <Typography variant="button">Margin</Typography>
+        )}
       </Box>
       <Box className="flex justify-between">
         <Typography variant="subtitle2" color="textSecondary">

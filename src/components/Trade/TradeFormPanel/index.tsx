@@ -15,7 +15,6 @@ import LeverageButton from './src/Leverage';
 import LimitMarket from './src/LimitMarket';
 import MarginModeButton from './src/MarginModeSwitch';
 import MarginOverview from './src/MarginOverview';
-import MarginSummary from './src/MarginSummary';
 import MarketToolbar from './src/MarketToolbar';
 import OrderSummary from './src/OrderSummary';
 
@@ -195,11 +194,8 @@ export default function TradeFormPanel() {
           amountDecimal={amountDecimal}
         />
         <Divider className="border-[#6666664D]" />
-        <MarginSummary />
 
-        <Divider className="border-[#6666664D]" />
-
-        <MarginOverview />
+        <MarginOverview isLogin={isLogin} />
       </Box>
     </Box>
   );
