@@ -12,17 +12,21 @@ import { useCommon } from '@/stores/common';
 import { usePortfolio } from '@/stores/usePortfolio';
 
 export default function Portfolio() {
-  const { updateUserList, hasNonMainUser } = useCommon();
+  const { updateUserList, userName, hasNonMainUser } = useCommon();
   const { updatePortfolioTotal, updateUserOwnPortfolioInfo } = usePortfolio();
   // 只在组件挂载时执行一次
   useEffect(() => {
     updateUserList();
     updatePortfolioTotal();
-    updateUserOwnPortfolioInfo({
-      userName: '0xc5bb54E65389E0e30E297E1524f4fdc1BD35a899',
-      isMain: true,
-    });
   }, []); // 空依赖数组确保只在挂载时执行
+  useEffect(() => {
+    if (userName) {
+      updateUserOwnPortfolioInfo({
+        userName: userName || '',
+        isMain: true,
+      });
+    }
+  }, [userName]); // 依赖 userName，当其变化时重新执行
 
   return (
     <Box className="mx-auto flex h-full max-w-7xl flex-col gap-y-2 py-2">

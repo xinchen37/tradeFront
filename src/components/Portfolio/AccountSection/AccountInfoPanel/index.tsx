@@ -1,27 +1,47 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Divider from '@mui/material/Divider';
+import Popover from '@mui/material/Popover';
 import Typography from '@mui/material/Typography';
 
+import type { CommonUserListResponse } from '@/api/common/common-dto';
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import { useAccount } from '@/hooks/useAccount';
 import { useCommon } from '@/stores/common';
 import { usePortfolio } from '@/stores/usePortfolio';
 import { limitWords } from '@/utils';
-import { formatNumber } from '@/utils';
+import { Decimal, formatNumber } from '@/utils';
 
 export default function AccountInfoPanel() {
-  // const { connection, isLogin, accountAddress, logout } = useAccount();
   const { accountAddress } = useAccount();
-  const { hasNonMainUser } = useCommon();
-  const { userOwnPortfolioInfo } = usePortfolio();
+  const { hasNonMainUser, userListData } = useCommon();
+  const { userOwnPortfolioInfo, updateUserOwnPortfolioInfo } = usePortfolio();
   const navigate = useNavigate();
-
+  const [toAccount, setToAccount] = useState(accountAddress);
   const changeRouter = () => {
     navigate({ pathname: '/subAccount' }, { replace: true });
   };
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+  const handleClick = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+  const handleSelectSubAccount = async (account: CommonUserListResponse) => {
+    setToAccount(account.name);
+    await updateUserOwnPortfolioInfo({
+      userName: account.name || '',
+      isMain: account.isMain,
+    }); // 调用异步方法
+    handleClose();
+  };
+  const isAddress = (str: string) => /^0x[a-fA-F0-9]{40}$/.test(str);
+
   return (
     <Box className="flex w-[480px] flex-col gap-y-6 p-6">
       <Box className="flex justify-between">
@@ -40,8 +60,9 @@ export default function AccountInfoPanel() {
           </Typography>
         </Box>
         {hasNonMainUser ? (
-          <Button size="small" color="tertiary">
-            {limitWords(accountAddress as string, 6, -4)}
+          <Button size="small" color="tertiary" onClick={(event) => handleClick(event)}>
+            {/* {limitWords(accountAddress as string, 6, -4)} */}
+            {isAddress(toAccount ?? '') ? limitWords(toAccount ?? '', 6, -4) : toAccount}
             <Box className="ml-1 flex h-4 w-4 items-center justify-center">
               <IconChevronOutline />
             </Box>
@@ -52,6 +73,22 @@ export default function AccountInfoPanel() {
           </Button>
         )}
       </Box>
+      <Popover anchorEl={anchorEl} open={open} onClose={handleClose}>
+        <Box className="bg-layer-dark flex flex-col rounded-lg px-4 py-2">
+          {userListData?.map((account) => (
+            <Box
+              key={account.name}
+              className="cursor-pointer py-2 hover:bg-[#333]"
+              onClick={() => {
+                handleSelectSubAccount(account);
+                handleClose(); // 关闭 Popover
+              }}
+            >
+              {isAddress(account.name ?? '') ? limitWords(account.name ?? '', 6, -4) : account.name}
+            </Box>
+          ))}
+        </Box>
+      </Popover>
       <Divider className="border-[#6666664D]" />
       <Box className="flex flex-col gap-y-2">
         <Box className="flex items-center gap-x-1">
@@ -64,11 +101,11 @@ export default function AccountInfoPanel() {
           </Typography>
         </Box>
         <Typography variant="h5" className="font-medium">
-          {formatNumber(userOwnPortfolioInfo?.makerFee ?? '0', {
+          {formatNumber(Decimal.mul(userOwnPortfolioInfo?.makerFee || '0', 100) ?? '0', {
             decimals: 2,
           })}
           % /{' '}
-          {formatNumber(userOwnPortfolioInfo?.takerFee ?? '0', {
+          {formatNumber(Decimal.mul(userOwnPortfolioInfo?.takerFee || '0', 100) ?? '0', {
             decimals: 2,
           })}
           %

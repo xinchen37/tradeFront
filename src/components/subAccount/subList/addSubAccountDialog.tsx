@@ -16,7 +16,9 @@ type Props = DialogProps;
 export default function AddSubAccount({ ...props }: Props) {
   const [inputValue, setInputValue] = useState('');
 
-  const { updateAccountAssetList } = useUserData();
+  const { updateSubAccountBalanceList, subAccountBalanceList } = useUserData();
+  const nonPrimaryUsers = subAccountBalanceList.filter((item) => item.userType !== 1);
+
   const handleChange = (value: string) => {
     setInputValue(value);
   };
@@ -35,7 +37,7 @@ export default function AddSubAccount({ ...props }: Props) {
     try {
       await commonUserSubAdd({ name: inputValue }); // 调用接口
       handleClose();
-      updateAccountAssetList();
+      updateSubAccountBalanceList();
     } catch (error) {
       console.error('Failed to add sub account:', error);
     }
@@ -44,7 +46,9 @@ export default function AddSubAccount({ ...props }: Props) {
     <Dialog {...props}>
       <Box className="flex w-[360px] flex-col items-center gap-y-2 pt-4 pb-4">
         <ClearableTextfield
-          label={<Box className="flex items-center gap-x-2">Sub1's name</Box>}
+          label={
+            <Box className="flex items-center gap-x-2">Sub{nonPrimaryUsers?.length + 1}'s name</Box>
+          }
           fullWidth
           value={inputValue}
           onChange={handleChange}
