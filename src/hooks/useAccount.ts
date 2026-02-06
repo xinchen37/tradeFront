@@ -4,6 +4,7 @@ import { sleep } from 'radash';
 import { useConnection, useDisconnect } from 'wagmi';
 
 import { useUserData } from '@/stores/useUserData';
+import { Decimal } from '@/utils/number';
 
 export const useAccount = () => {
   const disconnect = useDisconnect();
@@ -37,6 +38,9 @@ export const useAccount = () => {
     return !!token && connection.isConnected;
   }, [token, connection]);
 
+  /**
+   * 当前账户可用余额
+   */
   const accountAvbAmount = useMemo(() => {
     return curAccountAsset?.avbAmount;
   }, [curAccountAsset]);
@@ -44,12 +48,37 @@ export const useAccount = () => {
   const accountAddress = useMemo(() => {
     return connection.address;
   }, [connection]);
+
+  /**
+   * 当前账户总盈亏
+   */
+
+  const totalPnl = useMemo(() => {
+    if (!isLogin) return '';
+    return '0';
+  }, [isLogin]);
+
+  /**
+   * 当前账户总权益 可用余额 + 持仓价值 + 冻结金额
+   */
+  const totalEquity = useMemo(() => {
+    if (!isLogin && !!curAccountAsset) return '';
+    const total = Decimal.add(
+      curAccountAsset?.avbAmount || '0',
+      curAccountAsset?.frozenAmount || '0',
+    )
+      .add(totalPnl)
+      .toFixed();
+    return total;
+  }, [isLogin, curAccountAsset, totalPnl]);
   return {
     logout,
     setToken,
     updateAccountAssetList,
     setAccountInfo,
     setUserName,
+    totalPnl,
+    totalEquity,
     marginType,
     lever,
     accountCoinName,

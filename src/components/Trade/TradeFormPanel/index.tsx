@@ -190,7 +190,10 @@ export default function TradeFormPanel() {
       <Divider />
 
       <Box className="mt-4 flex flex-col gap-y-4 px-4">
-        <AccountSummary />
+        <AccountSummary
+          settleCoin={perpSymbolInfo?.settleCoin ?? ''}
+          amountDecimal={amountDecimal}
+        />
         <Divider className="border-[#6666664D]" />
         <MarginSummary />
 
