@@ -13,6 +13,7 @@ import type {
   CommonPerpSymbolResponse,
   CommonPerpSymbolSettingRequest,
   CommonPerpSymbolSettingResponse,
+  CommonPositionTierConfigsRequest,
   CommonSettingModifyRequest,
   CommonSubAddRequest,
   CommonSymbolSettingsResponse,
@@ -210,4 +211,19 @@ export const commonUserChartSet = (data: CommonUserChartSetRequest) => {
  */
 export const commonUserChartSetList = () => {
   return http.get<CommonUserChartSetRequest>(`${prefix}/pri/user/chart-set-list`);
+};
+
+/**
+ * @接口地址 /api/common/pri/user/chart-set-list
+ * @method GET
+ * @description 获取交易对仓位等级配置
+
+ */
+export const commonUserPositionTierConfigs = (params: { symbol: string }) => {
+  return http.get<CommonPositionTierConfigsRequest>(
+    `${prefix}/pub/perp-symbol/position-tier-configs`,
+    {
+      params,
+    },
+  );
 };

@@ -60,7 +60,6 @@ export default function LimitMarket({
   accountAvbAmount,
   marginAmount,
   quantity,
-  tradeFeeRate,
   lever,
   setSizeType,
   setTimeInForce,
@@ -133,7 +132,6 @@ export default function LimitMarket({
           sizeType,
           quantityDecimals,
           amountDecimals,
-          tradeFeeRate,
         });
         setValue('size', qry);
         setSize?.(qry);
@@ -145,23 +143,12 @@ export default function LimitMarket({
           sizeType,
           quantityDecimals,
           amountDecimals,
-          tradeFeeRate,
         });
         setValue('size', amt);
         setSize?.(amt);
       }
     },
-    [
-      accountAvbAmount,
-      quantityDecimals,
-      price,
-      sizeType,
-      setValue,
-      setSize,
-      tradeFeeRate,
-      lever,
-      amountDecimals,
-    ],
+    [accountAvbAmount, quantityDecimals, price, sizeType, setValue, setSize, lever, amountDecimals],
   );
 
   // 输入size计算 保证金可用资产 slider 比例
@@ -171,7 +158,7 @@ export default function LimitMarket({
       const marginAmt = getMarginBySize({
         price,
         size: v,
-        tradeFeeRate,
+
         lever,
         sizeType,
         amountDecimal: amountDecimals,
@@ -184,7 +171,7 @@ export default function LimitMarket({
       const sliderVal = Decimal.div(marginAmt, avbAmt).toNumber();
       setAvbSlider(sliderVal);
     },
-    [price, sizeType, accountAvbAmount, lever, tradeFeeRate, amountDecimals],
+    [price, sizeType, accountAvbAmount, lever, amountDecimals],
   );
 
   // 输入价格计算保证金可用资产 slider 比例
@@ -196,7 +183,7 @@ export default function LimitMarket({
       const marginAmt = getMarginBySize({
         price,
         size: v,
-        tradeFeeRate,
+
         lever,
         sizeType,
         amountDecimal: amountDecimals,
@@ -205,7 +192,7 @@ export default function LimitMarket({
       const sliderVal = Decimal.div(marginAmt, avbAmt).toNumber();
       setAvbSlider(sliderVal);
     },
-    [accountAvbAmount, amountDecimals, lever, price, size, sizeType, tradeFeeRate],
+    [accountAvbAmount, amountDecimals, lever, price, size, sizeType],
   );
 
   // 切换sizeType类型 size 进行换算

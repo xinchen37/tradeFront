@@ -51,10 +51,11 @@ export default function TradeFormPanel() {
     sizeType,
     marginAmount,
     lever,
-    tradeFeeRate,
     quantity,
     symbol,
     perpSymbolInfo,
+    orderLiqPrice,
+    tradeFeeRate,
     setSizeType,
     setIsTPSLChecked,
     handlerOpenOrder,
@@ -155,7 +156,7 @@ export default function TradeFormPanel() {
           sizeType={sizeType}
           marginAmount={marginAmount}
           lever={lever}
-          tradeFeeRate={tradeFeeRate}
+          tradeFeeRate={'0'}
           setIsTPSLChecked={setIsTPSLChecked}
           setPrice={setPrice}
           setTpslTriggerType={setTpslTriggerType}
@@ -176,10 +177,10 @@ export default function TradeFormPanel() {
         <OrderSummary
           max={quantity}
           margin={marginAmount}
-          longLiqPrice={'2222'}
-          shortLiqPrice={'555'}
-          takerFeeRate={'0.003'}
-          markFeeRate={'0.004'}
+          longLiqPrice={orderLiqPrice?.longLiqPrice ?? ''}
+          shortLiqPrice={orderLiqPrice?.shortLiqPrice ?? ''}
+          takerFeeRate={tradeFeeRate?.takerFeeRate ?? ''}
+          markFeeRate={tradeFeeRate?.makerFeeRate ?? ''}
           quantityDecimal={quantityDecimal}
           priceDecimal={priceDecimal}
           amountDecimal={amountDecimal}

@@ -1,3 +1,4 @@
+import { tryit } from 'radash';
 import { create } from 'zustand';
 
 import {
@@ -5,12 +6,14 @@ import {
   commonPerpSymbolList,
   commonPerpSymbolRecommendList,
   commonSymbolList,
+  commonUserPositionTierConfigs,
 } from '@/api/common';
 import type {
   CommonClassifyAllResponse,
   CommonPerpSymbolRecommendResponse,
   CommonPerpSymbolResponse,
   CommonPerpSymbolSettingResponse,
+  CommonPositionTierConfigsRequest,
 } from '@/api/common/common-dto';
 
 interface PerpSymbolStore {
@@ -46,6 +49,12 @@ interface PerpSymbolStore {
    * @description 更新推荐的交易对
    */
   updateRecommendSymbolList(): Promise<void>;
+
+  /**
+   * @description 获取交易对仓位等级配置
+   */
+  positionTierConfigs: CommonPositionTierConfigsRequest | null;
+  updatePositionTierConfigs: (params: { symbol: string }) => Promise<void>;
 }
 /**
  * @description 交易对 store
@@ -55,6 +64,7 @@ export const usePerpSymbol = create<PerpSymbolStore>()((set) => ({
   list: [],
   userFavoriteSymbolList: [],
   recommendSymbolList: [],
+  positionTierConfigs: null,
   async updateClassify() {
     try {
       const { data: classifyAll } = await commonClassifyAll();
@@ -86,5 +96,10 @@ export const usePerpSymbol = create<PerpSymbolStore>()((set) => ({
     } catch (error) {
       console.log('error:', error);
     }
+  },
+  async updatePositionTierConfigs(params: { symbol: string }) {
+    const [err, res] = await tryit(commonUserPositionTierConfigs)(params);
+    if (err) return;
+    set({ positionTierConfigs: res.data });
   },
 }));

@@ -1,11 +1,12 @@
 import { useMemo } from 'react';
 import { useParams } from 'react-router';
 
+import { MMR } from '@/common/trade';
 import { usePerpSymbol } from '@/stores/usePerpSymbol';
 
 const decimals = 4;
 export const useTradePerpSymbol = () => {
-  const { list } = usePerpSymbol();
+  const { list, positionTierConfigs } = usePerpSymbol();
   const { symbol: perpSymbol } = useParams();
 
   /**
@@ -31,11 +32,20 @@ export const useTradePerpSymbol = () => {
     return perpSymbolInfo?.priceDecimal ?? decimals;
   }, [perpSymbolInfo]);
 
+  /**
+   *  description 当前合约 维持保证金率
+   */
+
+  const holdMarginRate = useMemo(() => {
+    return positionTierConfigs?.holdMarginRate ?? MMR;
+  }, [positionTierConfigs?.holdMarginRate]);
+
   return {
     perpSymbolInfo,
     symbol,
     amountDecimal,
     priceDecimal,
     quantityDecimal,
+    holdMarginRate,
   };
 };

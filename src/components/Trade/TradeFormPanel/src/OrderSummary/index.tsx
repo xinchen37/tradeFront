@@ -1,7 +1,7 @@
 import { Box, Typography } from '@mui/material';
 
 import DisplayValue from '@/components/DisplayValue';
-import { formatNumber } from '@/utils/number';
+import { Decimal, formatNumber } from '@/utils/number';
 
 type Props = {
   margin: string;
@@ -77,9 +77,13 @@ const OrderSummary = ({
           Fee Rate
         </Typography>
         <Box className="flex gap-x-1">
-          <DisplayValue value={takerFeeRate}>{takerFeeRate}</DisplayValue>
+          <DisplayValue
+            value={takerFeeRate}
+          >{`${Decimal.mul(takerFeeRate ?? 0, 100).toFixed()}%`}</DisplayValue>
           <Typography variant="subtitle2">/</Typography>
-          <DisplayValue value={takerFeeRate}>{markFeeRate}</DisplayValue>
+          <DisplayValue
+            value={takerFeeRate}
+          >{`${Decimal.mul(markFeeRate ?? 0, 100).toFixed()}%`}</DisplayValue>
         </Box>
       </Box>
     </Box>

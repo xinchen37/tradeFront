@@ -175,3 +175,12 @@ export interface CommonUserChartSetRequest {
   klineOrdersSwitch?: boolean; //	k线订单展示开关
   klineFillsSwitch?: boolean; //	k线成交展示开关
 }
+
+export interface CommonPositionTierConfigsRequest {
+  symbol: string; //	交易对
+  tierLevel: string; //	等级
+  lowerLimit: number; //	额度范围下限
+  upperLimit: number; // 额度范围上限
+  maxPosLevel: number; //	最大可开杠杆
+  holdMarginRate: number; // 维持保证金率
+}
