@@ -1,3 +1,5 @@
+import type { MarginType } from '@/types/common';
+
 export interface OrderOpenCheckRequest {
   /**
    * @description 交易对
@@ -78,7 +80,7 @@ export interface OrderOpenRequest {
   /**
    * @description 保证金模式：1-全仓、2-逐仓
    */
-  marginType: 1 | 2;
+  marginType: MarginType; //1 | 2;
   /**
    * @description 价格，限价需要
    */
@@ -118,7 +120,7 @@ export interface OrderOpenRequest {
   /**
    * @description client来源
    */
-  // clientFrom: number;
+  clientFrom: number;
   /**
    * @description 客户端订单ID
    */
