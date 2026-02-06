@@ -54,6 +54,7 @@ export default function TradeFormPanel() {
     tradeFeeRate,
     quantity,
     symbol,
+    perpSymbolInfo,
     setSizeType,
     setIsTPSLChecked,
     handlerOpenOrder,
@@ -122,7 +123,11 @@ export default function TradeFormPanel() {
         <Box className="mt-4 flex flex-col gap-y-4">
           <Box className="flex justify-stretch gap-x-2">
             <MarginModeButton symbol={symbol} />
-            <LeverageButton />
+            <LeverageButton
+              symbol={symbol}
+              settleCoin={perpSymbolInfo?.settleCoin}
+              positionValue={'0'}
+            />
             <Button color="tertiary" size="small" className="flex-1">
               One-way
             </Button>
