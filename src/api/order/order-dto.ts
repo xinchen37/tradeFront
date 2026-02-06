@@ -54,6 +54,11 @@ export interface OrderOpenCheckRequest {
    * @description 有效期：GTC、IOC、FOK
    */
   timeInForce: string;
+
+  /**
+   * @description client来源
+   */
+  // clientFrom?: number;
 }
 
 export interface OrderOpenRequest {
