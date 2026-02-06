@@ -33,6 +33,6 @@ const ToggleMap = {
   '1WEEK': 'W',
 };
 
-export const toggleResolution = (key: keyof typeof ToggleMap) => {
-  return ToggleMap[key];
+export const toggleResolution = (key: string) => {
+  return ToggleMap[key as keyof typeof ToggleMap];
 };

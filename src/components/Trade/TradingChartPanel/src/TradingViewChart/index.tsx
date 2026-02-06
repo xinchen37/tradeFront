@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import Box from '@mui/material/Box';
@@ -11,9 +11,14 @@ import {
 } from 'charting_library';
 
 import { datafeed } from '@/lib/tradingview/datafeed';
+import { marketDataService } from '@/lib/ws/market-data';
 import { theme } from '@/theme/mui-theme';
+import { toggleResolution } from '@/utils';
 
 import genCustomCssUrl from './genCustomCss';
+
+const DefaultSymbol = import.meta.env.SOJU_APP_API_DEFAULT_TRADE_PAIR;
+const DefaultInterval = '1D' as ResolutionString;
 
 function Trade() {
   const { symbol } = useParams();
@@ -25,14 +30,23 @@ function Trade() {
 
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {}, []);
+  const subMarketData = useCallback(
+    (interval: ResolutionString) => {
+      marketDataService.subscribe({
+        symbol: symbol!,
+        period: toggleResolution(interval),
+        topics: ['allTickers', 'kline', 'markPrice', 'orderDepth', 'ticker24h', 'tradeDeals'],
+      });
+    },
+    [symbol],
+  );
 
   useEffect(() => {
     const custom_css_url = genCustomCssUrl(theme);
     const widgetOptions: ChartingLibraryWidgetOptions = {
-      symbol: symbol ?? 'BTC-USD1',
+      symbol: symbol ?? DefaultSymbol,
       datafeed,
-      interval: '1D' as ResolutionString,
+      interval: DefaultInterval,
       container: chartContainerRef.current!,
       library_path: '/charting_library_v29_1_0/charting_library/',
       theme: 'dark',
@@ -100,11 +114,24 @@ function Trade() {
     };
 
     const tvWidget = new widget(widgetOptions);
+
+    tvWidget.onChartReady(() => {
+      const chart = tvWidget.activeChart();
+
+      chart.onIntervalChanged().subscribe(null, (interval) => {
+        // console.log('interval:', interval);
+        subMarketData(interval);
+      });
+    });
     return () => {
-      tvWidget.remove();
+      tvWidget?.remove();
       URL.revokeObjectURL(custom_css_url);
     };
   });
+
+  useEffect(() => {
+    subMarketData(DefaultInterval);
+  }, []);
 
   return <Box ref={chartContainerRef} className="h-full w-full" />;
 }
