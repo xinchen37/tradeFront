@@ -29,8 +29,8 @@ export type TpSlType = 'tp' | 'sl';
 
 // 保证金模式 1: 全仓 2: 逐仓
 export const MARGIN_TYPE = {
-  iso: 2,
-  cross: 1,
+  iso: 1,
+  cross: 2,
 };
 
 // 维持保证金率
