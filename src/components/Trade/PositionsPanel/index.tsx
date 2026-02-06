@@ -1,12 +1,33 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
+import { useAccount } from '@/hooks';
+import { useTradeRecord } from '@/stores/useTradeRecord';
+
+import OpenOrderTable from './src/OpenOrderTable';
 import PositionsTable from './src/PositionsTable';
 
+const pageNo = 1;
+const pageSize = 100;
+
+const pages = { pageSize, pageNo };
+
 export default function PositionsPanel() {
+  const { isLogin } = useAccount();
+  const { updatePositions, updateOpenOrders, reset } = useTradeRecord();
+
+  const handleRecord = useCallback(async () => {
+    await Promise.all([
+      updatePositions({
+        ...pages,
+      }),
+      updateOpenOrders({ limitSize: 50, previousId: '' }),
+    ]);
+  }, [updatePositions, updateOpenOrders]);
+
   const TabList = {
     Positions: 0,
     'open Orders': 1,
@@ -18,6 +39,14 @@ export default function PositionsPanel() {
   } as const;
 
   const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof TabList>>(TabList['Positions']);
+
+  useEffect(() => {
+    if (isLogin) {
+      handleRecord();
+    } else {
+      reset();
+    }
+  }, [isLogin, handleRecord, reset]);
   return (
     <Box>
       <Tabs value={curTabIndex} onChange={(_, v) => setCurTabIndex(v)}>
@@ -26,7 +55,7 @@ export default function PositionsPanel() {
         ))}
       </Tabs>
       {curTabIndex === TabList['Positions'] ? <PositionsTable /> : null}
-      {curTabIndex === TabList['open Orders'] ? <PositionsTable /> : null}
+      {curTabIndex === TabList['open Orders'] ? <OpenOrderTable /> : null}
       {curTabIndex === TabList['Order History'] ? <PositionsTable /> : null}
     </Box>
   );

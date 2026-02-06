@@ -97,6 +97,8 @@ type TradeRecord = {
   fundingHistory: PositionFundingsResponse['records'];
 
   updateFundingHistory: (params: PositionFundingsRequest) => Promise<void>;
+
+  reset: () => void;
 };
 
 export const useTradeRecord = create<TradeRecord>((set) => ({
@@ -158,5 +160,14 @@ export const useTradeRecord = create<TradeRecord>((set) => ({
     const [err, res] = await tryit(positionFundings)(params);
     if (err) return;
     set({ fundingHistory: res.data.records });
+  },
+  reset: () => {
+    set({
+      orderHistory: [],
+      orderTradeHistory: [],
+      realizedPnlList: [],
+      transactionHistory: [],
+      fundingHistory: [],
+    });
   },
 }));

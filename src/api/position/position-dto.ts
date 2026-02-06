@@ -1,8 +1,8 @@
 export interface PosPositionRequest {
   symbol?: string; //	否	合约交易对标识
-  pageSize?: string; //	否	每页数量，默认 10
+  pageSize?: number; //	否	每页数量，默认 10
   // userId: string; //	是	用户ID
-  pageNo?: string; //	否	页码，默认 1
+  pageNo?: number; //	否	页码，默认 1
 }
 
 export interface PosPositionResponse {
