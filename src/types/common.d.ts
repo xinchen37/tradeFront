@@ -52,3 +52,10 @@ export interface OpenOrderProps {
   setTpTriggerPrice?: (v: string) => void;
   setSlTriggerPrice?: (v: string) => void;
 }
+
+export type PageCommon = {
+  total: number;
+  pageSize: number;
+  pageNo: number;
+  records: T[];
+};

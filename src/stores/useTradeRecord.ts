@@ -1,38 +1,162 @@
-// import { create } from 'zustand';
+import { tryit } from 'radash';
+import { create } from 'zustand';
 
-// const pageNo = 1
+import { bizTransferList } from '@/api/biz';
+import type { BizTransferListRequest, BizTransferListResponse } from '@/api/biz/biz-dto';
+// 假设 tryit 是一个工具函数
 
-// const pageSize = 100
+import { orderActiveOrderList, orderOrderHistory, orderTradeHistory } from '@/api/order';
+import type {
+  OrderActiveOrderListRequest,
+  orderActiveOrderListResponse,
+  orderHistoryRequest,
+  orderHistoryResponse,
+  orderTradeHistoryRequest,
+  orderTradeHistoryResponse,
+} from '@/api/order/order-dto';
+import { getPosition, positionFundings, positionSelectProfitRecordList } from '@/api/position';
+import type {
+  PosPositionRequest,
+  PosPositionResponse,
+  PositionFundingsRequest,
+  PositionFundingsResponse,
+  PositionSelectProfitRecordRequest,
+  PositionSelectProfitRecordResponse,
+} from '@/api/position/position-dto';
 
-// type TradeRecord = {
-//   /**
-//    * @description 用户仓位列表
-//    */
-//   positions: TradeRecordItem[];
+// const pageNo = 1;
+// const pageSize = 100;
 
-//   /**
-//    * @description 更新仓位列表
-//    */
+type TradeRecord = {
+  /**
+   * @description 用户仓位列表
+   */
+  activePositions: PosPositionResponse[];
 
-//   updatePositions: (positions: TradeRecordItem[]) => Promise<void>;
+  /**
+   * @description 更新仓位列表
+   */
+  updatePositions: (params: PosPositionRequest) => Promise<void>;
 
-//   /**
-//    * @description 仓位总数
-//   */
-//   totalPost: number;
+  /**
+   * @description 仓位总数
+   */
+  totalPost: number;
 
-//   setTotalPost: (totalPost: number) => void;
+  /**
+   * @description 设置仓位总数
+   */
+  setTotalPost: (totalPost: number) => void;
 
-//   /***
-//     * @description 开仓列表
-//   */
-//   openOrders: TradeRecordItem[];
+  /**
+   * @description 当前订单列表
+   */
+  activeOrders: orderActiveOrderListResponse[];
 
-//   updateOpenOrders: (openOrders: TradeRecordItem[]) => Promise<void>;
+  /**
+   * @description 更新当前订单列表
+   */
+  updateOpenOrders: (openOrders: OrderActiveOrderListRequest) => Promise<void>;
 
-//   /**
-//    * @description
-//    */
+  /**
+   * @description 历史订单
+   */
+  orderHistory: orderHistoryResponse[];
 
-// };
-// export const useTradeRecord = create<TradeRecord>();
+  /**
+   * @description 更新历史订单
+   */
+  updateOrderHistory: (orderHistory: orderHistoryRequest) => Promise<void>;
+
+  /**
+   * @description 订单交易历史
+   */
+  orderTradeHistory: orderTradeHistoryResponse[];
+
+  updateOrderTradeHistory: (tradeHistory: orderTradeHistoryRequest) => Promise<void>;
+
+  /**
+   * @description 实现盈亏列表
+   */
+
+  realizedPnlList: PositionSelectProfitRecordResponse['records'];
+
+  updateRealizedPnlList: (params: PositionSelectProfitRecordRequest) => Promise<void>;
+
+  /**
+   * @description 资金划转记录
+   */
+
+  transactionHistory: BizTransferListResponse['records'];
+
+  updateTransactionHistory: (params: BizTransferListRequest) => Promise<void>;
+
+  /**
+   * @description 资费记录列
+   */
+  fundingHistory: PositionFundingsResponse['records'];
+
+  updateFundingHistory: (params: PositionFundingsRequest) => Promise<void>;
+};
+
+export const useTradeRecord = create<TradeRecord>((set) => ({
+  // 初始状态
+  activePositions: [],
+  totalPost: 0,
+  activeOrders: [],
+  orderHistory: [],
+  orderTradeHistory: [],
+  realizedPnlList: [],
+  transactionHistory: [],
+  fundingHistory: [],
+
+  // 更新仓位列表
+  updatePositions: async (params: PosPositionRequest) => {
+    const [err, res] = await tryit(getPosition)(params);
+    if (err) return;
+    const len = res.data.length;
+    set({ activePositions: res.data, totalPost: len });
+  },
+
+  // 设置仓位总数
+  setTotalPost: (totalPost: number) => {
+    set({ totalPost });
+  },
+
+  // 更新当前订单列表
+  updateOpenOrders: async (openOrders: OrderActiveOrderListRequest) => {
+    const [err, res] = await tryit(orderActiveOrderList)(openOrders);
+    if (err) return;
+    set({ activeOrders: res.data });
+  },
+
+  updateOrderHistory: async (orderHistory: orderHistoryRequest) => {
+    const [err, res] = await tryit(orderOrderHistory)(orderHistory);
+    if (err) return;
+    set({ orderHistory: res.data });
+  },
+
+  updateOrderTradeHistory: async (tradeHistory: orderTradeHistoryRequest) => {
+    const [err, res] = await tryit(orderTradeHistory)(tradeHistory);
+    if (err) return;
+    set({ orderTradeHistory: res.data });
+  },
+
+  updateRealizedPnlList: async (realizedPnlList: PositionSelectProfitRecordRequest) => {
+    const [err, res] = await tryit(positionSelectProfitRecordList)(realizedPnlList);
+    if (err) return;
+    set({ realizedPnlList: res.data.records });
+  },
+
+  updateTransactionHistory: async (params: BizTransferListRequest) => {
+    const [err, res] = await tryit(bizTransferList)(params);
+    if (err) return;
+    set({ transactionHistory: res.data.records });
+  },
+
+  updateFundingHistory: async (params: PositionFundingsRequest) => {
+    const [err, res] = await tryit(positionFundings)(params);
+    if (err) return;
+    set({ fundingHistory: res.data.records });
+  },
+}));
