@@ -238,14 +238,14 @@ export default function LimitMarket({
    * Submit open order
    */
   const submitOpenOrder = useCallback(
-    async ({ side }: { side: 'long' | 'short' }) => {
+    async ({ side, isOrderConfirm }: { side: 'long' | 'short'; isOrderConfirm?: boolean }) => {
       if (!(await trigger('price', { shouldFocus: true }))) return;
       if (!(await trigger('size', { shouldFocus: true }))) return;
 
       setSide(side);
 
       // 是否需要确认订单窗口
-      if (!orderNoConfirmed) {
+      if (!orderNoConfirmed && !isOrderConfirm) {
         setOpenOrderConfirmDialog(true);
         return;
       }
@@ -602,7 +602,7 @@ export default function LimitMarket({
         takeProfit={'222'}
         stopLoss={'333'}
         marginAmt={marginAmount}
-        handelOpenOrder={() => submitOpenOrder({ side })}
+        handelOpenOrder={() => submitOpenOrder({ side, isOrderConfirm: true })}
         onClose={() => setOpenOrderConfirmDialog(false)}
         onFinish={() => setOpenOrderConfirmDialog(false)}
       />
