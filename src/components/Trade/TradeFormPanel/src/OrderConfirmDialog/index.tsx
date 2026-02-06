@@ -51,7 +51,7 @@ export default function OrderConfirmDialog({
   const isLong = useMemo(() => side === 'long', [side]);
 
   const orderValue = useMemo(() => {
-    const amt = Decimal.mul(size, price).toFixed();
+    const amt = Decimal.mul(size || '0', price || '0').toFixed();
     return amt;
   }, [price, size]);
 
