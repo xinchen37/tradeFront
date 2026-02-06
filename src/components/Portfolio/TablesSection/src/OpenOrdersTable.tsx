@@ -4,7 +4,8 @@ import TableBody from '@mui/material/TableBody';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
-import Typography from '@mui/material/Typography';
+
+// import Typography from '@mui/material/Typography';
 
 import IconUSD1 from '@/assets/icons/icon-usd1.png';
 import { DepositBtn, WithdrawalBtn } from '@/components/DepositWithdrawalDialog/Button';
@@ -17,39 +18,38 @@ export default function OpenOrderTable() {
         <Table stickyHeader>
           <TableHead>
             <TableRow>
-              <StyleThCell width={'20%'}>Coin</StyleThCell>
-              <StyleThCell width={'20%'}>Total Balance</StyleThCell>
-              <StyleThCell width={'20%'}>Available Balance</StyleThCell>
-              <StyleThCell width={'20%'}>PNL</StyleThCell>
-              <StyleThCell width={'20%'} align="right">
-                Actions
-              </StyleThCell>
+              <StyleThCell>Time</StyleThCell>
+              <StyleThCell>Coin</StyleThCell>
+              <StyleThCell>Type</StyleThCell>
+              <StyleThCell>Filled/Size</StyleThCell>
+              <StyleThCell>Price</StyleThCell>
+              <StyleThCell>Trigger Conditions</StyleThCell>
+              <StyleThCell>Reduce Only</StyleThCell>
+              <StyleThCell>Post Only</StyleThCell>
+              <StyleThCell>TP/SL</StyleThCell>
+              <StyleThCell align="right">Actions</StyleThCell>
             </TableRow>
           </TableHead>
           <TableBody>
             <TableRow>
+              <StyleTbCell>2021-11-22 13:00:45</StyleTbCell>
               <StyleTbCell>
                 <Box className="flex gap-x-2">
                   <Box component={'img'} src={IconUSD1} className="h-4 w-4" />
                   USD1
                 </Box>
               </StyleTbCell>
-              <StyleTbCell>100,000</StyleTbCell>
-              <StyleTbCell>233,251.00</StyleTbCell>
-              <StyleTbCell>
-                <Typography color="long" className="font-medium" variant="subtitle2">
-                  +$116,018.0(2%)
-                </Typography>
-              </StyleTbCell>
+              <StyleTbCell>Limit</StyleTbCell>
+              <StyleTbCell>0.00 SOL 10.10 SOL</StyleTbCell>
+
+              <StyleTbCell>198.15</StyleTbCell>
+              <StyleTbCell>-</StyleTbCell>
+              <StyleTbCell>Yes</StyleTbCell>
+              <StyleTbCell>No</StyleTbCell>
+              <StyleTbCell>210.00 178.00</StyleTbCell>
               <StyleTbCell>
                 <Box className="flex justify-end gap-x-2">
-                  {/* <Button size="small" color="secondary">
-                    Deposit
-                  </Button> */}
                   <DepositBtn />
-                  {/* <Button size="small" color="tertiary">
-                    withdraw
-                  </Button> */}
                   <WithdrawalBtn />
                 </Box>
               </StyleTbCell>
