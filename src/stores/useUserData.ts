@@ -16,7 +16,10 @@ import type {
   CommonUserListResponse,
 } from '@/api/common/common-dto';
 import { COIN, USER_ACCOUNT_TYPE } from '@/common/config';
+import { MARGIN_TYPE } from '@/common/trade';
 import type { MarginType } from '@/types/common';
+
+// import { usePerpSymbol } from '@/stores/usePerpSymbol'
 
 interface UserData {
   token: string | null;
@@ -85,7 +88,7 @@ export const useUserData = create<UserData>()(
       accountInfo: null,
       curAccountAsset: null,
       userSymbolSettings: null,
-      marginType: 1,
+      marginType: MARGIN_TYPE.iso as MarginType,
       lever: 10,
       accountAssetList: [],
       userList: [],
@@ -140,8 +143,8 @@ export const useUserData = create<UserData>()(
         if (err) return;
         set({
           userSymbolSettings: res.data,
-          marginType: res.data.marginType as MarginType,
-          lever: res.data.lever,
+          marginType: res.data.marginType || MARGIN_TYPE.iso,
+          lever: res.data.lever ?? 10,
         });
       },
 
