@@ -12,17 +12,7 @@ import { useInitialize } from '@/hooks/useInitialize';
 import { router } from '@/router.tsx';
 import { theme } from '@/theme/mui-theme';
 
-// import CssBaseline from '@mui/material/CssBaseline';
-// import ScopedCssBaseline from '@mui/material/ScopedCssBaseline';
-import { marketDataService } from './lib/ws/market-data';
-
 const queryClient = new QueryClient();
-
-marketDataService.init();
-
-marketDataService.mqttClient.subscribe(['pub/market-data/markPrice/BTC-USD1'], (message) => {
-  console.log('message mqttClient mqttClient mqttClient', message);
-});
 
 export default function App() {
   const { initialize } = useInitialize();

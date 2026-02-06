@@ -11,3 +11,28 @@ export const limitWords = (str: string, start = 10, end = -5) => {
   const nextText = str.slice(end);
   return `${preText}...${nextText}`;
 };
+
+const ToggleMap = {
+  // TV to server
+  '1': '1MIN',
+  '5': '5MIN',
+  '15': '15MIN',
+  '30': '30MIN',
+  '60': '1HOUR',
+  '360': '4HOUR',
+  D: '1DAY',
+  W: '1WEEK',
+  // server to TV
+  '1MIN': '1',
+  '5MIN': '5',
+  '15MIN': '15',
+  '30MIN': '30',
+  '1HOUR': '60',
+  '4HOUR': '360',
+  '1DAY': 'D',
+  '1WEEK': 'W',
+};
+
+export const toggleResolution = (key: keyof typeof ToggleMap) => {
+  return ToggleMap[key];
+};

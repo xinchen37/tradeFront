@@ -1,6 +1,14 @@
 export const mqttUserName = 'pub-quote';
 export const mqttPassword = 'pub-quote';
 
+export type TopicType =
+  | 'kline'
+  | 'tradeDeals'
+  | 'orderDepth'
+  | 'ticker24h'
+  | 'allTickers'
+  | 'markPrice';
+
 const pubPath = 'pub/market-data';
 
 export const topicPath = {
@@ -21,4 +29,21 @@ export const topicPath = {
 
   // 当前标记价格
   markPrice: `${pubPath}/markPrice`,
+};
+
+export const topicBuilders: Record<
+  TopicType,
+  (params: { symbol: string; period?: string }) => string
+> = {
+  kline: ({ symbol, period }) => `${topicPath.kline}/${symbol}/${period}`,
+
+  tradeDeals: ({ symbol }) => `${topicPath.tradeDeals}/${symbol}`,
+
+  orderDepth: ({ symbol }) => `${topicPath.orderDepth}/${symbol}`,
+
+  ticker24h: ({ symbol }) => `${topicPath.data24HTicker}/${symbol}`,
+
+  allTickers: () => `${topicPath.allTickers}`,
+
+  markPrice: ({ symbol }) => `${topicPath.markPrice}/${symbol}`,
 };

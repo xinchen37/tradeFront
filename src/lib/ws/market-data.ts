@@ -1,26 +1,49 @@
 import mqtt, { MqttClient } from 'mqtt';
 import pako from 'pako';
-import { Subject } from 'rxjs';
+import { Subject, map } from 'rxjs';
 
-import { mqttPassword, mqttUserName, topicPath } from '@/common/mqtt';
+import {
+  type TopicType,
+  mqttPassword,
+  mqttUserName,
+  topicBuilders,
+  topicPath,
+} from '@/common/mqtt';
 
-interface ChatMessage {
-  type: 'message' | 'join' | 'leave' | 'error';
-  user: string;
-  content: string;
-  timestamp: Date;
-}
-
-// type RES = unknown
+import type {
+  AllTickersData,
+  DepthData,
+  KlineData,
+  MarkPriceData,
+  TradeDealData,
+  ticker24hData,
+} from './market-data-dto';
 
 class MarketDataService {
   private static brokerUrl = `ws://172.30.26.174:58083/mqtt`;
 
-  private destroy$ = new Subject<void>();
+  // private destroy$ = new Subject<void>();
 
-  public messages$ = new Subject<ChatMessage>();
+  // 私有化 Subject
+  private orderDepthSub$ = new Subject<DepthData>();
+  private klineSub$ = new Subject<KlineData>();
+  private ticker24hSub$ = new Subject<ticker24hData>();
+  private tradeDealSub$ = new Subject<TradeDealData[]>();
+  private allTickersSub$ = new Subject<AllTickersData>();
+  private markPriceSub$ = new Subject<MarkPriceData>();
 
-  public mqttClient: MqttClient;
+  // 暴露 Observable 进行订阅
+  public orderDepth$ = this.orderDepthSub$.asObservable();
+  public kline$ = this.klineSub$.asObservable();
+  public ticker24h$ = this.ticker24hSub$.asObservable();
+  public tradeDeal$ = this.tradeDealSub$.asObservable();
+  public allTickers$ = this.allTickersSub$.asObservable();
+  public markPrice$ = this.markPriceSub$.asObservable();
+  // 通过管道取第一个
+  public latestTradeDeal$ = this.tradeDealSub$.asObservable().pipe(map((data) => data[0]));
+
+  private mqttClient: MqttClient;
+  private latestTopics: string[] = [];
 
   constructor() {
     this.mqttClient = mqtt.connect(MarketDataService.brokerUrl, {
@@ -31,15 +54,15 @@ class MarketDataService {
       password: mqttPassword,
       reconnectPeriod: 3000,
     });
+    this.init();
   }
 
-  init() {
+  private init() {
     this.mqttClient.on('message', (topic, payload) => {
       const result = JSON.parse(pako.inflate(payload, { to: 'string' }));
-
       if (result.code === 200 && result.data) {
         const data = result.data;
-        console.log('data', data);
+
         const topicUrls = {
           data24HTicker: topic.includes(topicPath.data24HTicker) ? topic : '',
           orderDepth: topic.includes(topicPath.orderDepth) ? topic : '',
@@ -51,23 +74,62 @@ class MarketDataService {
 
         switch (topic) {
           case topicUrls.data24HTicker:
+            this.ticker24hSub$.next(data);
             break;
           case topicUrls.orderDepth:
+            this.orderDepthSub$.next(data);
             break;
           case topicUrls.kline:
+            this.klineSub$.next(data);
             break;
           case topicUrls.tradeDeals:
+            // console.log('data:', data);
+            this.tradeDealSub$.next(data);
+            break;
+          case topicUrls.markPrice:
+            this.markPriceSub$.next(data);
+            break;
+          case topicUrls.allTickers:
+            this.allTickersSub$.next(data);
             break;
         }
       }
-      // console.log(payload.toString());
     });
   }
 
-  // 关闭连接
-  disconnect(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
+  public subscribe({
+    symbol,
+    period,
+    topics,
+  }: {
+    symbol: string;
+    period?: string;
+    topics: TopicType[];
+  }) {
+    const mqttTopics = topics.map((type) => {
+      const builder = topicBuilders[type];
+      if (!builder) {
+        throw new Error(`未知 topic 类型: ${type}`);
+      }
+
+      return builder({ symbol, period });
+    });
+    this.unsubscribe();
+    this.latestTopics = mqttTopics;
+    this.mqttClient.subscribe(mqttTopics, (message) => {
+      console.log('connect mqtt message:', message);
+    });
+  }
+
+  public unsubscribe() {
+    if (this.latestTopics.length) {
+      this.mqttClient.unsubscribe(this.latestTopics);
+      this.latestTopics = [];
+    }
+  }
+
+  public disconnect(): void {
+    this.unsubscribe();
   }
 }
 

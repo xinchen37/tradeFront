@@ -10,11 +10,9 @@ const getBars: IDatafeedChartApi['getBars'] = (
   onResult,
   onError,
 ) => {
-  console.log('symbolInfo:', symbolInfo);
-  console.log('resolution:', resolution);
-
   (async () => {
     const { to } = periodParams;
+
     try {
       const { data } = await markKline({
         period: resolution,

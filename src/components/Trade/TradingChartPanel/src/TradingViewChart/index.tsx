@@ -25,12 +25,14 @@ function Trade() {
 
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {}, []);
+
   useEffect(() => {
     const custom_css_url = genCustomCssUrl(theme);
     const widgetOptions: ChartingLibraryWidgetOptions = {
       symbol: symbol ?? 'BTC-USD1',
       datafeed,
-      interval: 'D' as ResolutionString,
+      interval: '1D' as ResolutionString,
       container: chartContainerRef.current!,
       library_path: '/charting_library_v29_1_0/charting_library/',
       theme: 'dark',
@@ -98,7 +100,6 @@ function Trade() {
     };
 
     const tvWidget = new widget(widgetOptions);
-
     return () => {
       tvWidget.remove();
       URL.revokeObjectURL(custom_css_url);
