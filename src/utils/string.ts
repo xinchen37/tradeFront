@@ -20,8 +20,8 @@ const ToggleMap = {
   '30': '30MIN',
   '60': '1HOUR',
   '360': '4HOUR',
-  D: '1DAY',
-  W: '1WEEK',
+  '1D': '1DAY',
+  '1W': '1WEEK',
   // server to TV
   '1MIN': '1',
   '5MIN': '5',
