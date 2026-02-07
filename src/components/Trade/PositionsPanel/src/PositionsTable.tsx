@@ -14,6 +14,8 @@ import { MARGIN_TYPE } from '@/common/trade';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 
+import { CancelAllPositionsBtn } from './CloseCancel/CloseAllPositions';
+
 export default function PositionsTable() {
   const { activePositions } = useTradeRecord();
   return (
@@ -43,9 +45,7 @@ export default function PositionsTable() {
                 TP/SL
               </StyleThCell>
               <StyleThCell align="right">
-                <Button color="tertiary" size="small" className="text-text-primary">
-                  Close All
-                </Button>
+                <CancelAllPositionsBtn />
               </StyleThCell>
             </TableRow>
           </TableHead>
