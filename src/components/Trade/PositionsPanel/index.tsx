@@ -4,11 +4,16 @@ import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
+import OrderHistoryTable from '@/components/Trade/PositionsPanel/src/OrderHistoryTable.tsx';
 import { useAccount } from '@/hooks';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 
+import ClosePLTable from './src/ClosePLTable';
+import FundingHistoryTable from './src/FundingHistoryTable';
 import OpenOrderTable from './src/OpenOrderTable';
 import PositionsTable from './src/PositionsTable';
+import TradeHistoryTable from './src/TradeHistoryTable';
+import TransactionHistoryTable from './src/TransactionHistoryTable';
 
 const pageNo = 1;
 const pageSize = 100;
@@ -56,7 +61,11 @@ export default function PositionsPanel() {
       </Tabs>
       {curTabIndex === TabList['Positions'] ? <PositionsTable /> : null}
       {curTabIndex === TabList['open Orders'] ? <OpenOrderTable /> : null}
-      {curTabIndex === TabList['Order History'] ? <PositionsTable /> : null}
+      {curTabIndex === TabList['Order History'] ? <OrderHistoryTable /> : null}
+      {curTabIndex === TabList['Trade History'] ? <TradeHistoryTable /> : null}
+      {curTabIndex === TabList['Closed P&L'] ? <ClosePLTable /> : null}
+      {curTabIndex === TabList['Funding History'] ? <FundingHistoryTable /> : null}
+      {curTabIndex === TabList['Transaction History'] ? <TransactionHistoryTable /> : null}
     </Box>
   );
 }
