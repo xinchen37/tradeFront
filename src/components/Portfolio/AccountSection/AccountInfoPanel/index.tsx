@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import Box from '@mui/material/Box';
@@ -21,6 +21,11 @@ export default function AccountInfoPanel() {
   const { userOwnPortfolioInfo, updateUserOwnPortfolioInfo } = usePortfolio();
   const navigate = useNavigate();
   const [toAccount, setToAccount] = useState(accountAddress);
+  useEffect(() => {
+    if (accountAddress) {
+      setToAccount(accountAddress);
+    }
+  }, [accountAddress]);
   const changeRouter = () => {
     navigate({ pathname: '/subAccount' }, { replace: true });
   };
