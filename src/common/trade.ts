@@ -112,17 +112,6 @@ export const getSizeByMargin = ({
   return new Decimal(totalAmt.toFixed(amountDecimals)).valueOf();
 };
 
-export function gainPercentToTpPrice(
-  entryPrice: number,
-  leverage: number,
-  side: 'long' | 'short',
-  gainPercent: number,
-): number {
-  const delta = gainPercent / 100 / leverage;
-
-  return side === 'long' ? entryPrice * (1 + delta) : entryPrice * (1 - delta);
-}
-
 /**
  * 根据盈损百分比计算止盈 / 止损价格
  *
@@ -193,6 +182,89 @@ export function tpSlPriceToPercent({
   const round = isUp ? Decimal.ROUND_UP : Decimal.ROUND_DOWN;
   const percent = Decimal.div(priceDiff, entryPrice).mul(leverage).mul(100).toFixed(2, round); // (priceDiff / entryPrice) * leverage * 100;
   return percent;
+}
+
+/**
+ * calcPriceFromPnl
+ * - 止损/止盈价格计算
+ *
+ * params:
+ * - entryPrice: 开仓价格 (Decimal.Value)
+ * - targetPnl: 目标盈亏 (Decimal.Value)
+ * - side: "long" | "short"
+ * - quantity: 基础资产数量（size），例如 0.1 BTC (Decimal.Value)
+ *
+ * 返回 exitPrice 字符串（使用 Decimal 精确计算）
+ */
+export function calcPriceFromPnl({
+  entryPrice,
+  targetPnl,
+  side,
+  quantity,
+  priceDecimal = 2,
+}: {
+  entryPrice: Decimal.Value;
+  targetPnl: Decimal.Value;
+  side: Side;
+  quantity: Decimal.Value;
+  priceDecimal?: number;
+}): string {
+  // 必须明确判断 null/undefined，而不是使用 falsy 判断
+  if (entryPrice == null || targetPnl == null || quantity == null) return '';
+
+  const entry = new Decimal(entryPrice);
+  const size = new Decimal(quantity); // quantity 当作基础资产数量
+  const pnl = new Decimal(targetPnl);
+  const sign = side === 'long' ? new Decimal(1) : new Decimal(-1);
+
+  // 基本校验
+  if (!entry.isFinite() || !size.isFinite() || size.isZero()) return '';
+
+  // exitPrice = entry + targetPnl / (size * sign)
+  const denom = size.mul(sign);
+  if (denom.isZero()) return '';
+
+  const round = side === 'long' ? Decimal.ROUND_UP : Decimal.ROUND_DOWN;
+
+  const exitPrice = entry.plus(pnl.div(denom)).toFixed(priceDecimal, round);
+  return exitPrice;
+}
+
+/**
+ * calcPnlFromPrice
+ * - 盈亏 金额计算
+ *
+ * params:
+ * - entryPrice: 开仓价格 (Decimal.Value)
+ * - exitPrice: 平仓价格 (Decimal.Value)
+ * - side: "long" | "short"
+ * - quantity: 基础资产数量，例如 0.1 BTC (Decimal.Value)
+ *
+ * 返回 pnl 字符串
+ */
+export function calcPnlFromPrice({
+  entryPrice,
+  exitPrice,
+  side,
+  quantity,
+}: {
+  entryPrice: Decimal.Value;
+  exitPrice: Decimal.Value;
+  side: Side;
+  quantity: Decimal.Value;
+}): string {
+  if (entryPrice == null || exitPrice == null || quantity == null) return '';
+
+  const entry = new Decimal(entryPrice);
+  const exit = new Decimal(exitPrice);
+  const size = new Decimal(quantity); // 基础资产数量
+  const sign = side === 'long' ? new Decimal(1) : new Decimal(-1);
+
+  if (!entry.isFinite() || !exit.isFinite() || !size.isFinite()) return '';
+
+  // pnl = (exitPrice - entryPrice) * size * sign
+  const pnl = exit.minus(entry).mul(size).mul(sign).toFixed();
+  return pnl;
 }
 
 /**
