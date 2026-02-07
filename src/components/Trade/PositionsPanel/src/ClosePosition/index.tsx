@@ -6,15 +6,17 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 
+import { useSignMessage } from 'wagmi';
+
 import { orderClose } from '@/api/order';
 import type { PosPositionResponse } from '@/api/position/position-dto';
 import { MARGIN_TYPE } from '@/common/trade';
 import { estimateClosePositionPnl } from '@/common/trade';
-// import { orderCancelAll } from '@/api/order';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 import LeverageSlider from '@/components/LeverageSlider';
 import TradeInput from '@/components/Trade/TradeInput';
 import { Decimal, formatNumber } from '@/utils/number';
+import { signExpire } from '@/utils/serverTime';
 
 // import { useTradeOrder } from '@/stores/useTradeOrder';
 
@@ -91,6 +93,8 @@ export function ClosePositionDialog({
       price: price,
     },
   });
+
+  const signMessage = useSignMessage();
 
   // const [curPrice, curSize] = useWatch({
   //   control,
@@ -199,13 +203,18 @@ export function ClosePositionDialog({
 
     setLoading(true);
     try {
+      const expireTime = await signExpire();
+      const signMsg = JSON.stringify({
+        expireTime,
+      });
+      const signHash = await signMessage.mutateAsync({ message: signMsg });
       const params = {
         positionId: position.posId,
         isMarket: isMarket,
-        price: '',
-        quantity: '',
-        signHash: '',
-        signMsg: '',
+        price: getValues('price'),
+        quantity: getValues('size'),
+        signHash,
+        signMsg,
         clientFrom: 1,
       };
       await orderClose(params);
@@ -215,7 +224,7 @@ export function ClosePositionDialog({
     } finally {
       setLoading(false);
     }
-  }, [trigger, position, isMarket, onFinish]);
+  }, [trigger, signMessage, position.posId, isMarket, getValues, onFinish]);
   return (
     <Dialog
       {...props}

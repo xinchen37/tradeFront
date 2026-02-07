@@ -12,7 +12,7 @@ export const TpSlTriggerMenus = [
 ];
 
 export const TpSlTriggerGainMenus = [
-  { name: '$', value: 1 },
+  { name: 'USD1', value: 1 },
   { name: '%', value: 2 },
 ];
 
