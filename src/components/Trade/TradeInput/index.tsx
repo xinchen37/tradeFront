@@ -51,7 +51,9 @@ const TradeInput = ({
                     >
                       {priceMenu?.midText || 'Mid'}
                     </Typography>
-                    <Divider className="border-layer h-3" orientation="vertical" />
+                    {priceMenu?.midText && priceMenu?.symbol && (
+                      <Divider className="border-layer h-3" orientation="vertical" />
+                    )}
                     <Typography className="font-medium">{priceMenu?.symbol}</Typography>
                   </Box>
                 )}
