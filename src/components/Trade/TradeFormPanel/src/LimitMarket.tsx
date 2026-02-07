@@ -76,7 +76,8 @@ export default function LimitMarket({
     control,
     trigger,
     setValue,
-    // clearErrors,
+
+    clearErrors,
     // reset,
     formState: { errors },
   } = useForm<FormValues>({
@@ -291,6 +292,9 @@ export default function LimitMarket({
                       numberOpts={{
                         decimals: priceDecimals,
                       }}
+                      onFocus={() => {
+                        clearErrors();
+                      }}
                       onChange={(v) => {
                         field.onChange(v);
                         setPrice?.(v);
@@ -332,6 +336,9 @@ export default function LimitMarket({
                     value={field.value}
                     numberOpts={{
                       decimals: sizeDecimals,
+                    }}
+                    onFocus={() => {
+                      clearErrors();
                     }}
                     onChange={(v) => {
                       field.onChange(v);

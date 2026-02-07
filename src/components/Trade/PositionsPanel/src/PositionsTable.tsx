@@ -15,6 +15,7 @@ import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableC
 import { useTradeRecord } from '@/stores/useTradeRecord';
 
 import { CancelAllPositionsBtn } from './CloseCancelAll/CloseAllPositions';
+import { ClosePositionBtn } from './ClosePosition';
 
 export default function PositionsTable() {
   const { activePositions } = useTradeRecord();
@@ -132,12 +133,8 @@ export default function PositionsTable() {
                 </Button>
               </StyleTbCell>
               <StyleTbCell align="right">
-                <Button color="tertiary" size="small">
-                  Limit
-                </Button>
-                <Button color="tertiary" size="small" className="ml-2">
-                  Market
-                </Button>
+                {/* <ClosePositionBtn /> */}
+                dd
               </StyleTbCell>
             </TableRow>
             {activePositions.map((item) => (
@@ -190,12 +187,15 @@ export default function PositionsTable() {
                   </Box>
                 </StyleTbCell>
                 <StyleTbCell align="right">
-                  <Button color="tertiary" size="small">
-                    Limit
-                  </Button>
-                  <Button color="tertiary" size="small" className="ml-2">
-                    Market
-                  </Button>
+                  <ClosePositionBtn
+                    price="3850"
+                    markPrice="45454"
+                    quantityDecimal={3}
+                    priceDecimal={4}
+                    amountDecimal={3}
+                    lastPrice="4444"
+                    position={item}
+                  />
                 </StyleTbCell>
               </TableRow>
             ))}

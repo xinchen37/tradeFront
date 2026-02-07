@@ -30,6 +30,7 @@ export default function ClearableTextfield({ slotProps, onChange, numberOpts, ..
       slotProps={{
         ...slotProps,
         input: {
+          ...slotProps?.input,
           endAdornment: (
             <InputAdornment position="end">
               {props.value ? (
@@ -43,7 +44,6 @@ export default function ClearableTextfield({ slotProps, onChange, numberOpts, ..
               }
             </InputAdornment>
           ),
-          ...slotProps?.input,
         },
       }}
     />

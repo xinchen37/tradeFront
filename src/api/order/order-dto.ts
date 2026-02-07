@@ -150,7 +150,7 @@ export interface OrderCloseRequest {
   price?: string; //	价格
   quantity: string; //	数量
   slippage?: string; //	市价需要，可接受的最大滑点，可不设置
-  timeInForce: string; //	有效期：GTC、IOC、FOK
+  timeInForce?: string; //	有效期：GTC、IOC、FOK
   signHash: string; //	签名Hash
   signMsg: string; //原始签名内容
   // networkId: string; //	链ID

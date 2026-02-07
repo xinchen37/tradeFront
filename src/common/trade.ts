@@ -319,3 +319,40 @@ export function calcCrossLiquidationPrice(params: {
     return null;
   }
 }
+
+// 预算仓位盈亏
+/**
+ * 1. 市价平仓，预估PnL：按实际成交最优价计算，资金费用为根据平仓数量等分仓位资金费用
+ *    做多：（预估成交均价- 开仓价）*平仓数量＋资金费用
+ *    做空：（开仓价-预估成交均价）*平仓数量＋资金费用
+ *  2. 限价平仓，预估PnL：按填写的价格计算
+ *    做多：（限定价-开仓价）*平仓数量＋资金费用
+ *    做空：（开仓价 -限定价）*平仓数量＋资金费用
+ */
+
+export type EstimatePositionPnlParams = {
+  // 开仓价
+  openPrice: string;
+  // 当前价格
+  currentPrice: string;
+  // 开仓数量
+  // openQuantity: number;
+  // 平仓数量
+  closeQuantity: string;
+
+  isLong: boolean;
+  // 资金费用
+  // tariffAmount: string;
+};
+
+export const estimateClosePositionPnl = (params: EstimatePositionPnlParams) => {
+  const { openPrice, currentPrice, closeQuantity, isLong } = params;
+
+  if (!closeQuantity || !currentPrice) return '';
+  const price = isLong
+    ? Decimal.sub(currentPrice, openPrice).toFixed()
+    : Decimal.sub(openPrice, currentPrice).toFixed();
+
+  const pnl = Decimal.mul(price, closeQuantity).toFixed();
+  return pnl;
+};
