@@ -19,7 +19,7 @@ import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableC
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { formatDate } from '@/utils/date';
 
-import { CancelAllOrdersBtn } from './CloseCancel/CancelAllOrders';
+import { CancelAllOrdersBtn } from './CloseCancelAll/CancelAllOrders';
 
 export default function PositionsTable() {
   const { activeOrders } = useTradeRecord();

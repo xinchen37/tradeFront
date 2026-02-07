@@ -14,7 +14,7 @@ import { MARGIN_TYPE } from '@/common/trade';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 
-import { CancelAllPositionsBtn } from './CloseCancel/CloseAllPositions';
+import { CancelAllPositionsBtn } from './CloseCancelAll/CloseAllPositions';
 
 export default function PositionsTable() {
   const { activePositions } = useTradeRecord();
