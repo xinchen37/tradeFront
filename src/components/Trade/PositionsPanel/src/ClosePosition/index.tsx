@@ -98,10 +98,14 @@ export function ClosePositionDialog({
   // });
 
   // 验证价格
-  const validatePrice = useCallback((v: string) => {
-    if (!v) return 'Price is required.';
-    return true;
-  }, []);
+  const validatePrice = useCallback(
+    (v: string) => {
+      if (isMarket) return true;
+      if (!v) return 'Price is required.';
+      return true;
+    },
+    [isMarket],
+  );
 
   // 验证size
   const validateSize = useCallback((v: string) => {
