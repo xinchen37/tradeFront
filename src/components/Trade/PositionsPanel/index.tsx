@@ -24,7 +24,7 @@ export default function PositionsPanel() {
       updatePositions({
         ...pages,
       }),
-      updateOpenOrders({ limitSize: 50, previousId: '' }),
+      updateOpenOrders({ limitSize: 50, previousId: '0' }),
     ]);
   }, [updatePositions, updateOpenOrders]);
 

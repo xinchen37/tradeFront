@@ -1,3 +1,6 @@
+// import { useState } from 'react';
+import { useState } from 'react';
+
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
@@ -8,14 +11,34 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 
+import { orderCancel } from '@/api/order';
+import type { orderActiveOrderListResponse } from '@/api/order/order-dto';
 import IconEditPencil from '@/assets/icons/icon-edit-pencil.svg?react';
 import IconPlus from '@/assets/icons/icon-plus.svg?react';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { formatDate } from '@/utils/date';
 
+import { CancelAllOrdersBtn } from './CloseCancel/CancelAllOrders';
+
 export default function PositionsTable() {
   const { activeOrders } = useTradeRecord();
+  const [cancelLoading, setCancelLoading] = useState<{ [key: string]: boolean }>({});
+
+  /*
+   * 订单取消
+   */
+  const handleCancel = async (orders: orderActiveOrderListResponse) => {
+    try {
+      setCancelLoading({ ...cancelLoading, [orders.orderId]: true });
+      await orderCancel({ orderId: orders.orderId });
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setCancelLoading({ ...cancelLoading, [orders.orderId]: false });
+    }
+  };
+
   return (
     <StyledPaper>
       <TableContainer>
@@ -43,9 +66,7 @@ export default function PositionsTable() {
                 TP/SL
               </StyleThCell>
               <StyleThCell align="right">
-                <Button color="tertiary" size="small" className="text-text-primary">
-                  Close All
-                </Button>
+                <CancelAllOrdersBtn />
               </StyleThCell>
             </TableRow>
           </TableHead>
@@ -184,7 +205,12 @@ export default function PositionsTable() {
                   </Box>
                 </StyleTbCell>
                 <StyleTbCell align="right">
-                  <Button color="tertiary" size="small">
+                  <Button
+                    color="tertiary"
+                    size="small"
+                    loading={cancelLoading[item.orderId]}
+                    onClick={() => handleCancel(item)}
+                  >
                     cancel
                   </Button>
                 </StyleTbCell>

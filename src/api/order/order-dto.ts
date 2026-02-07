@@ -188,7 +188,7 @@ export interface OrderPositionTpSlResponse {
 }
 
 export interface OrderCancelRequest {
-  orderId?: number; //订单ID
+  orderId?: string; //订单ID
 }
 export interface OrderCancelResponse {
   cancelQuantity: string; // 撤单数量
@@ -230,7 +230,7 @@ export interface OrderInfoResponse {
 
 export interface OrderActiveOrderListRequest {
   symbol?: string; //	交易对，不传查询所有交易对
-  previousId: string; //	上一页最后一笔订单ID
+  previousId: string | number; //	上一页最后一笔订单ID
   limitSize: number; //	查询条数，最大支持50条
 }
 
