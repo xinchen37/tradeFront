@@ -262,7 +262,7 @@ export function ClosePositionDialog({
           </Typography>
 
           <Typography variant="body2" className="font-medium">
-            {formatNumber(entryPrice || '0', { decimals: priceDecimal })}
+            {formatNumber(position.entryPrice || '0', { decimals: priceDecimal })}
           </Typography>
         </Box>
 
