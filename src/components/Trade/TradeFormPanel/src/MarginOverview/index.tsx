@@ -24,7 +24,7 @@ function mapPercent(value: number, fromMin = 1, fromMax = 100, toMin = 20, toMax
 
 export function RiskGauge({ percent, size = 64 }: GaugeProps) {
   const mapped = mapPercent(percent);
-  console.log(mapped, 'mapped mapped');
+
   const angle = -90 + Math.max(0, Math.min(mapped, 100)) * 3.6;
 
   return (
