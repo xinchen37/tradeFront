@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { Toaster } from 'react-hot-toast';
 import { RouterProvider } from 'react-router';
 
 import { GlobalStyles, StyledEngineProvider, ThemeProvider } from '@mui/material';
@@ -40,6 +41,7 @@ export default function App() {
           <StyledEngineProvider enableCssLayer>
             <GlobalStyles styles="@layer theme, base, mui, components, utilities;" />
             <RouterProvider router={router} />
+            <Toaster />
           </StyledEngineProvider>
         </ThemeProvider>
       </WagmiProvider>
