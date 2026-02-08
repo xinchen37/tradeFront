@@ -45,9 +45,11 @@ export function useWallet() {
   );
 
   // 连接钱包
+  const [connectLoading, setConnectLoading] = useState(false);
   const walletConnect = useCallback(async () => {
     try {
       if (!connector) return;
+      setConnectLoading(true);
       await logout();
       const { accounts } = await connect.mutateAsync({ connector: connector });
       setStep(StepList.requestPending);
@@ -60,8 +62,10 @@ export function useWallet() {
       updateAccountAssetList();
     } catch (error) {
       console.log(error);
+    } finally {
+      setConnectLoading(false);
     }
   }, [connector, connect, signMessage, logout, setToken, updateAccountAssetList]);
 
-  return { step, setStep, walletConnect, selectWallet };
+  return { step, connectLoading, setStep, walletConnect, selectWallet };
 }
