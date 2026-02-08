@@ -11,7 +11,7 @@ import {
   calcIsolatedLiquidationPrice,
   getMarginBySize,
 } from '@/common/trade';
-import { usePositions } from '@/hooks/usePositions';
+import { usePositionsLiqPrice } from '@/hooks/usePositionsLiqPrice';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import { useUserData } from '@/stores/useUserData';
 import type { TpslTriggerType } from '@/types/common';
@@ -50,7 +50,7 @@ export const useOpenOrder = () => {
   const { symbol, amountDecimal, priceDecimal, quantityDecimal, perpSymbolInfo, holdMarginRate } =
     useTradePerpSymbol();
 
-  const { getCrossMarginEquityExclPosition } = usePositions();
+  const { getCrossMarginEquityExclPosition } = usePositionsLiqPrice();
 
   /**
    * marginType 仓位类型

@@ -8,7 +8,7 @@ import { useUserData } from '@/stores/useUserData';
 import type { SideType } from '@/types/common';
 import { Decimal } from '@/utils/number';
 
-export const usePositions = () => {
+export const usePositionsLiqPrice = () => {
   const { activePositions } = useTradeRecord();
 
   const { userSymbolSettings } = useUserData();
