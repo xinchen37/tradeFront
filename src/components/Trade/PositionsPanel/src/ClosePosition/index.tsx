@@ -167,7 +167,7 @@ export function ClosePositionDialog({
     const openPrice = position.entryPrice;
     const currentPrice = isMarket ? markPrice : getValues('price');
     const closeQuantity = getValues('size');
-    const isLong = position.side === 1;
+
     if (!openPrice || !currentPrice || !closeQuantity)
       return (
         <Typography component="span" variant="body2" className="font-medium">
@@ -175,10 +175,10 @@ export function ClosePositionDialog({
         </Typography>
       );
     const pnl = estimateClosePositionPnl({
-      openPrice,
+      entryPrice: openPrice,
       currentPrice,
-      closeQuantity,
-      isLong,
+      size: closeQuantity,
+      side: position.side,
     });
     const pnlFormat = formatNumber(pnl || '0', { decimals: amountDecimal, showPlus: true });
 

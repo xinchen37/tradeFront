@@ -1,3 +1,4 @@
+import type { SideType } from '@/types/common';
 import { Decimal } from '@/utils/number';
 
 export const SYMBOL_COINS = {
@@ -23,7 +24,10 @@ export const timeInForceMenus = [
   { name: 'FOK', value: 'FOK' },
 ];
 
-export type Side = 'long' | 'short';
+export const SIDE_TYPE = {
+  long: 1,
+  short: 2,
+};
 
 export type TpSlType = 'tp' | 'sl';
 
@@ -136,7 +140,7 @@ export const getSizeByMargin = ({
 type PercentToTpSlPriceParams = {
   entryPrice: number;
   leverage: number;
-  side: Side;
+  side: SideType;
   type: TpSlType;
   percent: number;
   priceDecimal: number;
@@ -150,7 +154,8 @@ export function percentToTpSlPrice({
   priceDecimal,
 }: PercentToTpSlPriceParams): string {
   const delta = Decimal.div(percent, 100).div(leverage);
-  const isUp = (side === 'long' && type === 'tp') || (side === 'short' && type === 'sl');
+  const isUp =
+    (side === SIDE_TYPE.long && type === 'tp') || (side === SIDE_TYPE.short && type === 'sl');
   const priceMultiplier = isUp ? Decimal.add(1, delta) : Decimal.sub(1, delta);
   const round = isUp ? Decimal.ROUND_UP : Decimal.ROUND_DOWN;
   const price = Decimal.mul(entryPrice, priceMultiplier).toFixed(priceDecimal, round);
@@ -166,7 +171,7 @@ export function percentToTpSlPrice({
 type TpSlPriceToPercentParams = {
   entryPrice: number;
   leverage: number;
-  side: Side;
+  side: SideType;
   type: TpSlType;
   price: number;
 };
@@ -177,7 +182,8 @@ export function tpSlPriceToPercent({
   type,
   price,
 }: TpSlPriceToPercentParams): string {
-  const isUp = (side === 'long' && type === 'tp') || (side === 'short' && type === 'sl');
+  const isUp =
+    (side === SIDE_TYPE.long && type === 'tp') || (side === SIDE_TYPE.short && type === 'sl');
   const priceDiff = isUp ? price - entryPrice : entryPrice - price;
   const round = isUp ? Decimal.ROUND_UP : Decimal.ROUND_DOWN;
   const percent = Decimal.div(priceDiff, entryPrice).mul(leverage).mul(100).toFixed(2, round); // (priceDiff / entryPrice) * leverage * 100;
@@ -205,7 +211,7 @@ export function calcPriceFromPnl({
 }: {
   entryPrice: Decimal.Value;
   targetPnl: Decimal.Value;
-  side: Side;
+  side: SideType;
   quantity: Decimal.Value;
   priceDecimal?: number;
 }): string {
@@ -215,7 +221,7 @@ export function calcPriceFromPnl({
   const entry = new Decimal(entryPrice);
   const size = new Decimal(quantity); // quantity 当作基础资产数量
   const pnl = new Decimal(targetPnl);
-  const sign = side === 'long' ? new Decimal(1) : new Decimal(-1);
+  const sign = side === SIDE_TYPE.long ? new Decimal(1) : new Decimal(-1);
 
   // 基本校验
   if (!entry.isFinite() || !size.isFinite() || size.isZero()) return '';
@@ -224,7 +230,7 @@ export function calcPriceFromPnl({
   const denom = size.mul(sign);
   if (denom.isZero()) return '';
 
-  const round = side === 'long' ? Decimal.ROUND_UP : Decimal.ROUND_DOWN;
+  const round = side === SIDE_TYPE.long ? Decimal.ROUND_UP : Decimal.ROUND_DOWN;
 
   const exitPrice = entry.plus(pnl.div(denom)).toFixed(priceDecimal, round);
   return exitPrice;
@@ -250,7 +256,7 @@ export function calcPnlFromPrice({
 }: {
   entryPrice: Decimal.Value;
   exitPrice: Decimal.Value;
-  side: Side;
+  side: SideType;
   quantity: Decimal.Value;
 }): string {
   if (entryPrice == null || exitPrice == null || quantity == null) return '';
@@ -258,7 +264,7 @@ export function calcPnlFromPrice({
   const entry = new Decimal(entryPrice);
   const exit = new Decimal(exitPrice);
   const size = new Decimal(quantity); // 基础资产数量
-  const sign = side === 'long' ? new Decimal(1) : new Decimal(-1);
+  const sign = side === SIDE_TYPE.long ? new Decimal(1) : new Decimal(-1);
 
   if (!entry.isFinite() || !exit.isFinite() || !size.isFinite()) return '';
 
@@ -284,7 +290,7 @@ export function calcPnlFromPrice({
 export function calcIsolatedLiquidationPrice(params: {
   entryPrice: string;
   qty: string;
-  side: Side;
+  side: SideType;
   leverage: number;
   maintenanceRate: number;
   fee?: string;
@@ -308,7 +314,7 @@ export function calcIsolatedLiquidationPrice(params: {
     // 逐仓的初始保证金（margin = entryPrice * qty / leverage）
     const margin = P0.times(q).div(leverage);
 
-    if (params.side === 'long') {
+    if (params.side === SIDE_TYPE.long) {
       // 分母 q * (1 - mm)
       const denom = q.times(ONE.minus(mm));
       if (denom.lte(0)) return null;
@@ -338,7 +344,7 @@ export function calcIsolatedLiquidationPrice(params: {
  * @param params.entryPrice 开仓价 P0
  * @param params.qty        仓位数量（基础资产数量）
  * @param params.side       "long" 或 "short"
- * @param params.walletBalance 全仓账户可用权益（计价货币），用于抵御亏损
+ * @param params.totalEquity 全仓账户可用权益（计价货币），用于抵御亏损
  * @param params.maintenanceRate 维持保证金率（小数，例如 0.005）
  * @param params.fee       绝对费用（计价货币），默认 0，可与 feeRate 二选一使用
  * @param params.feeRate   按名义价值的费用比例（可选），将计算 fee = feeRate * entryPrice * qty
@@ -348,8 +354,8 @@ export function calcIsolatedLiquidationPrice(params: {
 export function calcCrossLiquidationPrice(params: {
   entryPrice: string;
   qty: string;
-  side: Side;
-  walletBalance: string;
+  side: SideType;
+  totalEquity: string;
   maintenanceRate: number;
   fee?: string;
   feeRate?: number;
@@ -358,7 +364,7 @@ export function calcCrossLiquidationPrice(params: {
     const ONE = new Decimal(1);
     const P0 = new Decimal(params.entryPrice);
     const q = new Decimal(params.qty);
-    const W = new Decimal(params.walletBalance ?? 0);
+    const W = new Decimal(params.totalEquity ?? 0);
     const mm = new Decimal(params.maintenanceRate);
     const feeAbs = new Decimal(params.fee ?? 0);
     const feeRate = params.feeRate != null ? new Decimal(params.feeRate) : null;
@@ -369,7 +375,7 @@ export function calcCrossLiquidationPrice(params: {
     // 计算手续费（绝对值 + 按名义比例）
     const fee = feeRate ? feeAbs.plus(feeRate.times(P0).times(q)) : feeAbs;
 
-    if (params.side === 'long') {
+    if (params.side === SIDE_TYPE.long) {
       // 推导: W + q*(P_liq - P0) = mm * q * P_liq + fee
       // => q*P_liq*(1 - mm) = q*P0 - W + fee
       const denom = q.times(ONE.minus(mm));
@@ -404,27 +410,25 @@ export function calcCrossLiquidationPrice(params: {
 
 export type EstimatePositionPnlParams = {
   // 开仓价
-  openPrice: string;
+  entryPrice: string;
   // 当前价格
   currentPrice: string;
-  // 开仓数量
-  // openQuantity: number;
-  // 平仓数量
-  closeQuantity: string;
 
-  isLong: boolean;
-  // 资金费用
-  // tariffAmount: string;
+  // 数量
+  size: string;
+
+  side: SideType;
 };
 
 export const estimateClosePositionPnl = (params: EstimatePositionPnlParams) => {
-  const { openPrice, currentPrice, closeQuantity, isLong } = params;
+  const { entryPrice, currentPrice, size, side } = params;
 
-  if (!closeQuantity || !currentPrice) return '';
+  if (!size || !currentPrice) return '';
+  const isLong = side === SIDE_TYPE.long;
   const price = isLong
-    ? Decimal.sub(currentPrice, openPrice).toFixed()
-    : Decimal.sub(openPrice, currentPrice).toFixed();
+    ? Decimal.sub(currentPrice, entryPrice).toFixed()
+    : Decimal.sub(entryPrice, currentPrice).toFixed();
 
-  const pnl = Decimal.mul(price, closeQuantity).toFixed();
+  const pnl = Decimal.mul(price, size).toFixed();
   return pnl;
 };

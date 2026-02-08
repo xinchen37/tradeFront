@@ -2,7 +2,9 @@ import { useCallback, useMemo } from 'react';
 
 import Decimal from 'decimal.js';
 
-import type { Side } from '@/common/trade';
+import { SIDE_TYPE } from '@/common/trade';
+import type { AllTickersData } from '@/lib/ws/market-data-dto';
+import type { SideType } from '@/types/common';
 
 export const useTradeData = () => {
   /**
@@ -35,16 +37,24 @@ export const useTradeData = () => {
   }, []);
 
   /**
+   * @description: 行情列表数据
+   */
+
+  const allTickers = useMemo<AllTickersData[]>(() => {
+    return [];
+  }, []);
+
+  /**
    * @description: 市价时预估价格
    */
 
   const getEstimatePrice = useCallback(
-    ({ side }: { side: Side }) => {
+    ({ side }: { side: SideType }) => {
       let price = '0';
       const aPrice = askPrice || '0';
       const mPrice = markPrice || '0';
       const bPrice = bidPrice || '0';
-      if (side === 'long') {
+      if (side === SIDE_TYPE.long) {
         price = Decimal(aPrice)
           .mul(1 + 0.0005)
           .toFixed();
@@ -62,6 +72,7 @@ export const useTradeData = () => {
     latestPrice,
     askPrice,
     bidPrice,
+    allTickers,
     getEstimatePrice,
   };
 };
