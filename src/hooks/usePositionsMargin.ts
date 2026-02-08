@@ -11,7 +11,7 @@ import { Decimal } from '@/utils/number';
 export const usePositionsMargin = () => {
   const { activePositions } = useTradeRecord();
 
-  const { holdMarginRate } = useTradePerpSymbol();
+  const { holdMarginRate, symbol } = useTradePerpSymbol();
 
   const { allTickers } = useTradeData();
 
@@ -164,6 +164,7 @@ export const usePositionsMargin = () => {
     crossPositions,
     isolatedPositions,
     activePositions,
+    symbol,
     getMaintenanceMargin,
     getMarginBalance,
     getMarginRate,
