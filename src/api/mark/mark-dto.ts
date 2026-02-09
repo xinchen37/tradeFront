@@ -9,7 +9,7 @@ export interface MarkKlineResponse {
   id: string; //	K线柱子ID
   symbolId: string; //		合约交易对ID
   period: string; //		K线周期
-  time: string; //		柱子时间，毫秒级 Unix 时间戳
+  time: number; //		柱子时间，毫秒级 Unix 时间戳
   open: string; //		开盘价，字符串格式，保留精度
   close: string; //	收盘价，字符串格式，保留精度
   high: string; //		最高价，字符串格式，保留精度
@@ -41,12 +41,12 @@ export interface MarkOrderBookRequest {
 }
 export interface MarkOrderBookResponse {
   bids: {
-    price: string; //		委托价格，字符串格式，保留精度
-    quantity: string; //		委托数量，字符串格式，保留精度
+    price: number; //		委托价格，字符串格式，保留精度
+    quantity: number; //		委托数量，字符串格式，保留精度
   }[]; //	List<OrderBookItem>	买盘深度列表，按价格从高到低排序
   asks: {
-    price: string; //	委托价格，字符串格式，保留精度
-    quantity: string; //
+    price: number; //	委托价格，字符串格式，保留精度
+    quantity: number; //
   }[]; //	List<OrderBookItem>	卖盘深度列表，按价格从低到高排序
 }
 

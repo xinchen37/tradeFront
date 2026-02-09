@@ -110,7 +110,7 @@ export const commonSymbolRemove = (data: CommonPerpSymbolSettingRequest) => {
  */
 export const commonSymbolList = () => {
   // CommonPerpSymbolSettingResponse
-  return http.post<CommonPerpSymbolSettingRequest[]>(`${prefix}/pri/user/favorite/symbol-list`);
+  return http.post<CommonPerpSymbolSettingResponse[]>(`${prefix}/pri/user/favorite/symbol-list`);
 };
 
 /**
