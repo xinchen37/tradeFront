@@ -10,7 +10,7 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import Tooltip from '@mui/material/Tooltip';
 
 import { SYMBOL_COINS, getMarginBySize, getSizeByMargin } from '@/common/trade';
-import { TpSlTriggerGainMenus, TpSlTriggerMenus, timeInForceMenus } from '@/common/trade';
+import { TpSlTriggerMenus, timeInForceMenus } from '@/common/trade';
 import LeverageSlider from '@/components/LeverageSlider';
 import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 import OrderConfirmDialog from '@/components/Trade/TradeFormPanel/src/OrderConfirmDialog';
@@ -94,11 +94,6 @@ export default function LimitMarket({
 
   const { orderNoConfirmed } = useTradeOrder();
 
-  const [gainType, setGainType] = useState(1);
-
-  const [tpGain, setTpGain] = useState('');
-  const [slGain, setSlGain] = useState('');
-
   const [avbSlider, setAvbSlider] = useState(0);
 
   const [openOrderConfirmDialog, setOpenOrderConfirmDialog] = useState(false);
@@ -106,24 +101,15 @@ export default function LimitMarket({
   // 止盈止损触发必须有价格和数量
   const tpSlInputTooltip = useMemo(() => {
     const priceText = 'Must specify order size and entry price.';
-    const sizeText = 'Must specify order size.';
-    if (gainType === 1) {
-      if (!price) return priceText;
-      if (!size) return sizeText;
-    } else {
-      if (!price) return priceText;
-    }
 
-    return '';
-  }, [size, price, gainType]);
+    if (!price) return priceText;
+
+    return undefined;
+  }, [price]);
 
   const tpSlInputDisabled = useMemo(() => {
-    if (gainType === 1) {
-      return !size || !price;
-    } else {
-      return !price;
-    }
-  }, [size, price, gainType]);
+    return !price;
+  }, [price]);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setIsTPSLChecked(event.target.checked);
@@ -132,10 +118,6 @@ export default function LimitMarket({
   const sizeDecimals = useMemo(() => {
     return sizeType === SYMBOL_COINS.coin1 ? quantityDecimals : amountDecimals;
   }, [sizeType, quantityDecimals, amountDecimals]);
-
-  const gainInputDecimals = useMemo(() => {
-    return gainType === 1 ? amountDecimals : 2;
-  }, [gainType, amountDecimals]);
 
   // Slider可用资产比例的保证金 计算size
   const handleAvbSliderCalcSize = useCallback(
@@ -526,39 +508,6 @@ export default function LimitMarket({
                         />
                       </Box>
                     </Tooltip>
-
-                    <Box
-                      className={`w-[36%] flex-none ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}
-                    >
-                      <Tooltip
-                        title={tpSlInputTooltip}
-                        placement="top"
-                        arrow={false}
-                        slotProps={slotProps}
-                        disableHoverListener={!tpSlInputDisabled}
-                        disableFocusListener={!tpSlInputDisabled}
-                        disableTouchListener={!tpSlInputDisabled}
-                      >
-                        <TradeInput
-                          value={tpGain}
-                          disabled={tpSlInputDisabled}
-                          onChange={(v) => {
-                            setTpGain(v);
-                          }}
-                          numberOpts={{
-                            decimals: gainInputDecimals,
-                          }}
-                          selectProps={{
-                            value: gainType,
-                            menus: TpSlTriggerGainMenus,
-                            onChange: (v) => {
-                              setGainType?.(v as number);
-                            },
-                          }}
-                          label="Gain"
-                        />
-                      </Tooltip>
-                    </Box>
                   </Box>
                   {errors.tpTriggerPrice?.message && (
                     <Box>
@@ -615,39 +564,6 @@ export default function LimitMarket({
                         />
                       </Box>
                     </Tooltip>
-
-                    <Box
-                      className={`w-[36%] flex-none ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}
-                    >
-                      <Tooltip
-                        title={tpSlInputTooltip}
-                        placement="top"
-                        arrow={false}
-                        slotProps={slotProps}
-                        disableHoverListener={!tpSlInputDisabled}
-                        disableFocusListener={!tpSlInputDisabled}
-                        disableTouchListener={!tpSlInputDisabled}
-                      >
-                        <TradeInput
-                          value={slGain}
-                          disabled={tpSlInputDisabled}
-                          onChange={(v) => {
-                            setSlGain(v);
-                          }}
-                          numberOpts={{
-                            decimals: gainInputDecimals,
-                          }}
-                          selectProps={{
-                            value: gainType,
-                            menus: TpSlTriggerGainMenus,
-                            onChange: (v) => {
-                              setGainType?.(v as number);
-                            },
-                          }}
-                          label="Gain"
-                        />
-                      </Tooltip>
-                    </Box>
                   </Box>
                   {errors.slTriggerPrice?.message && (
                     <Box>
