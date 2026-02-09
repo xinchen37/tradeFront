@@ -5,11 +5,13 @@ import { useSignMessage } from 'wagmi';
 import { orderOpen, orderOpenCheck } from '@/api/order';
 import {
   MARGIN_TYPE,
+  SIDE_TYPE,
   SYMBOL_COINS,
   calcCrossLiquidationPrice,
   calcIsolatedLiquidationPrice,
   getMarginBySize,
 } from '@/common/trade';
+import { usePositionsLiqPrice } from '@/hooks/usePositionsLiqPrice';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import { useUserData } from '@/stores/useUserData';
 import type { TpslTriggerType } from '@/types/common';
@@ -35,11 +37,20 @@ export const useOpenOrder = () => {
 
   const { userSymbolSettings } = useUserData();
 
-  const { accountAddress, accountAvbAmount, accountCoinName, isLogin, marginType, lever } =
-    useAccount();
+  const {
+    accountAddress,
+    accountAvbAmount,
+    accountCoinName,
+    isLogin,
+    marginType,
+    lever,
+    frozenMargin,
+  } = useAccount();
 
   const { symbol, amountDecimal, priceDecimal, quantityDecimal, perpSymbolInfo, holdMarginRate } =
     useTradePerpSymbol();
+
+  const { getCrossMarginEquityExclPosition } = usePositionsLiqPrice();
 
   /**
    * marginType 仓位类型
@@ -161,31 +172,44 @@ export const useOpenOrder = () => {
       leverage: lever,
       maintenanceRate: holdMarginRate,
     };
+    const { longLongEquity, shortLongEquity } = getCrossMarginEquityExclPosition({
+      frozenMargin,
+      availableAmount: accountAvbAmount,
+    });
     if (marginType === MARGIN_TYPE.cross) {
       const longLiqPrice = calcCrossLiquidationPrice({
         ...params,
-        side: 'long',
-        walletBalance: '0',
+        side: SIDE_TYPE.long,
+        totalEquity: longLongEquity,
       });
       const shortLiqPrice = calcCrossLiquidationPrice({
         ...params,
-        side: 'short',
-        walletBalance: '0',
+        side: SIDE_TYPE.short,
+        totalEquity: shortLongEquity,
       });
       return {
         longLiqPrice,
         shortLiqPrice,
       };
     } else {
-      const longLiqPrice = calcIsolatedLiquidationPrice({ ...params, side: 'long' });
-      const shortLiqPrice = calcIsolatedLiquidationPrice({ ...params, side: 'short' });
+      const longLiqPrice = calcIsolatedLiquidationPrice({ ...params, side: SIDE_TYPE.long });
+      const shortLiqPrice = calcIsolatedLiquidationPrice({ ...params, side: SIDE_TYPE.short });
 
       return {
         longLiqPrice,
         shortLiqPrice,
       };
     }
-  }, [holdMarginRate, lever, marginType, price, quantity]);
+  }, [
+    accountAvbAmount,
+    frozenMargin,
+    getCrossMarginEquityExclPosition,
+    holdMarginRate,
+    lever,
+    marginType,
+    price,
+    quantity,
+  ]);
 
   // @description 手续费率
   const tradeFeeRate = useMemo(() => {

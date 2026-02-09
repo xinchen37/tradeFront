@@ -104,7 +104,10 @@ export const getDecimalPlaces = (value: number | string): number => {
  *    - 'up'   => 四舍五入（round half up）
  * - 可选固定小数位（fixedDecimals），否则去掉末尾 0
  * - 可选在正数前显示 '+'（showPlus），默认不显示
+ * - 新增：当 decimals === -1 时，自动检测当前数据的小数位数作为 decimals（检测结果限制为 0..18）
  *
+ * 依赖：
+ *   npm install decimal.js
  */
 
 export type Currency = 'CNY' | 'USD' | 'EUR';
@@ -113,6 +116,7 @@ export interface FormatOptions {
   /**
    * 小数位数（展示/截断/四舍五入）
    * 默认：2
+   * 特殊值 -1：自动根据输入数据检测小数位数
    */
   decimals?: number;
 
@@ -216,6 +220,45 @@ function isSimpleNumericString(s: string): boolean {
   return /^[+-]?\d+(\.\d+)?$/.test(s.trim());
 }
 
+// 直接转成字符串再获取小数位数
+function detectDecimalPlaces(value: Decimal.Value): number {
+  const MAX_DETECT = 18;
+
+  let s: string;
+
+  if (typeof value === 'string') {
+    s = value.trim();
+  } else if (typeof value === 'number') {
+    if (!isFinite(value)) return 0;
+    s = String(value);
+    // 若为指数形式则展开到固定小数位，避免 "1e-7" 这类表示被错误计数
+    if (s.includes('e') || s.includes('E')) {
+      s = value.toFixed(MAX_DETECT);
+    }
+  } else {
+    // Decimal 或其它可由 Decimal 构造的值
+    try {
+      const dec = new Decimal(value);
+      if (!dec.isFinite()) return 0;
+      s = dec.toString();
+      if (s.includes('e') || s.includes('E')) {
+        s = dec.toFixed(MAX_DETECT);
+      }
+    } catch {
+      return 0;
+    }
+  }
+
+  // 移除符号和可能的前后空白
+  s = s.replace(/^[+-]/, '').trim();
+
+  const idx = s.indexOf('.');
+  if (idx < 0) return 0;
+
+  const fracLen = s.length - idx - 1;
+  return Math.min(MAX_DETECT, Math.max(0, fracLen));
+}
+
 /**
  * 判断是否适合使用 Number 快速路径：
  * - 输入是 number 或简单数值字符串（无指数表示）
@@ -249,7 +292,7 @@ function canUseNumberPath(val: number | string, decimals: number): boolean {
 }
 
 /**
- * Number 快速路径格式化（针对常见、范围安全的数值）
+ * Number 快速路径���式化（针对常见、范围安全的数值）
  * - 使用整数缩放 + Math.trunc / Math.round 提高速度
  * - 不依赖 decimal.js
  *
@@ -277,7 +320,7 @@ function formatNumberFast(
   if (rounding === 'down') {
     // 向 0 截断：对正负数均用 Math.trunc(abs * pow)（再保留符号）
     // 注意：直接用 Math.trunc(n * pow) 也可以，但为了避免 -0 的问题，使用 abs 再加符号
-    scaled = Math.trunc(abs * pow + 1e-12); // 加一个很小的 eps 避免浮点临界误差
+    scaled = Math.trunc(abs * pow + 1e-12); // 加一个很小的 eps ��免浮点临界误差
   } else {
     // 四舍五入
     scaled = Math.round(abs * pow);
@@ -311,12 +354,12 @@ function formatNumberFast(
 }
 
 /**
- * decimal.js 路径格式化（用于高精度或���出 Number 安全范围的情况）
+ * decimal.js 路径格式化（用于高精度或超出 Number 安全范围的情况）
  *
  * 返回包含符号和货币符号的完整字符串（例如 "-¥1,234.56" 或 "+¥1,234.56" 或 "¥1,234.56"）
  */
 function formatNumberDecimal(
-  rawValue: number | string | Decimal,
+  rawValue: Decimal.Value,
   decimals: number,
   fixedDecimals: boolean,
   thousandsSeparator: string,
@@ -374,20 +417,35 @@ function formatNumberDecimal(
  *
  * 参数 value 支持 number|string|Decimal
  */
-export function formatNumber(value: number | string | Decimal, opts: FormatOptions = {}): string {
+export function formatNumber(value: Decimal.Value, opts: FormatOptions = {}): string {
   if (value === null || value === undefined) return '';
 
-  const { decimals, fixedDecimals, thousandsSeparator, decimalSeparator, rounding, showPlus } = {
+  const {
+    decimals: optDecimals,
+    fixedDecimals,
+    thousandsSeparator,
+    decimalSeparator,
+    rounding,
+    showPlus,
+  } = {
     ...DEFAULTS,
     ...opts,
   };
 
   const currency = opts.currency ?? null;
 
-  const dPlaces = Math.max(
-    0,
-    Math.floor(Number.isFinite(decimals as number) ? (decimals as number) : DEFAULTS.decimals),
-  );
+  // 处理 decimals === -1 的自动检测
+  let dPlaces: number;
+  if (typeof optDecimals === 'number' && optDecimals === -1) {
+    dPlaces = detectDecimalPlaces(value);
+  } else {
+    dPlaces = Math.max(
+      0,
+      Math.floor(
+        Number.isFinite(optDecimals as number) ? (optDecimals as number) : DEFAULTS.decimals,
+      ),
+    );
+  }
 
   // 决定是否走快速路径
   let useFastPath = false;
@@ -396,7 +454,7 @@ export function formatNumber(value: number | string | Decimal, opts: FormatOptio
   } else if (typeof value === 'string') {
     useFastPath = canUseNumberPath(value, dPlaces);
   } else {
-    // value 为 Decimal 实例或其它对象，优先走 decimal.js 路径
+    // value 为 Decimal 实例或其它对象，优先��� decimal.js 路径
     useFastPath = false;
   }
 

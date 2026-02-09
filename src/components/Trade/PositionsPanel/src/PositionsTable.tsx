@@ -1,6 +1,6 @@
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import IconButton from '@mui/material/IconButton';
+// import IconButton from '@mui/material/IconButton';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableContainer from '@mui/material/TableContainer';
@@ -8,13 +8,15 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 
-import IconEditPencil from '@/assets/icons/icon-edit-pencil.svg?react';
+// import IconEditPencil from '@/assets/icons/icon-edit-pencil.svg?react';
 import IconPlus from '@/assets/icons/icon-plus.svg?react';
 import { MARGIN_TYPE } from '@/common/trade';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 
-import { CancelAllPositionsBtn } from './CloseCancel/CloseAllPositions';
+import { CancelAllPositionsBtn } from './CloseCancelAll/CloseAllPositions';
+import { ClosePositionBtn } from './ClosePosition';
+import { PositionTpSlBtn } from './PositionMarketTPSL';
 
 export default function PositionsTable() {
   const { activePositions } = useTradeRecord();
@@ -132,12 +134,8 @@ export default function PositionsTable() {
                 </Button>
               </StyleTbCell>
               <StyleTbCell align="right">
-                <Button color="tertiary" size="small">
-                  Limit
-                </Button>
-                <Button color="tertiary" size="small" className="ml-2">
-                  Market
-                </Button>
+                {/* <ClosePositionBtn /> */}
+                dd
               </StyleTbCell>
             </TableRow>
             {activePositions.map((item) => (
@@ -173,29 +171,26 @@ export default function PositionsTable() {
                 <StyleTbCell>{item.margin}</StyleTbCell>
                 <StyleTbCell>0</StyleTbCell>
                 <StyleTbCell>
-                  <Box className="flex">
-                    <Box className="flex flex-col">
-                      <Box className="flex flex-col">
-                        <Typography variant="body2" color={'long'} className="font-medium">
-                          {'3700.76'}
-                        </Typography>
-                        <Typography variant="body2" color={'short'} className="font-medium">
-                          {'3850'}
-                        </Typography>
-                      </Box>
-                    </Box>
-                    <IconButton>
-                      <IconEditPencil className="inline-block" />
-                    </IconButton>
-                  </Box>
+                  <PositionTpSlBtn
+                    price="3850"
+                    markPrice="45454"
+                    quantityDecimal={3}
+                    priceDecimal={4}
+                    amountDecimal={3}
+                    lastPrice="4444"
+                    position={item}
+                  />
                 </StyleTbCell>
                 <StyleTbCell align="right">
-                  <Button color="tertiary" size="small">
-                    Limit
-                  </Button>
-                  <Button color="tertiary" size="small" className="ml-2">
-                    Market
-                  </Button>
+                  <ClosePositionBtn
+                    price="3850"
+                    markPrice="45454"
+                    quantityDecimal={3}
+                    priceDecimal={4}
+                    amountDecimal={3}
+                    lastPrice="4444"
+                    position={item}
+                  />
                 </StyleTbCell>
               </TableRow>
             ))}

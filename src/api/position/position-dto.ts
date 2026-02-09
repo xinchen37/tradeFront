@@ -6,7 +6,7 @@ export interface PosPositionRequest {
 }
 
 export interface PosPositionResponse {
-  posId: string; //	仓位ID
+  posId: number; //	仓位ID
   symbol: string; //交易对唯一标识
   tradeCoinIcon: string; //标的币种图标
   // showSymbol: string; //合约交易对符号

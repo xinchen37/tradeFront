@@ -42,7 +42,15 @@ export const useAccount = () => {
    * 当前账户可用余额
    */
   const accountAvbAmount = useMemo(() => {
-    return curAccountAsset?.avbAmount;
+    return curAccountAsset?.avbAmount || '0';
+  }, [curAccountAsset]);
+
+  /**
+   * 当前账户冻结保证金
+   
+   */
+  const frozenMargin = useMemo(() => {
+    return curAccountAsset?.frozenAmount || '0';
   }, [curAccountAsset]);
 
   const accountAddress = useMemo(() => {
@@ -78,6 +86,7 @@ export const useAccount = () => {
     updateAccountAssetList,
     setAccountInfo,
     setUserName,
+    frozenMargin,
     totalPnl,
     totalEquity,
     marginType,

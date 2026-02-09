@@ -12,7 +12,7 @@ import type { Address } from 'viem';
 
 import type { CommonChainCoinResponse, chainCoinListInfo } from '@/api/common/common-dto';
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
-import IconSolana from '@/assets/icons/icon-solana.svg';
+// import IconSolana from '@/assets/icons/icon-solana.svg';
 // import IconUSD1 from '@/assets/icons/icon-usd1.png';
 import ClearableTextfield from '@/components/ClearableTextField';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
@@ -118,25 +118,28 @@ const SelectChainCard = ({
         </Typography>
         <Box className="flex cursor-pointer items-center justify-between">
           <Box className="flex items-center gap-x-2">
-            <Box component={'img'} src={IconSolana} className="h-6 w-6" />
-            <Typography variant="subtitle2">Solana</Typography>
+            <Box
+              component={'img'}
+              src={currChain?.icon}
+              className="border-layer h-6 w-6 rounded-full"
+            />
+            <Typography variant="subtitle2">{currChain?.chainShowName}</Typography>
           </Box>
           <IconChevronOutline />
         </Box>
       </Box>
       <Popover anchorEl={anchorEl} open={open} onClose={handleClose}>
-        <Box className="bg-layer-dark flex flex-col rounded-lg px-4 py-2">
-          <Box>1.111</Box>
-          <Box>1.111</Box>
+        <Box className="bg-layer-dark flex min-w-42.5 flex-col rounded-lg px-4 py-2">
           {chainCoinList.map((el) => (
             <Box
+              className="flex items-center gap-x-2"
               key={el.chainId}
               onClick={() => {
                 onChainChange(el);
               }}
             >
-              <Box component={'img'} src={IconSolana} className="h-6 w-6" />
-              <Typography variant="subtitle2">Solana</Typography>
+              <Box component={'img'} src={el.icon} className="h-6 w-6 rounded-full" />
+              <Typography variant="subtitle2">{el.chainShowName}</Typography>
             </Box>
           ))}
         </Box>

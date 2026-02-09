@@ -13,7 +13,7 @@ type Props = DialogProps & { onWalletSelect?(v: WalletConnectBtn): void };
 export default function ConnectWalletDialog({ onWalletSelect, ...props }: Props) {
   return (
     <Dialog {...props}>
-      <Box className="mb-8 flex w-[360px] items-center justify-center gap-x-1">
+      <Box className="mb-8 flex w-90 items-center justify-center gap-x-1">
         <IconBrand className="h-6 w-6" />
         <IconBrandLabel className="h-10 w-20" />
       </Box>

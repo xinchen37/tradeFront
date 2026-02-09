@@ -105,7 +105,7 @@ export const orderCancelAll = (data: OrderCancelAllRequest) => {
  * @description 查询订单详情
  */
 export const orderOrderInfo = (params: OrderInfoRequest) => {
-  return http.get<OrderInfoResponse>(`${prefix}/operate/pri/order-info`, { params });
+  return http.get<OrderInfoResponse>(`${prefix}/query/pri/order-info`, { params });
 };
 
 /**
@@ -114,7 +114,7 @@ export const orderOrderInfo = (params: OrderInfoRequest) => {
  * @description 查询当前订单列表
  */
 export const orderActiveOrderList = (params: OrderActiveOrderListRequest) => {
-  return http.get<orderActiveOrderListResponse[]>(`${prefix}/operate/pri/active-order-list`, {
+  return http.get<orderActiveOrderListResponse[]>(`${prefix}/query/pri/active-order-list`, {
     params,
   });
 };
@@ -125,7 +125,7 @@ export const orderActiveOrderList = (params: OrderActiveOrderListRequest) => {
  * @description 查询历史订单列表
  */
 export const orderOrderHistory = (params: orderHistoryRequest) => {
-  return http.get<orderHistoryResponse[]>(`${prefix}/operate/pri/order-history`, {
+  return http.get<orderHistoryResponse[]>(`${prefix}/query/pri/order-history`, {
     params,
   });
 };
@@ -135,7 +135,7 @@ export const orderOrderHistory = (params: orderHistoryRequest) => {
  * @description 查询历史成交列表
  */
 export const orderTradeHistory = (params: orderTradeHistoryRequest) => {
-  return http.get<orderTradeHistoryResponse[]>(`${prefix}/operate/pri/trade-history`, {
+  return http.get<orderTradeHistoryResponse[]>(`${prefix}/query/pri/trade-history`, {
     params,
   });
 };
@@ -145,7 +145,7 @@ export const orderTradeHistory = (params: orderTradeHistoryRequest) => {
  * @description 根据仓位ID查询当前止盈止损列表
  */
 export const orderPositionTsSlList = (params: orderPositionTsSlRequest) => {
-  return http.get<orderPositionTsSlResponse[]>(`${prefix}/operate/pri/position-tpsl-list`, {
+  return http.get<orderPositionTsSlResponse[]>(`${prefix}/query/pri/position-tpsl-list`, {
     params,
   });
 };

@@ -76,15 +76,16 @@ export default function LimitMarket({
     control,
     trigger,
     setValue,
-    // clearErrors,
+
+    clearErrors,
     // reset,
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
       size: size,
       price: price,
-      // tpTriggerPrice: tpTriggerPrice,
-      // slTriggerPrice: slTriggerPrice,
+      tpTriggerPrice: tpTriggerPrice,
+      slTriggerPrice: slTriggerPrice,
     },
   });
 
@@ -99,17 +100,27 @@ export default function LimitMarket({
 
   const [openOrderConfirmDialog, setOpenOrderConfirmDialog] = useState(false);
 
-  const tpSlInputDisabled = useMemo(() => {
-    return !size || !price;
-  }, [size, price]);
-
   // 止盈止损触发必须有价格和数量
   const tpSlInputTooltip = useMemo(() => {
-    if (!price) return 'Must specify order size and entry price.';
-    if (!size) return 'Must specify order size.';
+    const priceText = 'Must specify order size and entry price.';
+    const sizeText = 'Must specify order size.';
+    if (gainType === 1) {
+      if (!price) return priceText;
+      if (!size) return sizeText;
+    } else {
+      if (!price) return priceText;
+    }
 
     return '';
-  }, [size, price]);
+  }, [size, price, gainType]);
+
+  const tpSlInputDisabled = useMemo(() => {
+    if (gainType === 1) {
+      return !size || !price;
+    } else {
+      return !price;
+    }
+  }, [size, price, gainType]);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setIsTPSLChecked(event.target.checked);
@@ -118,6 +129,10 @@ export default function LimitMarket({
   const sizeDecimals = useMemo(() => {
     return sizeType === SYMBOL_COINS.coin1 ? quantityDecimals : amountDecimals;
   }, [sizeType, quantityDecimals, amountDecimals]);
+
+  const gainInputDecimals = useMemo(() => {
+    return gainType === 1 ? amountDecimals : 2;
+  }, [gainType, amountDecimals]);
 
   // Slider可用资产比例的保证金 计算size
   const handleAvbSliderCalcSize = useCallback(
@@ -229,6 +244,19 @@ export default function LimitMarket({
     return true;
   }, []);
 
+  // 验证 止盈价格
+  const validateTpTriggerPrice = useCallback(() => {
+    // if (v) {
+    //   if (Decimal(v).lte(price)) return 'Trigger price must be greater than 0.';
+    // }
+    return true;
+  }, []);
+
+  // 验证 止损价格
+  const validateStTriggerPrice = useCallback(() => {
+    return true;
+  }, []);
+
   const [btnLoading, setBtnLoading] = useState({
     long: false,
     short: false,
@@ -291,6 +319,9 @@ export default function LimitMarket({
                       numberOpts={{
                         decimals: priceDecimals,
                       }}
+                      onFocus={() => {
+                        clearErrors();
+                      }}
                       onChange={(v) => {
                         field.onChange(v);
                         setPrice?.(v);
@@ -332,6 +363,9 @@ export default function LimitMarket({
                     value={field.value}
                     numberOpts={{
                       decimals: sizeDecimals,
+                    }}
+                    onFocus={() => {
+                      clearErrors();
                     }}
                     onChange={(v) => {
                       field.onChange(v);
@@ -445,7 +479,7 @@ export default function LimitMarket({
             {/**  TP/SL  */}
             {isTPSLChecked && (
               <Box className="mt-2 flex flex-col gap-y-4">
-                <Box>
+                <Box className="flex flex-col gap-y-1">
                   <Box className="flex gap-x-4">
                     <Tooltip
                       title={tpSlInputTooltip}
@@ -453,23 +487,37 @@ export default function LimitMarket({
                       arrow={false}
                       slotProps={slotProps}
                       disableHoverListener={!tpSlInputDisabled}
+                      disableFocusListener={!tpSlInputDisabled}
+                      disableTouchListener={!tpSlInputDisabled}
                     >
                       <Box className={`flex-1 ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}>
-                        <TradeInput
-                          value={tpTriggerPrice}
-                          onChange={setTpTriggerPrice}
-                          disabled={tpSlInputDisabled}
-                          label="TP Trigger Price"
-                          numberOpts={{
-                            decimals: priceDecimals,
+                        <Controller
+                          name="tpTriggerPrice"
+                          control={control}
+                          rules={{
+                            validate: validateTpTriggerPrice,
                           }}
-                          selectProps={{
-                            value: tpslTriggerType,
-                            menus: TpSlTriggerMenus,
-                            onChange: (v) => {
-                              setTpslTriggerType?.(v as TpslTriggerType);
-                            },
-                          }}
+                          render={({ field }) => (
+                            <TradeInput
+                              value={field.value}
+                              onChange={(v) => {
+                                field.onChange(v);
+                                setTpTriggerPrice?.(v);
+                              }}
+                              disabled={tpSlInputDisabled}
+                              label="TP Trigger Price"
+                              numberOpts={{
+                                decimals: priceDecimals,
+                              }}
+                              selectProps={{
+                                value: tpslTriggerType,
+                                menus: TpSlTriggerMenus,
+                                onChange: (v) => {
+                                  setTpslTriggerType?.(v as TpslTriggerType);
+                                },
+                              }}
+                            />
+                          )}
                         />
                       </Box>
                     </Tooltip>
@@ -483,12 +531,17 @@ export default function LimitMarket({
                         arrow={false}
                         slotProps={slotProps}
                         disableHoverListener={!tpSlInputDisabled}
+                        disableFocusListener={!tpSlInputDisabled}
+                        disableTouchListener={!tpSlInputDisabled}
                       >
                         <TradeInput
                           value={tpGain}
                           disabled={tpSlInputDisabled}
                           onChange={(v) => {
                             setTpGain(v);
+                          }}
+                          numberOpts={{
+                            decimals: gainInputDecimals,
                           }}
                           selectProps={{
                             value: gainType,
@@ -502,36 +555,62 @@ export default function LimitMarket({
                       </Tooltip>
                     </Box>
                   </Box>
+                  {errors.tpTriggerPrice?.message && (
+                    <Box>
+                      <Typography
+                        color="error"
+                        className="text-[12px] font-normal"
+                        variant="subtitle2"
+                      >
+                        {errors.tpTriggerPrice?.message}
+                      </Typography>
+                    </Box>
+                  )}
                 </Box>
 
-                <Box>
+                <Box className="flex flex-col gap-y-1">
                   <Box className="flex gap-x-4">
-                    <Box className={`flex-1 ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}>
-                      <Tooltip
-                        title={tpSlInputTooltip}
-                        placement="top"
-                        arrow={false}
-                        slotProps={slotProps}
-                        disableHoverListener={!tpSlInputDisabled}
-                      >
-                        <TradeInput
-                          value={slTriggerPrice}
-                          disabled={tpSlInputDisabled}
-                          onChange={setSlTriggerPrice}
-                          numberOpts={{
-                            decimals: priceDecimals,
+                    <Tooltip
+                      title={tpSlInputTooltip}
+                      placement="top"
+                      arrow={false}
+                      slotProps={slotProps}
+                      disableHoverListener={!tpSlInputDisabled}
+                      disableFocusListener={!tpSlInputDisabled}
+                      disableTouchListener={!tpSlInputDisabled}
+                    >
+                      <Box className={`flex-1 ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}>
+                        <Controller
+                          name="slTriggerPrice"
+                          control={control}
+                          rules={{
+                            validate: validateStTriggerPrice,
                           }}
-                          selectProps={{
-                            value: tpslTriggerType,
-                            menus: TpSlTriggerMenus,
-                            onChange: (v) => {
-                              setTpslTriggerType?.(v as TpslTriggerType);
-                            },
-                          }}
-                          label="SL Trigger Price"
+                          render={({ field }) => (
+                            <TradeInput
+                              value={field.value}
+                              onChange={(v) => {
+                                field.onChange(v);
+                                setSlTriggerPrice?.(v);
+                              }}
+                              disabled={tpSlInputDisabled}
+                              label="ST Trigger Price"
+                              numberOpts={{
+                                decimals: priceDecimals,
+                              }}
+                              selectProps={{
+                                value: tpslTriggerType,
+                                menus: TpSlTriggerMenus,
+                                onChange: (v) => {
+                                  setTpslTriggerType?.(v as TpslTriggerType);
+                                },
+                              }}
+                            />
+                          )}
                         />
-                      </Tooltip>
-                    </Box>
+                      </Box>
+                    </Tooltip>
+
                     <Box
                       className={`w-[36%] flex-none ${tpSlInputDisabled ? 'cursor-no-drop' : ''}`}
                     >
@@ -541,6 +620,8 @@ export default function LimitMarket({
                         arrow={false}
                         slotProps={slotProps}
                         disableHoverListener={!tpSlInputDisabled}
+                        disableFocusListener={!tpSlInputDisabled}
+                        disableTouchListener={!tpSlInputDisabled}
                       >
                         <TradeInput
                           value={slGain}
@@ -548,11 +629,14 @@ export default function LimitMarket({
                           onChange={(v) => {
                             setSlGain(v);
                           }}
+                          numberOpts={{
+                            decimals: gainInputDecimals,
+                          }}
                           selectProps={{
                             value: gainType,
                             menus: TpSlTriggerGainMenus,
                             onChange: (v) => {
-                              setGainType?.(v as TpslTriggerType);
+                              setGainType?.(v as number);
                             },
                           }}
                           label="Gain"
@@ -560,6 +644,17 @@ export default function LimitMarket({
                       </Tooltip>
                     </Box>
                   </Box>
+                  {errors.slTriggerPrice?.message && (
+                    <Box>
+                      <Typography
+                        color="error"
+                        className="text-[12px] font-normal"
+                        variant="subtitle2"
+                      >
+                        {errors.slTriggerPrice?.message}
+                      </Typography>
+                    </Box>
+                  )}
                 </Box>
               </Box>
             )}
