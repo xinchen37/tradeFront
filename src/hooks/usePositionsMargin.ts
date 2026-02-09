@@ -41,7 +41,7 @@ export const usePositionsMargin = () => {
     (position: PosPositionResponse) => {
       let result = '0';
       if (!position) return result;
-      if (!activePositions.length || !allTickers.length) return result;
+      if (!activePositions.length || !allTickers.size) return result;
 
       // 全仓模式
       if (position.marginType === MARGIN_TYPE.cross) {
@@ -69,7 +69,7 @@ export const usePositionsMargin = () => {
       }
       return result;
     },
-    [activePositions.length, allTickers.length, crossPositions, holdMarginRate],
+    [activePositions.length, allTickers.size, crossPositions, holdMarginRate],
   );
 
   /**
@@ -81,7 +81,7 @@ export const usePositionsMargin = () => {
       let result = '0';
 
       if (!position) return result;
-      if (!activePositions.length || !allTickers.length) return totalEquity || '0';
+      if (!activePositions.length || !allTickers.size) return totalEquity || '0';
 
       if (position.marginType === MARGIN_TYPE.cross) {
         // 全仓
@@ -90,7 +90,8 @@ export const usePositionsMargin = () => {
         // 资产总额 - （全部仓总保证金 + 全部仓未实现盈亏）
 
         crossPositions.forEach((item) => {
-          const contractInfo = allTickers.find((el) => el.symbol === item.symbol);
+          // const contractInfo = allTickers.find((el) => el.symbol === item.symbol);
+          const contractInfo = allTickers.get(item.symbol);
           // 当前合约的标记价
           const marketPrice = contractInfo?.markPrice || '0';
 
@@ -113,7 +114,7 @@ export const usePositionsMargin = () => {
         result = Decimal.sub(totalEquity || '0', sum).toFixed();
       } else {
         // 逐仓
-        const contractInfo = allTickers.find((el) => el.symbol === position.symbol);
+        const contractInfo = allTickers.get(position.symbol);
 
         // 当前合约的标记价格
         const marketPrice = contractInfo?.markPrice || '0';

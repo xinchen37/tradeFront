@@ -8,8 +8,8 @@ import type {
 } from '@/lib/ws/market-data-dto';
 
 type MarketPubData = {
-  allTickersData: AllTickersData[];
-  setAllTickersData: (data: AllTickersData[]) => void;
+  allTickersData: Map<AllTickersData['symbol'], AllTickersData>;
+  setAllTickersData: (data: Map<AllTickersData['symbol'], AllTickersData>) => void;
   depthData: DepthData | null;
   setDepthData: (data: DepthData) => void;
   markPriceData: MarkPriceData | null;
@@ -18,7 +18,7 @@ type MarketPubData = {
   setLatestTradeDeal: (data: TradeDealData) => void;
 };
 export const useMarketPubData = create<MarketPubData>((set) => ({
-  allTickersData: [],
+  allTickersData: new Map(),
   depthData: null,
   markPriceData: null,
   latestTradeDeal: null,

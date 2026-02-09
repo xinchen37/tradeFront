@@ -236,7 +236,7 @@ export const usePositionsLiqPrice = () => {
     if (curCrossPost) {
       const pnl = estimateClosePositionPnl({
         entryPrice: curCrossPost.entryPrice,
-        currentPrice: markPrice || '0',
+        currentPrice: markPrice.toString() || '0',
         size: curCrossPost.posQty,
         side: curCrossPost.side,
       });
@@ -252,23 +252,30 @@ export const usePositionsLiqPrice = () => {
   const getCrossUnrealizedPnlExclPosition = useCallback(() => {
     let total = '0';
     crossPositions.forEach((item) => {
-      let profit = '0';
-      allTickers.some((pair) => {
-        if (item.symbol === pair.symbol) {
-          // 盈利利润 =（标记价 - 开仓价）* 持仓数量
-          // 多单 未实现盈亏 = 利润
-          // 空单 未实现盈亏 = 0 - 利润
-          const amount = estimateClosePositionPnl({
-            currentPrice: `${pair.markPrice || '0'}`,
+      // allTickers.some((pair) => {
+      //   if (item.symbol === pair.symbol) {
+      //     // 盈利利润 =（标记价 - 开仓价）* 持仓数量
+      //     // 多单 未实现盈亏 = 利润
+      //     // 空单 未实现盈亏 = 0 - 利润
+      // const amount = estimateClosePositionPnl({
+      //   currentPrice: `${pair.markPrice || '0'}`,
+      //   entryPrice: item.entryPrice,
+      //   size: `${item.posQty}`,
+      //   side: item.side,
+      // });
+      //     profit = amount;
+      //     return true;
+      //   }
+      //   return false;
+      // });
+      const profit = allTickers.has(item.symbol)
+        ? estimateClosePositionPnl({
+            currentPrice: `${allTickers.get(item.symbol)!.markPrice || '0'}`,
             entryPrice: item.entryPrice,
             size: `${item.posQty}`,
             side: item.side,
-          });
-          profit = amount;
-          return true;
-        }
-        return false;
-      });
+          })
+        : '0';
       total = Decimal.add(total, profit).toFixed();
     });
 
