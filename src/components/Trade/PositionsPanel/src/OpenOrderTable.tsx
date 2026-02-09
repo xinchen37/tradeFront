@@ -114,16 +114,18 @@ export default function PositionsTable() {
                       </Box>
                     </Box>
                   </StyleTbCell>
-                  <StyleTbCell align="right">
-                    <Button
-                      color="tertiary"
-                      size="small"
-                      loading={cancelLoading[item.orderId]}
-                      onClick={() => handleCancel(item)}
-                    >
-                      cancel
-                    </Button>
-                  </StyleTbCell>
+                  {activeOrders.length > 0 && (
+                    <StyleTbCell align="right">
+                      <Button
+                        color="tertiary"
+                        size="small"
+                        loading={cancelLoading[item.orderId]}
+                        onClick={() => handleCancel(item)}
+                      >
+                        cancel
+                      </Button>
+                    </StyleTbCell>
+                  )}
                 </TableRow>
               ))}
             </TableBody>

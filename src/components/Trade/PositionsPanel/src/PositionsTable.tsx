@@ -47,9 +47,12 @@ export default function PositionsTable() {
               <StyleThCell className="underline decoration-dotted underline-offset-[3px]">
                 TP/SL
               </StyleThCell>
-              <StyleThCell align="right">
-                <CancelAllPositionsBtn />
-              </StyleThCell>
+
+              {activePositions.length > 0 && (
+                <StyleThCell align="right">
+                  <CancelAllPositionsBtn />
+                </StyleThCell>
+              )}
             </TableRow>
           </TableHead>
           {activePositions.length > 0 ? (
