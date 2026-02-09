@@ -25,6 +25,7 @@ import IconSetting from '@/assets/icons/icon-setting.svg?react';
 import { walletConnectConfig } from '@/common';
 import ConnectWalletButton from '@/components/WalletButton';
 import { useAccount } from '@/hooks';
+import { useToast } from '@/hooks/useToast';
 import { useUserData } from '@/stores';
 import { limitWords } from '@/utils';
 
@@ -70,19 +71,23 @@ const AccountMenu = ({
   account,
   logout,
   setToken,
+  userName,
   setAccountName,
 }: {
   connection: UseConnectionReturnType;
   account: `0x${string}` | undefined;
   setToken: (token: string) => void;
+  userName: string | null;
   setAccountName: (name: string | null) => void;
   logout: () => void;
 }) => {
   const { userList, updateAccountAssetList } = useUserData();
 
-  const [accountIndex, setAccountIndex] = useState(0);
+  const [curUserName, setCurUserName] = useState(userName);
 
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+
+  const { openToast } = useToast();
 
   const handleClose = useCallback(() => {
     setAnchorEl(null);
@@ -105,40 +110,40 @@ const AccountMenu = ({
 
   // 切换账户
   const [switchLoading, setSwitchLoading] = useState<Record<string, boolean>>({});
-  const handleSwitchAccount = async ({
-    index,
-    name,
-    isMain,
-  }: {
-    index: number;
-    name: string;
-    isMain: boolean;
-  }) => {
-    if (index === accountIndex) return;
-    try {
-      setSwitchLoading((prev) => ({
-        ...prev,
-        [name]: true,
-      }));
-      const { data } = await commonUserChangeUser({ name, toMain: isMain });
-      setAccountIndex(index);
-      setToken(data);
-      setAccountName(name);
-      updateAccountAssetList();
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setSwitchLoading((prev) => ({
-        ...prev,
-        [name]: false,
-      }));
-    }
-  };
+  const handleSwitchAccount = useCallback(
+    async ({ name, isMain }: { name: string; isMain: boolean }) => {
+      if (name === curUserName) return;
+      try {
+        setSwitchLoading((prev) => ({
+          ...prev,
+          [name]: true,
+        }));
+        const { data } = await commonUserChangeUser({ name, toMain: isMain });
+        setCurUserName(name);
+        setToken(data);
+        setAccountName(name);
+        updateAccountAssetList();
+      } catch (error) {
+        const err = error as ServerError;
+        openToast(err.msg);
+      } finally {
+        setSwitchLoading((prev) => ({
+          ...prev,
+          [name]: false,
+        }));
+      }
+    },
+    [curUserName, openToast, setAccountName, setToken, updateAccountAssetList],
+  );
 
   // 当前主账户
   const mainAccount = useMemo(() => {
-    return userList?.find((item) => item.isMain);
-  }, [userList]);
+    const main = userList?.find((item) => item.isMain);
+    return {
+      ...main,
+      name: account,
+    };
+  }, [userList, account]);
 
   // 子账户集合
   const subAccounts = useMemo(() => {
@@ -197,7 +202,6 @@ const AccountMenu = ({
             key="main-account"
             onClick={() => {
               handleSwitchAccount({
-                index: 0,
                 name: account as string,
                 isMain: true,
               });
@@ -217,7 +221,7 @@ const AccountMenu = ({
                 </Typography>
               </Box>
               <Box className="flex items-center gap-x-2">
-                <Typography component={'span'} className="text-[14px] font-semibold">
+                <Typography component={'span'} className="cursor-pointer text-[14px] font-semibold">
                   {limitWords(account as string, 6, -4)}
                 </Typography>
                 <Box className="cursor-pointer" onClick={() => handleCopyAccount(account)}>
@@ -226,7 +230,7 @@ const AccountMenu = ({
               </Box>
             </Box>
 
-            {accountIndex === 0 && (
+            {(!userName || userName === mainAccount?.name) && (
               <Box>
                 {switchLoading[mainAccount?.name ?? ('main' as string)] ? (
                   <CircularProgress size={16} color="primary" />
@@ -248,7 +252,6 @@ const AccountMenu = ({
                       key={el.name}
                       onClick={() =>
                         handleSwitchAccount({
-                          index: index + 1,
                           name: el.name,
                           isMain: el.isMain,
                         })
@@ -274,7 +277,7 @@ const AccountMenu = ({
                           </Box>
                         </Box>
                       </Box>
-                      {accountIndex === index + 1 && (
+                      {userName === el.name && (
                         <Box className="flex-none">
                           {switchLoading[el?.name as string] ? (
                             <CircularProgress size={16} color="primary" />
@@ -339,7 +342,8 @@ const AccountMenu = ({
 };
 
 export default function Header() {
-  const { connection, isLogin, accountAddress, logout, setToken, setUserName } = useAccount();
+  const { connection, isLogin, accountAddress, logout, setToken, setUserName, userName } =
+    useAccount();
   const MenuList: { label: string; to: To }[] = [
     {
       label: 'Trade',
@@ -389,6 +393,7 @@ export default function Header() {
             connection={connection}
             account={accountAddress}
             logout={logout}
+            userName={userName}
             setToken={setToken}
             setAccountName={setUserName}
           />
