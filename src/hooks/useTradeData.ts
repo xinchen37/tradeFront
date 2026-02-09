@@ -18,7 +18,7 @@ export const useTradeData = () => {
    * @description: 标记价格
    */
   const markPrice = useMemo(() => {
-    return markPriceData?.markPrice || '0';
+    return `${markPriceData?.markPrice || 0}`;
   }, [markPriceData?.markPrice]);
 
   /**
@@ -26,7 +26,7 @@ export const useTradeData = () => {
    */
 
   const latestPrice = useMemo(() => {
-    return latestTradeDeal?.price || '0';
+    return `${latestTradeDeal?.price || 0}`;
   }, [latestTradeDeal?.price]);
 
   // 卖一
@@ -47,14 +47,14 @@ export const useTradeData = () => {
    * @description: 卖1价格
    */
   const askPrice = useMemo(() => {
-    return bid?.price || '0';
+    return `${bid?.price || 0}`;
   }, [bid?.price]);
 
   /**
    * @description: 买1价格
    */
   const bidPrice = useMemo(() => {
-    return ask?.price || '0';
+    return `${ask?.price || 0}`;
   }, [ask?.price]);
 
   /**
