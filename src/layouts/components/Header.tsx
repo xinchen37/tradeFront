@@ -349,10 +349,10 @@ export default function Header() {
       label: 'Portfolio',
       to: '/portfolio',
     },
-    {
-      label: 'subAccount',
-      to: '/subAccount',
-    },
+    // {
+    //   label: 'subAccount',
+    //   to: '/subAccount',
+    // },
     {
       label: 'Vaults',
       to: '/vaults',

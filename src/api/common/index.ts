@@ -4,6 +4,7 @@ import type {
   CommonChainCoinResponse,
   CommonClassifyAllResponse,
   CommonCoinResponse,
+  CommonFeeRateTierConfigsResponse,
   CommonLoginNonceRequest,
   CommonLoginNonceResponse,
   CommonLoginTokenRequest,
@@ -241,4 +242,14 @@ export const commonUserPositionTierConfigs = (params: { symbol: string }) => {
       params,
     },
   );
+};
+
+/**
+ * @接口地址 /api/common/pub/config/fee-rate-tier-configs
+ * @method GET
+ * @description 获取费率等级配置
+
+ */
+export const commonFeeRateTierConfigs = () => {
+  return http.get<CommonFeeRateTierConfigsResponse>(`${prefix}/pub/config/fee-rate-tier-configs`);
 };
