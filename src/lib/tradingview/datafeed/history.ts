@@ -2,6 +2,7 @@ import type { IDatafeedChartApi } from 'charting_library';
 import dayjs from 'dayjs';
 
 import { markKline } from '@/api/mark';
+import { toggleResolution } from '@/utils';
 
 const getBars: IDatafeedChartApi['getBars'] = (
   symbolInfo,
@@ -15,7 +16,7 @@ const getBars: IDatafeedChartApi['getBars'] = (
 
     try {
       const { data } = await markKline({
-        period: resolution,
+        period: toggleResolution(resolution),
         symbol: 2,
         limit: 1000,
         endTime: dayjs(to * 1000).toISOString(),
@@ -23,7 +24,7 @@ const getBars: IDatafeedChartApi['getBars'] = (
       if (data.length) {
         onResult(
           data.map(({ open, close, time, high, low }) => ({
-            time,
+            time: time,
             open: Number(open),
             close: Number(close),
             high: Number(high),
