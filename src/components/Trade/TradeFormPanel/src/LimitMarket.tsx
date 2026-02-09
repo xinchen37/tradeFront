@@ -1,6 +1,7 @@
 // import { useState } from 'react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useParams } from 'react-router';
 
 import { Checkbox, FormGroup, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -8,6 +9,8 @@ import Button from '@mui/material/Button';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Tooltip from '@mui/material/Tooltip';
+
+import { filter, take } from 'rxjs';
 
 import { COIN } from '@/common/config';
 import { SIDE_TYPE, SYMBOL_COINS, getMarginBySize, getSizeByMargin } from '@/common/trade';
@@ -19,6 +22,8 @@ import OrderConfirmDialog from '@/components/Trade/TradeFormPanel/src/OrderConfi
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
 import { useToast } from '@/hooks/useToast';
+import { useTradeData } from '@/hooks/useTradeData';
+import { marketDataService } from '@/lib/ws/market-data';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { OpenOrderProps, TimeInForceType, TpslTriggerType } from '@/types/common';
 import { Decimal } from '@/utils/number';
@@ -77,6 +82,8 @@ export default function LimitMarket({
   setPrice,
   handelOpenOrder,
 }: LimitMarketProps) {
+  const { midPrice } = useTradeData();
+  const { symbol } = useParams<{ symbol: string | undefined }>();
   const {
     control,
     trigger,
@@ -378,6 +385,28 @@ export default function LimitMarket({
     },
     [handelOpenOrder, trigger, orderNoConfirmed, openToast],
   );
+
+  useEffect(() => {
+    if (!symbol) return;
+
+    const subMarketData = marketDataService.orderDepth$
+      .pipe(
+        filter((data) => !!data.asks.length && !!data.bids.length),
+        take(1), // 只取第一次有效数据
+      )
+      .subscribe((data) => {
+        const asks = data?.asks || [];
+        const down = asks.sort((a, b) => Number(b.price) - Number(a.price));
+        const bids = data?.bids || [];
+        const up = bids.sort((a, b) => Number(a.price) - Number(b.price));
+        const askPrice = down[0]?.price || '0';
+        const bidPrice = up[0]?.price || '0';
+        const mid = Decimal(askPrice).add(bidPrice).div(2).toFixed();
+        setValue('price', mid);
+      });
+
+    return () => subMarketData.unsubscribe(); // 清理函数
+  }, [symbol, setValue]);
   return (
     <>
       <Box component={FormControl} className="flex flex-col">
@@ -408,7 +437,11 @@ export default function LimitMarket({
                       }}
                       priceMenu={{
                         midText: 'Mid',
-                        onMid: () => {},
+                        onMid: () => {
+                          setValue('price', midPrice);
+                          setPrice?.(midPrice);
+                          inputPriceCalcAvbSlider(midPrice);
+                        },
                         symbol: symbolCoins[1]?.name,
                       }}
                     />
