@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import Button from '@mui/material/Button';
 
+import { MARGIN_TYPE } from '@/common/trade';
 import AdjustMarginDialog from '@/components/AdjustMarginDialog';
 import { useUserData } from '@/stores/useUserData';
 
@@ -15,7 +16,7 @@ const MarginModeButton = ({ symbol }: { symbol: string }) => {
   return (
     <>
       <Button color="tertiary" size="small" className="flex-1" onClick={() => setOpen(true)}>
-        {marginType === 1 ? 'Cross' : 'Isolated'}
+        {marginType === MARGIN_TYPE.cross ? 'Cross' : 'Isolated'}
       </Button>
       <AdjustMarginDialog
         open={open}
