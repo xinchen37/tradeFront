@@ -3,9 +3,9 @@ import { useState } from 'react';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
-import TradeHistoryTable from '@/components/Portfolio/TablesSection/src/TradeHistoryTable.tsx';
 import OpenOrdersTable from '@/components/Trade/PositionsPanel/src/OpenOrderTable.tsx';
 import PositionTable from '@/components/Trade/PositionsPanel/src/PositionsTable.tsx';
+import TradeHistoryTable from '@/components/Trade/PositionsPanel/src/TradeHistoryTable.tsx';
 
 import BalanceTable from './src/BalanceTable';
 import DepositWithdrawTable from './src/DepositWithdrawTable';
