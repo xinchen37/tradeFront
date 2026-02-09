@@ -20,7 +20,6 @@ export default function AccountChart({
     const seriesDataMap = [
       [250, 300, 700, 350, 100, 1900, 650], // 索引 0 对应的数据
       [100, 200, 300, 400, 500, 600, 700], // 索引 1 对应的数据
-      [800, 700, 600, 500, 400, 300, 200], // 索引 2 对应的数据
     ];
 
     const currentData = seriesDataMap[curTabIndex] || seriesDataMap[0]; // 默认使用第一个数据
