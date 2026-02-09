@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useParams } from 'react-router';
 
 import Box from '@mui/material/Box';
@@ -10,8 +10,7 @@ import dayjs from 'dayjs';
 import { markTrades } from '@/api/mark';
 import type { MarkTradesResponse } from '@/api/mark/mark-dto';
 import { useDecimalFormat } from '@/hooks/useDecimalFormate';
-
-// import { useDecimalFormat } from '@/hooks/useDecimalFormate';
+import { marketDataService } from '@/lib/ws/market-data';
 
 function RecentTradeRecord({ isLong, price, quantity, timestamp }: MarkTradesResponse) {
   const { priceFormatted, quantityFormatted } = useDecimalFormat({
@@ -52,6 +51,32 @@ export default function RecentTrades() {
     refetchOnWindowFocus: false,
   });
 
+  const [realTimeData, setRealTimeData] = useState<MarkTradesResponse[]>();
+
+  const record = useMemo(() => {
+    if (realTimeData && realTimeData.length) {
+      return realTimeData;
+    } else {
+      return data;
+    }
+  }, [data, realTimeData]);
+
+  useEffect(() => {
+    const subs = [
+      marketDataService.tradeDeal$.subscribe((data) => {
+        setRealTimeData(
+          data.map((item) => ({
+            ...item,
+            amount: item.amount.toString(),
+            price: item.price.toString(),
+            quantity: item.quantity.toString(),
+          })),
+        );
+      }),
+    ];
+    return () => subs.forEach((sub) => sub.unsubscribe());
+  }, []);
+
   return (
     <Box>
       <Box className="flex w-full flex-col gap-y-2">
@@ -64,17 +89,17 @@ export default function RecentTrades() {
             className="w-21.25 text-right font-medium"
             color="textSecondary"
           >
-            Size(USD1)
+            Size(BTC)
           </Typography>
           <Typography
             variant="body3"
             className="w-21.25 text-right font-medium"
             color="textSecondary"
           >
-            Total(BTC)
+            Time
           </Typography>
         </Box>
-        {data?.map((trade) => (
+        {record?.map((trade) => (
           <RecentTradeRecord {...trade} key={trade.timestamp} />
         ))}
       </Box>
