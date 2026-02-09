@@ -10,6 +10,7 @@ import ClearableTextField from '@/components/ClearableTextField';
 // import { MARGIN_TYPE } from '@/common/trade';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 import LeverageSlider from '@/components/LeverageSlider';
+import { useToast } from '@/hooks/useToast';
 import { useUserData } from '@/stores/useUserData';
 import { Decimal, formatNumber } from '@/utils/number';
 
@@ -80,6 +81,8 @@ export default function ModifyLeverageDialog({
 
   const { modifyUserSymbolSettings } = useUserData();
 
+  const { openToast } = useToast();
+
   const leverage = useMemo(() => {
     return `${inputValue}X`;
   }, [inputValue]);
@@ -108,17 +111,19 @@ export default function ModifyLeverageDialog({
 
     setInputValue(inputValue - 1);
   }, [min, inputValue]);
-  const handleConfirm = async () => {
+  const handleConfirm = useCallback(async () => {
     try {
       setLoading(true);
       await modifyUserSymbolSettings({ symbol, lever: inputValue });
       onFinish?.();
     } catch (error) {
-      console.log(error);
+      const err = error as ServerError;
+      const msg = err?.message || err.msg;
+      openToast(msg, 'error');
     } finally {
       setLoading(false);
     }
-  };
+  }, [inputValue, modifyUserSymbolSettings, onFinish, openToast, symbol]);
   return (
     <Dialog
       {...props}

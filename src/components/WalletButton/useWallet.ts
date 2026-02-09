@@ -5,6 +5,7 @@ import { useConnect, useConnectors, useSignMessage } from 'wagmi';
 import { commonLoginNonce, commonLoginToken } from '@/api/common';
 import { walletConnectConfig } from '@/common';
 import { useAccount } from '@/hooks/useAccount';
+import { useToast } from '@/hooks/useToast';
 
 export type WalletConnectBtn = (typeof walletConnectConfig)[number];
 
@@ -21,6 +22,7 @@ export function useWallet() {
   const { logout, setToken, updateAccountAssetList } = useAccount();
   const [step, setStep] = useState<EnumValue<typeof StepList> | null>(null);
   const [currentWallet, setCurrentWallet] = useState<WalletConnectBtn | null>(null);
+  const { openToast } = useToast();
 
   // 当前连接的connector
   const connector = useMemo(() => {
@@ -61,11 +63,13 @@ export function useWallet() {
       setToken(res.data);
       updateAccountAssetList();
     } catch (error) {
-      console.log(error);
+      const err = error as ServerError;
+      const msg = err?.message || err.msg;
+      openToast(msg, 'error');
     } finally {
       setConnectLoading(false);
     }
-  }, [connector, connect, signMessage, logout, setToken, updateAccountAssetList]);
+  }, [connector, connect, signMessage, logout, setToken, openToast, updateAccountAssetList]);
 
   return { step, connectLoading, setStep, walletConnect, selectWallet };
 }

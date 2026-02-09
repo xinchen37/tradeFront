@@ -15,6 +15,7 @@ import { estimateClosePositionPnl } from '@/common/trade';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 import LeverageSlider from '@/components/LeverageSlider';
 import TradeInput from '@/components/Trade/TradeInput';
+import { useToast } from '@/hooks/useToast';
 import { Decimal, formatNumber } from '@/utils/number';
 import { signExpire } from '@/utils/serverTime';
 
@@ -93,6 +94,8 @@ export function ClosePositionDialog({
       price: price,
     },
   });
+
+  const { openToast } = useToast();
 
   const signMessage = useSignMessage();
 
@@ -220,11 +223,13 @@ export function ClosePositionDialog({
       await orderClose(params);
       onFinish?.();
     } catch (error) {
-      console.log(error);
+      const err = error as ServerError;
+      const msg = err?.message || err.msg;
+      openToast(msg, 'error');
     } finally {
       setLoading(false);
     }
-  }, [trigger, signMessage, position.posId, isMarket, getValues, onFinish]);
+  }, [trigger, signMessage, position.posId, isMarket, getValues, onFinish, openToast]);
   return (
     <Dialog
       {...props}

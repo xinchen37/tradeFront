@@ -55,7 +55,7 @@ export const walletConnectConfig = [
 ] as const;
 
 // 账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户；
-export const USER_ACCOUNT_TYPE = 4;
+export const USER_ACCOUNT_TYPE = 2;
 
 // 帐户币种 USD1 资产
 export const COIN = 'USD1';

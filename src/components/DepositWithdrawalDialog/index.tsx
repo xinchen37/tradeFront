@@ -19,6 +19,7 @@ import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 import { useAccount } from '@/hooks';
 import { useBalance } from '@/hooks/useBalance';
 import { useDeposit, useDepositAsset } from '@/hooks/useDeposit';
+import { useToast } from '@/hooks/useToast';
 import { useWithdraw, useWithdrawAsset } from '@/hooks/useWithdraw';
 import { Decimal, formatNumber } from '@/utils';
 
@@ -165,6 +166,8 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
     return withdrawFirstChain.chainId;
   });
 
+  const { openToast } = useToast();
+
   const [chainCoinBalance, setChainCoinBalance] = useState<string | null>(null);
 
   const [balanceLoading, setBalanceLoading] = useState(false);
@@ -286,7 +289,9 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
         await handlerWithdraw(params);
       }
     } catch (error) {
-      console.log(error);
+      const err = error as ServerError;
+      const msg = err?.message || err.msg;
+      openToast(msg, 'error');
     } finally {
       setBtnLoading(false);
     }
@@ -299,6 +304,7 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
     handlerDeposit,
     handlerWithdraw,
     curTabIndex,
+    openToast,
   ]);
 
   useEffect(() => {

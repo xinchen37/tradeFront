@@ -1,4 +1,4 @@
-import { type PropsWithChildren, useState } from 'react';
+import { type PropsWithChildren, useCallback, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -7,6 +7,7 @@ import Typography from '@mui/material/Typography';
 import IconHook from '@/assets/icons/icon-hook.svg?react';
 import { MARGIN_TYPE } from '@/common/trade';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
+import { useToast } from '@/hooks/useToast';
 import { useUserData } from '@/stores/useUserData';
 import type { MarginType } from '@/types/common';
 
@@ -47,21 +48,25 @@ export default function AdjustMarginDialog({
   const { modifyUserSymbolSettings } = useUserData();
   const OptionMap = { 'Cross Margin': MARGIN_TYPE.cross, 'Isolated Margin': MARGIN_TYPE.iso };
 
+  const { openToast } = useToast();
+
   const [curSelect, setCurSelect] = useState<EnumValue<typeof OptionMap>>(marginType);
 
   const [loading, setLoading] = useState(false);
-  const handleConfirm = async () => {
+  const handleConfirm = useCallback(async () => {
     try {
       setLoading(true);
       await modifyUserSymbolSettings({ symbol, marginType: curSelect });
       setMarginType(curSelect as MarginType);
       onFinish?.();
     } catch (error) {
-      console.log(error);
+      const err = error as ServerError;
+      const msg = err?.message || err.msg;
+      openToast(msg, 'error');
     } finally {
       setLoading(false);
     }
-  };
+  }, [curSelect, modifyUserSymbolSettings, onFinish, openToast, setMarginType, symbol]);
   return (
     <Dialog
       {...props}

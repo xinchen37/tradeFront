@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -10,6 +10,7 @@ import { useSignMessage } from 'wagmi';
 // import { MARGIN_TYPE } from '@/common/trade';
 import { orderCloseCancelAll } from '@/api/order';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
+import { useToast } from '@/hooks/useToast';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import { signExpire } from '@/utils/serverTime';
 
@@ -22,8 +23,9 @@ const useCancelAllPositions = ({ onFinish }: { onFinish?(): void }) => {
   const signMessage = useSignMessage();
   const [loading, setLoading] = useState(false);
   const { cancelAllPositionNoConfirmed, setCancelAllPositionNoConfirmed } = useTradeOrder();
+  const { openToast } = useToast();
 
-  const handleConfirm = async () => {
+  const handleConfirm = useCallback(async () => {
     try {
       setLoading(true);
       const expireTime = await signExpire();
@@ -34,11 +36,13 @@ const useCancelAllPositions = ({ onFinish }: { onFinish?(): void }) => {
       await orderCloseCancelAll({ signHash, signMsg });
       onFinish?.();
     } catch (error) {
-      console.log(error);
+      const err = error as ServerError;
+      const msg = err?.message || err.msg;
+      openToast(msg, 'error');
     } finally {
       setLoading(false);
     }
-  };
+  }, [onFinish, openToast, signMessage]);
   return {
     handleConfirm,
     setCancelAllPositionNoConfirmed,

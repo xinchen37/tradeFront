@@ -21,4 +21,5 @@ interface ImportMetaEnv {
 interface ServerError {
   code: number;
   msg: string;
+  message: string;
 }

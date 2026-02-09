@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography';
 // import { MARGIN_TYPE } from '@/common/trade';
 import { orderCancelAll } from '@/api/order';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
+import { useToast } from '@/hooks/useToast';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 
 type Props = DialogProps & {
@@ -19,17 +20,21 @@ const useCancelAllOrders = ({ onFinish }: { onFinish?(): void }) => {
   const [loading, setLoading] = useState(false);
   const { cancelAllOrderNoConfirmed, setCancelAllOrderNoConfirmed } = useTradeOrder();
 
-  const handleConfirm = async () => {
+  const { openToast } = useToast();
+
+  const handleConfirm = useCallback(async () => {
     try {
       setLoading(true);
       await orderCancelAll({});
       onFinish?.();
     } catch (error) {
-      console.log(error);
+      const err = error as ServerError;
+      const msg = err?.message || err.msg;
+      openToast(msg, 'error');
     } finally {
       setLoading(false);
     }
-  };
+  }, [onFinish, openToast]);
   return {
     handleConfirm,
     setCancelAllOrderNoConfirmed,
