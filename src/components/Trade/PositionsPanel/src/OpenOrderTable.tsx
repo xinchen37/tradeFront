@@ -13,6 +13,7 @@ import Typography from '@mui/material/Typography';
 
 import { orderCancel } from '@/api/order';
 import type { orderActiveOrderListResponse } from '@/api/order/order-dto';
+import NoTableData from '@/components/NoTableData';
 // import IconEditPencil from '@/assets/icons/icon-edit-pencil.svg?react';
 // import IconPlus from '@/assets/icons/icon-plus.svg?react';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
@@ -70,61 +71,68 @@ export default function PositionsTable() {
               </StyleThCell>
             </TableRow>
           </TableHead>
-          <TableBody>
-            {activeOrders.map((item) => (
-              <TableRow>
-                <StyleTbCell key={item.orderId}>
-                  <Box className="flex flex-col gap-y-1">
-                    <Typography variant="subtitle1">
-                      {formatDate(Number(item.createTime), 'YYYY-MM-DD HH:mm:ss')}
+          {activeOrders.length > 0 ? (
+            <TableBody>
+              {activeOrders.map((item) => (
+                <TableRow>
+                  <StyleTbCell key={item.orderId}>
+                    <Box className="flex flex-col gap-y-1">
+                      <Typography variant="subtitle1">
+                        {formatDate(Number(item.createTime), 'YYYY-MM-DD HH:mm:ss')}
+                      </Typography>
+                    </Box>
+                  </StyleTbCell>
+                  <StyleTbCell>{item.isMarket ? 'Market' : 'Limit'}</StyleTbCell>
+                  <StyleTbCell>{item.symbol}</StyleTbCell>
+                  <StyleTbCell>
+                    <Typography variant="subtitle1" color={item.isLong ? 'long' : 'short'}>
+                      {item.isLong ? 'Long' : 'Short'}
                     </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>{item.isMarket ? 'Market' : 'Limit'}</StyleTbCell>
-                <StyleTbCell>{item.symbol}</StyleTbCell>
-                <StyleTbCell>
-                  <Typography variant="subtitle1" color={item.isLong ? 'long' : 'short'}>
-                    {item.isLong ? 'Long' : 'Short'}
-                  </Typography>
-                </StyleTbCell>
-                <StyleTbCell>
-                  {item.dealQuantity}/{item.quantity}
-                </StyleTbCell>
-                <StyleTbCell>
-                  <Box className="flex flex-col">{item.isMarket ? 'Market' : item.price}</Box>
-                </StyleTbCell>
-                {/* <StyleTbCell>
+                  </StyleTbCell>
+                  <StyleTbCell>
+                    {item.dealQuantity}/{item.quantity}
+                  </StyleTbCell>
+                  <StyleTbCell>
+                    <Box className="flex flex-col">{item.isMarket ? 'Market' : item.price}</Box>
+                  </StyleTbCell>
+                  {/* <StyleTbCell>
                   {item.tpslTriggerType === 1 ? 'Last Price≥' : 'Mark Price≥'}
                 </StyleTbCell> */}
-                {/* <StyleTbCell>No</StyleTbCell>
+                  {/* <StyleTbCell>No</StyleTbCell>
                 <StyleTbCell>NO</StyleTbCell> */}
-                <StyleTbCell>
-                  <Box className="flex">
-                    <Box className="flex flex-col">
+                  <StyleTbCell>
+                    <Box className="flex">
                       <Box className="flex flex-col">
-                        <Typography variant="body2" color={'long'} className="font-medium">
-                          {item.tpTriggerPrice ?? '-'}
-                        </Typography>
-                        <Typography variant="body2" color={'short'} className="font-medium">
-                          {item.slTriggerPrice ?? '-'}
-                        </Typography>
+                        <Box className="flex flex-col">
+                          <Typography variant="body2" color={'long'} className="font-medium">
+                            {item.tpTriggerPrice ?? '-'}
+                          </Typography>
+                          <Typography variant="body2" color={'short'} className="font-medium">
+                            {item.slTriggerPrice ?? '-'}
+                          </Typography>
+                        </Box>
                       </Box>
                     </Box>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell align="right">
-                  <Button
-                    color="tertiary"
-                    size="small"
-                    loading={cancelLoading[item.orderId]}
-                    onClick={() => handleCancel(item)}
-                  >
-                    cancel
-                  </Button>
-                </StyleTbCell>
-              </TableRow>
-            ))}
-          </TableBody>
+                  </StyleTbCell>
+                  <StyleTbCell align="right">
+                    <Button
+                      color="tertiary"
+                      size="small"
+                      loading={cancelLoading[item.orderId]}
+                      onClick={() => handleCancel(item)}
+                    >
+                      cancel
+                    </Button>
+                  </StyleTbCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          ) : (
+            <caption>
+              {' '}
+              <NoTableData />
+            </caption>
+          )}
         </Table>
       </TableContainer>
     </StyledPaper>
