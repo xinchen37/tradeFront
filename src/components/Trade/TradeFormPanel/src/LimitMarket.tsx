@@ -1,6 +1,6 @@
 // import { useState } from 'react';
 import { useCallback, useMemo, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { Checkbox, FormGroup, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -9,8 +9,10 @@ import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Tooltip from '@mui/material/Tooltip';
 
-import { SYMBOL_COINS, getMarginBySize, getSizeByMargin } from '@/common/trade';
+import { COIN } from '@/common/config';
+import { SIDE_TYPE, SYMBOL_COINS, getMarginBySize, getSizeByMargin } from '@/common/trade';
 import { TpSlTriggerMenus, timeInForceMenus } from '@/common/trade';
+import { calcPnlFromPrice } from '@/common/trade';
 import LeverageSlider from '@/components/LeverageSlider';
 import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 import OrderConfirmDialog from '@/components/Trade/TradeFormPanel/src/OrderConfirmDialog';
@@ -20,6 +22,8 @@ import { useToast } from '@/hooks/useToast';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { OpenOrderProps, TimeInForceType, TpslTriggerType } from '@/types/common';
 import { Decimal } from '@/utils/number';
+
+// import { useMarketPubData } from '@/stores/useMarketPubData'
 
 type LimitMarketProps = {} & OpenOrderProps;
 
@@ -98,18 +102,26 @@ export default function LimitMarket({
 
   const [openOrderConfirmDialog, setOpenOrderConfirmDialog] = useState(false);
 
+  const [stopPrice, lossPrice] = useWatch({
+    control,
+    name: ['tpTriggerPrice', 'slTriggerPrice'],
+  });
+
   // 止盈止损触发必须有价格和数量
   const tpSlInputTooltip = useMemo(() => {
     const priceText = 'Must specify order size and entry price.';
+    const sizeText = 'Must specify order size.';
 
     if (!price) return priceText;
 
+    if (!size) return sizeText;
+
     return undefined;
-  }, [price]);
+  }, [price, size]);
 
   const tpSlInputDisabled = useMemo(() => {
-    return !price;
-  }, [price]);
+    return !price || !size;
+  }, [price, size]);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setIsTPSLChecked(event.target.checked);
@@ -215,6 +227,86 @@ export default function LimitMarket({
       }
     },
     [price, size, amountDecimals, quantityDecimals, setSize, setValue],
+  );
+
+  // 止盈价格变化计算PNl 计算
+  const [stopPnl, setStopPnl] = useState('');
+  const StopSidePnlElem = useMemo(() => {
+    const side = Decimal(stopPrice || '0').gt(price || '0') ? SIDE_TYPE.long : SIDE_TYPE.short;
+    return (
+      stopPnl &&
+      Number(stopPnl) !== 0 && (
+        <Box className="flex justify-end gap-x-1">
+          <Typography variant="body3" component={'span'} color="textSecondary">
+            {side === SIDE_TYPE.long ? 'Long' : 'Short'} Expected Profit:
+          </Typography>{' '}
+          <Typography
+            variant="body3"
+            component={'span'}
+            color={side === SIDE_TYPE.long ? 'long' : 'short'}
+          >
+            {stopPnl}
+          </Typography>
+          <Typography variant="body3" component={'span'} color="textSecondary">
+            {COIN}
+          </Typography>
+        </Box>
+      )
+    );
+  }, [stopPrice, price, stopPnl]);
+  const handleStopPriceChange = useCallback(
+    (v: string) => {
+      if (!size || Decimal(size).lte(0)) return setStopPnl('');
+      if (!price || Decimal(price).lte(0)) return setStopPnl('');
+      if (!v || Decimal(v).lte(0)) {
+        setStopPnl('');
+        return;
+      }
+      const side = Decimal(v).gt(price) ? SIDE_TYPE.long : SIDE_TYPE.short;
+      const pnl = calcPnlFromPrice({ entryPrice: price, exitPrice: v, quantity, side });
+      setStopPnl(pnl);
+    },
+    [price, quantity, size],
+  );
+
+  // 止损价格变化计算PNl 计算
+  const [lossPnl, setLossPnl] = useState('');
+  const LossSidePnlElem = useMemo(() => {
+    const side = Decimal(lossPrice || '0').gt(price || '0') ? SIDE_TYPE.long : SIDE_TYPE.short;
+    return (
+      lossPnl &&
+      Number(lossPnl) !== 0 && (
+        <Box className="flex justify-end gap-x-1">
+          <Typography variant="body3" component={'span'} color="textSecondary">
+            {side === SIDE_TYPE.short ? 'Long' : 'Short'} Expected Profit:
+          </Typography>{' '}
+          <Typography
+            variant="body3"
+            component={'span'}
+            color={side === SIDE_TYPE.short ? 'long' : 'short'}
+          >
+            {Decimal(lossPnl).abs().toFixed()}
+          </Typography>
+          <Typography variant="body3" component={'span'} color="textSecondary">
+            {COIN}
+          </Typography>
+        </Box>
+      )
+    );
+  }, [lossPrice, price, lossPnl]);
+  const handleLossPriceChange = useCallback(
+    (v: string) => {
+      if (!size || Decimal(size).lte(0)) return setStopPnl('');
+      if (!price || Decimal(price).lte(0)) return setStopPnl('');
+      if (!v || Decimal(v).lte(0)) {
+        setStopPnl('');
+        return;
+      }
+      const side = Decimal(v).gt(price) ? SIDE_TYPE.short : SIDE_TYPE.long;
+      const pnl = calcPnlFromPrice({ entryPrice: price, exitPrice: v, quantity, side });
+      setLossPnl(pnl);
+    },
+    [price, quantity, size],
   );
 
   // 验证价格
@@ -466,7 +558,7 @@ export default function LimitMarket({
             {/**  TP/SL  */}
             {isTPSLChecked && (
               <Box className="mt-2 flex flex-col gap-y-4">
-                <Box className="flex flex-col gap-y-1">
+                <Box className="flex flex-col gap-y-2">
                   <Box className="flex gap-x-4">
                     <Tooltip
                       title={tpSlInputTooltip}
@@ -490,6 +582,7 @@ export default function LimitMarket({
                               onChange={(v) => {
                                 field.onChange(v);
                                 setTpTriggerPrice?.(v);
+                                handleStopPriceChange(v);
                               }}
                               disabled={tpSlInputDisabled}
                               label="TP Trigger Price"
@@ -509,6 +602,7 @@ export default function LimitMarket({
                       </Box>
                     </Tooltip>
                   </Box>
+                  {StopSidePnlElem}
                   {errors.tpTriggerPrice?.message && (
                     <Box>
                       <Typography
@@ -522,7 +616,7 @@ export default function LimitMarket({
                   )}
                 </Box>
 
-                <Box className="flex flex-col gap-y-1">
+                <Box className="flex flex-col gap-y-2">
                   <Box className="flex gap-x-4">
                     <Tooltip
                       title={tpSlInputTooltip}
@@ -546,6 +640,7 @@ export default function LimitMarket({
                               onChange={(v) => {
                                 field.onChange(v);
                                 setSlTriggerPrice?.(v);
+                                handleLossPriceChange(v);
                               }}
                               disabled={tpSlInputDisabled}
                               label="ST Trigger Price"
@@ -565,6 +660,7 @@ export default function LimitMarket({
                       </Box>
                     </Tooltip>
                   </Box>
+                  {LossSidePnlElem}
                   {errors.slTriggerPrice?.message && (
                     <Box>
                       <Typography
