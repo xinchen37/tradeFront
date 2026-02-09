@@ -16,6 +16,7 @@ import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 import OrderConfirmDialog from '@/components/Trade/TradeFormPanel/src/OrderConfirmDialog';
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
+import { useToast } from '@/hooks/useToast';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { OpenOrderProps, TimeInForceType, TpslTriggerType } from '@/types/common';
 import { Decimal } from '@/utils/number';
@@ -88,6 +89,8 @@ export default function LimitMarket({
       slTriggerPrice: slTriggerPrice,
     },
   });
+
+  const { openToast } = useToast();
 
   const { orderNoConfirmed } = useTradeOrder();
 
@@ -287,7 +290,9 @@ export default function LimitMarket({
       try {
         await handelOpenOrder({ isLong: true });
       } catch (error) {
-        console.log(error);
+        const err = error as ServerError;
+        const msg = err?.message || err.msg;
+        openToast(msg, 'error');
       } finally {
         setBtnLoading((prev) => {
           return {
@@ -297,7 +302,7 @@ export default function LimitMarket({
         });
       }
     },
-    [handelOpenOrder, trigger, orderNoConfirmed],
+    [handelOpenOrder, trigger, orderNoConfirmed, openToast],
   );
   return (
     <>
