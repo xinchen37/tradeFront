@@ -316,7 +316,7 @@ function formatNumberFast(
  * 返回包含符号和货币符号的完整字符串（例如 "-¥1,234.56" 或 "+¥1,234.56" 或 "¥1,234.56"）
  */
 function formatNumberDecimal(
-  rawValue: number | string | Decimal,
+  rawValue: Decimal.Value,
   decimals: number,
   fixedDecimals: boolean,
   thousandsSeparator: string,
@@ -374,7 +374,7 @@ function formatNumberDecimal(
  *
  * 参数 value 支持 number|string|Decimal
  */
-export function formatNumber(value: number | string | Decimal, opts: FormatOptions = {}): string {
+export function formatNumber(value: Decimal.Value, opts: FormatOptions = {}): string {
   if (value === null || value === undefined) return '';
 
   const { decimals, fixedDecimals, thousandsSeparator, decimalSeparator, rounding, showPlus } = {
