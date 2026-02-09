@@ -1,27 +1,56 @@
-import { useEffect } from 'react';
+import { useMemo } from 'react';
 import { useParams } from 'react-router';
 
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
 import { useQuery } from '@tanstack/react-query';
+import dayjs from 'dayjs';
 
 import { markTrades } from '@/api/mark';
+import type { MarkTradesResponse } from '@/api/mark/mark-dto';
+import { useDecimalFormat } from '@/hooks/useDecimalFormate';
+
+// import { useDecimalFormat } from '@/hooks/useDecimalFormate';
+
+function RecentTradeRecord({ isLong, price, quantity, timestamp }: MarkTradesResponse) {
+  const { priceFormatted, quantityFormatted } = useDecimalFormat({
+    price,
+    quantity,
+  });
+
+  const timeFormatted = useMemo(() => dayjs(timestamp).format('hh:mm:ss'), [timestamp]);
+
+  return (
+    <Box className="flex justify-between px-4">
+      <Typography
+        className="z-10 w-21.25 font-medium"
+        variant="body3"
+        color={isLong ? 'long' : 'short'}
+      >
+        {priceFormatted}
+      </Typography>
+      <Typography className="z-10 w-21.25 text-right font-medium" variant="body3">
+        {quantityFormatted}
+      </Typography>
+      <Typography className="z-10 w-21.25 text-right font-medium" variant="body3">
+        {timeFormatted}
+      </Typography>
+    </Box>
+  );
+}
 
 export default function RecentTrades() {
   const { symbol } = useParams();
 
   const { data } = useQuery({
-    queryKey: ['recent-trades'],
+    queryKey: ['recent-trades', symbol],
     queryFn: () => markTrades({ symbol: symbol!, limit: '30' }),
     select: ({ data }) => data,
     enabled: () => !!symbol,
     retry: false,
     refetchOnWindowFocus: false,
   });
-  useEffect(() => {
-    console.log('data:', data);
-  }, [data]);
 
   return (
     <Box>
@@ -46,21 +75,7 @@ export default function RecentTrades() {
           </Typography>
         </Box>
         {data?.map((trade) => (
-          <Box>
-            <Typography
-              className="z-10 w-21.25 font-medium"
-              variant="body3"
-              color={trade.isLong ? 'long' : 'short'}
-            >
-              {trade.price}
-            </Typography>
-            <Typography className="z-10 w-21.25 text-right font-medium" variant="body3">
-              {trade.quantity}
-            </Typography>
-            <Typography className="z-10 w-21.25 text-right font-medium" variant="body3">
-              {trade.quantity}
-            </Typography>
-          </Box>
+          <RecentTradeRecord {...trade} key={trade.timestamp} />
         ))}
       </Box>
     </Box>
