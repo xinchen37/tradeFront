@@ -10,9 +10,12 @@ import { WagmiProvider } from 'wagmi';
 
 import { config } from '@/common';
 import { useInitialize } from '@/hooks/useInitialize';
-// import '@/lib/ws/WebSocketManager';
+// import { wsManager } from '@/lib/ws/webSocketManager';
 import { router } from '@/router.tsx';
 import { theme } from '@/theme/mui-theme';
+
+// wsManager.sendMessage({ type: 'contract_account', token: 'token' });
+// wsManager.sendMessage({ type: 'ping', content: 'Hello World' });
 
 const queryClient = new QueryClient();
 

@@ -2,12 +2,12 @@ import { Subject, timer } from 'rxjs';
 import { retry, tap } from 'rxjs/operators';
 import { WebSocketSubject, type WebSocketSubjectConfig, webSocket } from 'rxjs/webSocket';
 
-const api = 'api/market/ws';
+// const api = 'api/market/ws';
 
 // websocket
 // const ws = "wss";
 
-const url = `ws://172.30.26.174:58083/${api}`;
+const url = `ws://172.30.26.174:58504/api/push/ws`;
 
 export class WebSocketManager {
   private static instance: WebSocketManager;
