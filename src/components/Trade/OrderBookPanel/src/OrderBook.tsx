@@ -37,7 +37,7 @@ type OrderBookListProps = {
   orderBookGridType: EnumValue<Omit<typeof OrderBookGrid, 'both'>>;
 };
 
-type OrderBookRecord = Record<'price' | 'size' | 'total' | 'percentage', NumberLike>;
+type OrderBookRecord = Record<'price' | 'size' | 'total' | 'totalPrice' | 'percentage', NumberLike>;
 
 function OrderBookGridButtons({
   value,
@@ -108,12 +108,19 @@ function OrderBookRow({
   total,
   percentage,
   orderBookGridType,
-}: OrderBookRecord & { orderBookGridType: EnumValue<Omit<typeof OrderBookGrid, 'both'>> }) {
-  const { priceFormatted, quantityFormatted, totalQuantityFormatted } = useDecimalFormat({
-    price: price,
-    quantity: size,
-    totalQuantity: total,
-  });
+  totalPrice,
+  sizeType,
+}: OrderBookRecord & {
+  orderBookGridType: EnumValue<Omit<typeof OrderBookGrid, 'both'>>;
+  sizeType: EnumValue<typeof SizeType>;
+}) {
+  const { priceFormatted, quantityFormatted, totalQuantityFormatted, totalPriceFormatted } =
+    useDecimalFormat({
+      price: price,
+      quantity: size,
+      totalQuantity: total,
+      totalPrice: totalPrice,
+    });
 
   return (
     <Box className="relative flex h-4 cursor-pointer items-center justify-between hover:brightness-75">
@@ -140,7 +147,7 @@ function OrderBookRow({
         {quantityFormatted}
       </Typography>
       <Typography className="z-10 w-21.25 text-right font-medium" variant="body3">
-        {totalQuantityFormatted}
+        {sizeType === SizeType.btc ? totalQuantityFormatted : totalPriceFormatted}
       </Typography>
     </Box>
   );
@@ -152,12 +159,16 @@ function OrderBookList({
   records,
 }: OrderBookListProps & { records: OrderBookRecord[] }) {
   //  formate data when render
-  console.log('sizeType:', sizeType);
 
   return (
     <Box className="flex w-full flex-col gap-y-2">
       {records.map((props, i) => (
-        <OrderBookRow {...props} orderBookGridType={orderBookGridType} key={i} />
+        <OrderBookRow
+          {...props}
+          orderBookGridType={orderBookGridType}
+          key={i}
+          sizeType={sizeType}
+        />
       ))}
     </Box>
   );
@@ -293,6 +304,7 @@ function OrderBookLayout({
                 price: order.price,
                 size: order.quantity,
                 total: order.totalQuantity,
+                totalPrice: order.totalPrice,
                 percentage: order.totalQuantity / bidsTotal,
               }))}
           />
@@ -309,6 +321,7 @@ function OrderBookLayout({
                 price: order.price,
                 size: order.quantity,
                 total: order.totalQuantity,
+                totalPrice: order.totalPrice,
                 percentage: order.totalQuantity / asksTotal,
               }))}
           />
@@ -324,10 +337,11 @@ function OrderBookLayout({
         <OrderBookList
           sizeType={sizeType}
           orderBookGridType={OrderBookGrid.long}
-          records={orderBooks.bids.map((order) => ({
+          records={orderBooks.bids.toReversed().map((order) => ({
             price: order.price,
             size: order.quantity,
             total: order.totalQuantity,
+            totalPrice: order.totalPrice,
             percentage: order.totalQuantity / bidsTotal,
           }))}
         />
@@ -345,6 +359,7 @@ function OrderBookLayout({
             price: order.price,
             size: order.quantity,
             total: order.totalQuantity,
+            totalPrice: order.totalPrice,
             percentage: order.totalQuantity / asksTotal,
           }))}
         />

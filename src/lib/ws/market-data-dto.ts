@@ -15,7 +15,7 @@ export type KlineData = {
 
 export type TradeDealData = {
   matchId: number; //撮合成交 ID
-  symbolId: number; //合约交易对 ID
+  symbolId: string; //合约交易对 ID
   symbol: string; //合约交易对（如 BTC-USDT）
   price: number; //成交价
   quantity: number; //成交量

@@ -12,6 +12,7 @@ export interface IDepthItem {
   price: number;
   quantity: number;
   totalQuantity: number;
+  totalPrice: number;
 }
 
 const calcTotal = (list: Pick<IDepthItem, 'price' | 'quantity'>[]) => {
@@ -22,6 +23,9 @@ const calcTotal = (list: Pick<IDepthItem, 'price' | 'quantity'>[]) => {
       totalQuantity: pre.at(-1)?.totalQuantity
         ? pre.at(-1)!.totalQuantity + cur.quantity
         : cur.quantity,
+      totalPrice: pre.at(-1)?.totalPrice
+        ? pre.at(-1)!.totalPrice + cur.price * cur.quantity
+        : cur.price * cur.quantity,
     });
     return pre;
   }, []);

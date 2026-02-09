@@ -11,8 +11,8 @@ export default function ChartPanel() {
   const ChartTabs = {
     Chart: 0,
     Depth: 1,
-    Details: 2,
-    'Funding Rate': 3,
+    // Details: 2,
+    // 'Funding Rate': 3,
   } as const;
 
   const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof ChartTabs>>(ChartTabs.Chart);

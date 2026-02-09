@@ -24,7 +24,7 @@ export interface MarkTradesRequest {
   limit: string; //			查询数量，范围：1-30
 }
 export interface MarkTradesResponse {
-  matchId: string; //			taker撮合记录ID
+  matchId: number; //			taker撮合记录ID
   symbolId: string; //		合约交易对ID
   symbol: string; //		交易对名称
   price: string; //			成交价格，字符串格式，保留精度
@@ -32,7 +32,7 @@ export interface MarkTradesResponse {
   amount: string; //		成交金额，字符串格式，保留精度
   isLong: boolean; //	Boolean	taker下单类型，true: 多头; false: 空头
   time: string; //		创建时间，ISO 8601格式
-  timestamp: string; //			时间戳，毫秒级 Unix 时间戳
+  timestamp: number; //			时间戳，毫秒级 Unix 时间戳
 }
 
 export interface MarkOrderBookRequest {
