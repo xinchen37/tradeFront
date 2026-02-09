@@ -35,7 +35,7 @@ export default function PositionsPanel() {
 
   const TabList = {
     Positions: 0,
-    'open Orders': 1,
+    'Open Orders': 1,
     'Order History': 2,
     'Trade History': 3,
     'Closed P&L': 4,
@@ -60,7 +60,7 @@ export default function PositionsPanel() {
         ))}
       </Tabs>
       {curTabIndex === TabList['Positions'] ? <PositionsTable /> : null}
-      {curTabIndex === TabList['open Orders'] ? <OpenOrderTable /> : null}
+      {curTabIndex === TabList['Open Orders'] ? <OpenOrderTable /> : null}
       {curTabIndex === TabList['Order History'] ? <OrderHistoryTable /> : null}
       {curTabIndex === TabList['Trade History'] ? <TradeHistoryTable /> : null}
       {curTabIndex === TabList['Closed P&L'] ? <ClosePLTable /> : null}
