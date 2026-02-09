@@ -57,7 +57,7 @@ export default function MarketTables({ ths, data, onRequestSort }: MarketTablesP
     <TableContainer>
       <Table>
         <TableHead>
-          <TableRow>
+          <TableRow className="select-none">
             {ths.map((th, i) => (
               <StyleThCell key={i} align={th.align}>
                 <Box

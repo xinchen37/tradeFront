@@ -505,4 +505,17 @@ export function formatNumber(value: Decimal.Value, opts: FormatOptions = {}): st
     );
   }
 }
+
+/**
+ * 资金费率 * 8 小时
+ */
+export function calcTariffRate(rate: string | number, h = 8, decimal = 6): number {
+  let result = 0;
+  if (rate) {
+    const num = new Decimal(rate).div(h).toFixed(decimal);
+    result = new Decimal(new Decimal(num).valueOf()).toNumber();
+  }
+  return result;
+}
+
 export { Decimal };

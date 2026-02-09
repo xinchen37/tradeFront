@@ -1,11 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Popover, { type PopoverProps } from '@mui/material/Popover';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
+import { marketDataService } from '@/lib/ws/market-data';
+import type { AllTickersData } from '@/lib/ws/market-data-dto';
 import { useChainCoinList, usePerpSymbol } from '@/stores';
+import { formatNumber } from '@/utils';
 
 import MarketTables from './src/MarketsTable';
 import { MarketSearchBox, type Order, TradingPair } from './src/StyledComponents';
@@ -27,6 +30,10 @@ export default function MarketsPanel(props: Props) {
   const { list, userFavoriteSymbolList } = usePerpSymbol();
   const { coinMap } = useChainCoinList();
 
+  const [allTickersMap, setAllTickersMap] = useState<Map<AllTickersData['symbol'], AllTickersData>>(
+    new Map(),
+  );
+
   const [orderParams, setOrderParams] = useState<{ order: Order | null; orderBy: number | null }>({
     order: null,
     orderBy: 0,
@@ -45,9 +52,12 @@ export default function MarketsPanel(props: Props) {
       .map((symbol) => {
         return {
           ...symbol,
-          sort: userFavoriteSymbolMap.has(symbol.showSymbol) ? symbol.sort - 10 : symbol.sort,
-          isFavorite: userFavoriteSymbolMap.has(symbol.showSymbol),
+          sort: userFavoriteSymbolMap.has(symbol.symbol) ? symbol.sort - 10 : symbol.sort,
+          isFavorite: userFavoriteSymbolMap.has(symbol.symbol),
           icon: coinMap.get(symbol.tradeCoin)?.icon,
+          lastPrice: allTickersMap.get(symbol.symbol)?.lastPrice,
+          volume: allTickersMap.get(symbol.symbol)?.volume24h,
+          change24h: allTickersMap.get(symbol.symbol)?.change24h,
         };
       })
       .sort((a, b) => {
@@ -59,20 +69,20 @@ export default function MarketsPanel(props: Props) {
                 ? a.showSymbol.localeCompare(b.showSymbol)
                 : b.showSymbol.localeCompare(a.showSymbol);
             case 1:
-              // TODO order by Last Price
+              // order by Last Price
               return orderParams.order === 'asc'
-                ? a.showSymbol.localeCompare(b.showSymbol)
-                : b.showSymbol.localeCompare(a.showSymbol);
+                ? (a.lastPrice ?? 0) - (b.lastPrice ?? 0)
+                : (b.lastPrice ?? 0) - (a.lastPrice ?? 0);
             case 2:
-              // TODO order by 24H %
+              // order by 24H %
               return orderParams.order === 'asc'
-                ? a.showSymbol.localeCompare(b.showSymbol)
-                : b.showSymbol.localeCompare(a.showSymbol);
+                ? (a.change24h ?? 0) - (b.change24h ?? 0)
+                : (b.change24h ?? 0) - (a.change24h ?? 0);
             case 3:
-              // TODO order by Volume
+              // order by Volume
               return orderParams.order === 'asc'
-                ? a.showSymbol.localeCompare(b.showSymbol)
-                : b.showSymbol.localeCompare(a.showSymbol);
+                ? (a.volume ?? 0) - (b.volume ?? 0)
+                : (b.volume ?? 0) - (a.volume ?? 0);
 
             default:
               return 0;
@@ -81,8 +91,20 @@ export default function MarketsPanel(props: Props) {
           return 0;
         }
       })
-      .sort((a, b) => a.sort - b.sort);
-  }, [list, coinMap, userFavoriteSymbolMap, orderParams]);
+      .sort((a, b) => a.sort - b.sort)
+      .map((item) => ({
+        ...item,
+        lastPrice: item.lastPrice ? formatNumber(item.lastPrice) : '-',
+        volume: item.volume ? formatNumber(item.volume) : '-',
+      }));
+  }, [list, coinMap, userFavoriteSymbolMap, allTickersMap, orderParams]);
+
+  useEffect(() => {
+    const subscriptions = [
+      marketDataService.allTickers$.subscribe((data) => setAllTickersMap(data)),
+    ];
+    return () => subscriptions.forEach((sub) => sub.unsubscribe());
+  }, []);
 
   return (
     <Popover {...props}>
@@ -103,15 +125,16 @@ export default function MarketsPanel(props: Props) {
           data={combinedList.map((symbol) => [
             <TradingPair
               isFavorite={symbol.isFavorite}
+              symbol={symbol.symbol}
               icon={symbol.icon}
               label={symbol.symbol}
               leverage={20}
             />,
-            '28,256.53',
+            `${symbol.lastPrice}`,
             <Box component={'span'} className="text-short">
-              -0.07%
+              {symbol.change24h?.toPercent()}
             </Box>,
-            '$2,256.53',
+            `${symbol.volume}`,
           ])}
           onRequestSort={(order, orderBy) => setOrderParams({ order, orderBy })}
         />

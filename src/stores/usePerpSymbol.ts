@@ -30,6 +30,10 @@ interface PerpSymbolStore {
    */
   list: CommonPerpSymbolResponse[];
   /**
+   * @description 交易对Map表
+   */
+  symbolMap: Map<CommonPerpSymbolResponse['symbol'], CommonPerpSymbolResponse>;
+  /**
    * @description 更新所有交易对列表
    */
   updatePerpSymbolList(): Promise<void>;
@@ -62,9 +66,11 @@ interface PerpSymbolStore {
 export const usePerpSymbol = create<PerpSymbolStore>()((set) => ({
   classifyAll: [],
   list: [],
+  symbolMap: new Map(),
   userFavoriteSymbolList: [],
   recommendSymbolList: [],
   positionTierConfigs: null,
+
   async updateClassify() {
     try {
       const { data: classifyAll } = await commonClassifyAll();
@@ -76,7 +82,7 @@ export const usePerpSymbol = create<PerpSymbolStore>()((set) => ({
   async updatePerpSymbolList() {
     try {
       const { data: list } = await commonPerpSymbolList();
-      set({ list });
+      set({ list, symbolMap: new Map(list.map((item) => [item.symbol, item])) });
     } catch (error) {
       console.log('error:', error);
     }

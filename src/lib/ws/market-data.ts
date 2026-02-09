@@ -1,6 +1,6 @@
 import mqtt, { MqttClient } from 'mqtt';
 import pako from 'pako';
-import { Subject, map } from 'rxjs';
+import { BehaviorSubject, Subject, map } from 'rxjs';
 
 import {
   type TopicType,
@@ -15,8 +15,8 @@ import type {
   DepthData,
   KlineData,
   MarkPriceData,
+  Ticker24hData,
   TradeDealData,
-  ticker24hData,
 } from './market-data-dto';
 
 class MarketDataService {
@@ -25,10 +25,10 @@ class MarketDataService {
   // private destroy$ = new Subject<void>();
 
   // 私有化 Subject
-  private orderDepthSub$ = new Subject<DepthData>();
+  private orderDepthSub$ = new BehaviorSubject<DepthData>({ asks: [], bids: [] });
   private klineSub$ = new Subject<KlineData>();
-  private ticker24hSub$ = new Subject<ticker24hData>();
-  private tradeDealSub$ = new Subject<TradeDealData[]>();
+  private ticker24hSub$ = new Subject<Ticker24hData>();
+  private tradeDealSub$ = new BehaviorSubject<TradeDealData[]>([]);
   private allTickersSub$ = new Subject<AllTickersData[]>();
   private markPriceSub$ = new Subject<MarkPriceData>();
 
@@ -37,7 +37,10 @@ class MarketDataService {
   public kline$ = this.klineSub$.asObservable();
   public ticker24h$ = this.ticker24hSub$.asObservable();
   public tradeDeal$ = this.tradeDealSub$.asObservable();
-  public allTickers$ = this.allTickersSub$.asObservable();
+
+  public allTickers$ = this.allTickersSub$
+    .asObservable()
+    .pipe(map((data) => new Map(data.map((item) => [item.symbol, item]))));
   public markPrice$ = this.markPriceSub$.asObservable();
   // 通过管道取第一个
   public latestTradeDeal$ = this.tradeDealSub$.asObservable().pipe(map((data) => data[0]));
