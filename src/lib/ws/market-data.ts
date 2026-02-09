@@ -29,7 +29,7 @@ class MarketDataService {
   private klineSub$ = new Subject<KlineData>();
   private ticker24hSub$ = new Subject<ticker24hData>();
   private tradeDealSub$ = new Subject<TradeDealData[]>();
-  private allTickersSub$ = new Subject<AllTickersData>();
+  private allTickersSub$ = new Subject<AllTickersData[]>();
   private markPriceSub$ = new Subject<MarkPriceData>();
 
   // 暴露 Observable 进行订阅

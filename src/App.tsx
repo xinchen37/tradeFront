@@ -10,6 +10,7 @@ import { WagmiProvider } from 'wagmi';
 
 import { config } from '@/common';
 import { useInitialize } from '@/hooks/useInitialize';
+import { useMarketPubDataSync } from '@/hooks/useMarketPubDataSync';
 // import { wsManager } from '@/lib/ws/webSocketManager';
 import { router } from '@/router.tsx';
 import { theme } from '@/theme/mui-theme';
@@ -28,6 +29,8 @@ function getSymbolFromPath(pathname = window.location.pathname) {
 
 export default function App() {
   const { initialize, switchSymbolData } = useInitialize();
+
+  useMarketPubDataSync();
 
   useEffect(() => {
     initialize();

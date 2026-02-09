@@ -3,46 +3,59 @@ import { useCallback, useMemo } from 'react';
 import Decimal from 'decimal.js';
 
 import { SIDE_TYPE } from '@/common/trade';
-import type { AllTickersData } from '@/lib/ws/market-data-dto';
+import { useMarketPubData } from '@/stores/useMarketPubData';
 import type { SideType } from '@/types/common';
 
 export const useTradeData = () => {
+  const {
+    allTickersData: allTickers,
+    markPriceData,
+    latestTradeDeal,
+    depthData,
+  } = useMarketPubData();
+
   /**
    * @description: 标记价格
    */
   const markPrice = useMemo(() => {
-    return '';
-  }, []);
+    return markPriceData?.markPrice || '0';
+  }, [markPriceData?.markPrice]);
 
   /**
    * @description: 最新成交价格
    */
 
   const latestPrice = useMemo(() => {
-    return '';
-  }, []);
+    return latestTradeDeal?.price || '0';
+  }, [latestTradeDeal?.price]);
+
+  // 卖一
+  const ask = useMemo(() => {
+    const asks = depthData?.asks || [];
+    const down = asks.sort((a, b) => Number(b.price) - Number(a.price));
+    return down[0];
+  }, [depthData?.asks]);
+
+  // 买一
+  const bid = useMemo(() => {
+    const bids = depthData?.bids || [];
+    const up = bids.sort((a, b) => Number(a.price) - Number(b.price));
+    return up[0];
+  }, [depthData?.bids]);
 
   /**
    * @description: 卖1价格
    */
   const askPrice = useMemo(() => {
-    return '';
-  }, []);
+    return bid?.price || '0';
+  }, [bid?.price]);
 
   /**
    * @description: 买1价格
    */
   const bidPrice = useMemo(() => {
-    return '';
-  }, []);
-
-  /**
-   * @description: 行情列表数据
-   */
-
-  const allTickers = useMemo<AllTickersData[]>(() => {
-    return [];
-  }, []);
+    return ask?.price || '0';
+  }, [ask?.price]);
 
   /**
    * @description: 市价时预估价格
