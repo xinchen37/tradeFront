@@ -10,6 +10,7 @@ import { WagmiProvider } from 'wagmi';
 
 import { config } from '@/common';
 import { useInitialize } from '@/hooks/useInitialize';
+// import '@/lib/ws/WebSocketManager';
 import { router } from '@/router.tsx';
 import { theme } from '@/theme/mui-theme';
 
