@@ -1,4 +1,4 @@
-import { type MouseEventHandler, useCallback, useMemo, useState } from 'react';
+import { type MouseEventHandler, useCallback, useEffect, useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -14,7 +14,10 @@ import IconOrderBookGridBoth from '@/assets/icons/icon-order-book-grid-both.svg?
 import IconOrderBookGridLong from '@/assets/icons/icon-order-book-grid-long.svg?react';
 import IconOrderBookGridShort from '@/assets/icons/icon-order-book-grid-short.svg?react';
 import skew from '@/assets/images/skew.png';
+import { useDecimalFormat } from '@/hooks/useDecimalFormate';
 import { useOrderBooks } from '@/hooks/useOrderBooks';
+import { marketDataService } from '@/lib/ws/market-data';
+import type { MarkPriceData, TradeDealData } from '@/lib/ws/market-data-dto';
 
 export const OrderBookGrid = {
   both: 0,
@@ -34,7 +37,7 @@ type OrderBookListProps = {
   orderBookGridType: EnumValue<Omit<typeof OrderBookGrid, 'both'>>;
 };
 
-type OrderBookRecord = Record<'price' | 'size' | 'total', NumberLike>;
+type OrderBookRecord = Record<'price' | 'size' | 'total' | 'percentage', NumberLike>;
 
 function OrderBookGridButtons({
   value,
@@ -87,7 +90,7 @@ function OrderBookHeader({ sizeType }: { sizeType: EnumValue<typeof SizeType> })
   return (
     <Box className="flex justify-between">
       <Typography variant="body3" className="w-21.25 font-medium" color="textSecondary">
-        Price({sizeTag})
+        Price(USD1)
       </Typography>
       <Typography variant="body3" className="w-21.25 text-right font-medium" color="textSecondary">
         Size({sizeTag})
@@ -103,18 +106,26 @@ function OrderBookRow({
   price,
   size,
   total,
+  percentage,
   orderBookGridType,
 }: OrderBookRecord & { orderBookGridType: EnumValue<Omit<typeof OrderBookGrid, 'both'>> }) {
+  const { priceFormatted, quantityFormatted, totalQuantityFormatted } = useDecimalFormat({
+    price: price,
+    quantity: size,
+    totalQuantity: total,
+  });
+
   return (
     <Box className="relative flex h-4 cursor-pointer items-center justify-between hover:brightness-75">
       <Box
-        className="pointer-none absolute right-0 z-0 h-full w-[56%] opacity-20"
+        className="pointer-none absolute right-0 z-0 h-full opacity-20"
         sx={(t) => {
           const color =
             orderBookGridType === OrderBookGrid.long ? t.palette.long.main : t.palette.short.main;
           return {
             bgcolor: color,
             boxShadow: `0 2px 0 0 ${color}, 0 -2px 0 0 ${color}`,
+            width: `${Number(percentage) * 100}%`,
           };
         }}
       ></Box>
@@ -123,13 +134,13 @@ function OrderBookRow({
         variant="body3"
         color={orderBookGridType === OrderBookGrid.long ? 'long' : 'short'}
       >
-        {price}
+        {priceFormatted}
       </Typography>
       <Typography className="z-10 w-21.25 text-right font-medium" variant="body3">
-        {size}
+        {quantityFormatted}
       </Typography>
       <Typography className="z-10 w-21.25 text-right font-medium" variant="body3">
-        {total}
+        {totalQuantityFormatted}
       </Typography>
     </Box>
   );
@@ -152,23 +163,44 @@ function OrderBookList({
   );
 }
 
-function OrderSpreadLine({
-  spread,
-  spreadPercent,
-  price,
-}: {
-  spread: string;
-  spreadPercent: string;
-  price: string;
-}) {
+function OrderSpreadLine({ precision }: { precision: (typeof Precision)[number] }) {
+  const [latestTradeDeal, setLatestTradeDeal] = useState<TradeDealData>();
+  const [markPrice, setMarketPrice] = useState<MarkPriceData>();
+
+  const { markPriceFormatted } = useDecimalFormat({
+    markPrice: markPrice?.markPrice,
+    spreadPrice:
+      latestTradeDeal?.price && markPrice?.markPrice
+        ? latestTradeDeal?.price - markPrice?.markPrice
+        : '0',
+  });
+
+  const spreadPercent = useMemo(() => {
+    if (markPrice?.markPrice && latestTradeDeal?.price) {
+      return ((latestTradeDeal.price - markPrice.markPrice) / markPrice.markPrice).toPercent();
+    } else {
+      return '-';
+    }
+  }, [markPrice, latestTradeDeal]);
+
+  useEffect(() => {
+    const subs = [
+      marketDataService.latestTradeDeal$.subscribe((data) => setLatestTradeDeal(data)),
+      marketDataService.markPrice$.subscribe((data) => {
+        setMarketPrice(data);
+      }),
+    ];
+    return () => subs.forEach((sub) => sub.unsubscribe());
+  }, []);
+
   return (
     <Box className="bg-layer-dark flex h-10 items-center justify-between px-4">
       <Typography variant="body3" color="textSecondary" className="font-medium">
-        Spread {spread} ({spreadPercent})
+        Spread {precision} ({spreadPercent})
       </Typography>
       <Typography variant="body3" color="textSecondary" className="font-medium">
         <IconFlag className="mr-0.5 inline-block" />
-        {price}
+        {markPriceFormatted}
       </Typography>
     </Box>
   );
@@ -234,11 +266,13 @@ function OrderbookCompare({ buyRate }: { buyRate: number }) {
 function OrderBookLayout({
   orderBookGridType,
   sizeType,
+  precision,
 }: {
   sizeType: EnumValue<typeof SizeType>;
   orderBookGridType: EnumValue<typeof OrderBookGrid>;
+  precision: (typeof Precision)[number];
 }) {
-  const { orderBooks, spread, buyRate } = useOrderBooks();
+  const { orderBooks, buyRate, asksTotal, bidsTotal } = useOrderBooks();
 
   if (!orderBooks) {
     return null;
@@ -252,27 +286,31 @@ function OrderBookLayout({
           <OrderBookList
             sizeType={sizeType}
             orderBookGridType={OrderBookGrid.long}
-            records={orderBooks.bids.map((order) => ({
-              price: order.price,
-              size: order.quantity,
-              total: order.quantity,
-            }))}
+            records={orderBooks.bids
+              .slice(-10)
+              .toReversed()
+              .map((order) => ({
+                price: order.price,
+                size: order.quantity,
+                total: order.totalQuantity,
+                percentage: order.totalQuantity / bidsTotal,
+              }))}
           />
         </Box>
-        <OrderSpreadLine
-          spread={spread.spread}
-          spreadPercent={spread.percent}
-          price={spread.price}
-        />
+        <OrderSpreadLine precision={precision} />
         <Box className="p-4">
           <OrderBookList
             sizeType={sizeType}
             orderBookGridType={OrderBookGrid.short}
-            records={orderBooks.asks.map((order) => ({
-              price: order.price,
-              size: order.quantity,
-              total: order.quantity,
-            }))}
+            records={orderBooks.asks
+              .slice(0, 10)
+              .toReversed()
+              .map((order) => ({
+                price: order.price,
+                size: order.quantity,
+                total: order.totalQuantity,
+                percentage: order.totalQuantity / asksTotal,
+              }))}
           />
         </Box>
         <OrderbookCompare buyRate={buyRate} />
@@ -289,7 +327,8 @@ function OrderBookLayout({
           records={orderBooks.bids.map((order) => ({
             price: order.price,
             size: order.quantity,
-            total: order.quantity,
+            total: order.totalQuantity,
+            percentage: order.totalQuantity / bidsTotal,
           }))}
         />
       </Box>
@@ -305,7 +344,8 @@ function OrderBookLayout({
           records={orderBooks.asks.map((order) => ({
             price: order.price,
             size: order.quantity,
-            total: order.quantity,
+            total: order.totalQuantity,
+            percentage: order.totalQuantity / asksTotal,
           }))}
         />
       </Box>
@@ -450,7 +490,7 @@ export default function OrderBook() {
           </Box>
         </Box>
       </Box>
-      <OrderBookLayout {...{ sizeType, orderBookGridType }} />
+      <OrderBookLayout {...{ sizeType, orderBookGridType, precision }} />
     </>
   );
 }

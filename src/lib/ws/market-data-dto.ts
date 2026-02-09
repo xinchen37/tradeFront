@@ -26,11 +26,11 @@ export type TradeDealData = {
 };
 
 export type DepthData = {
-  bids: { price: string; quantity: string }[];
-  asks: { price: string; quantity: string }[];
+  bids: { price: number; quantity: number }[];
+  asks: { price: number; quantity: number }[];
 };
 
-export type ticker24hData = {
+export type Ticker24hData = {
   symbolId: number; //交易对 ID
   symbol: string; //交易对符号（如 BTC-USDT）
   indexPrice: number; //指数价格（预言机价格）

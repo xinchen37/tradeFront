@@ -5,21 +5,14 @@ import { useParams } from 'react-router';
 import Box from '@mui/material/Box';
 
 import { throttle } from 'radash';
-import { map } from 'rxjs';
 
+import { type IDepthItem, useOrderBooks } from '@/hooks/useOrderBooks';
 import { marketDataService } from '@/lib/ws/market-data';
 import { usePerpSymbol } from '@/stores';
 import { theme } from '@/theme/mui-theme';
 
 import ChartFloatTip from './ChartFloatTip';
 import { ResizableContainer, type Size } from './ResizableContainer';
-
-// 深度图数据结构
-export interface IDepthItem {
-  price: number;
-  amount: number;
-  totalAmount: number;
-}
 
 export interface Digits {
   // curPrice: number;
@@ -61,10 +54,12 @@ export default function DepthChart(props: DepthChartProps) {
 
   const [curPrice, setCurPrice] = useState(0);
 
-  const [depthData, setDepthData] = useState<{
-    bids: IDepthItem[];
-    asks: IDepthItem[];
-  }>({ bids: [], asks: [] });
+  // const [depthData, setDepthData] = useState<{
+  //   bids: IDepthItem[];
+  //   asks: IDepthItem[];
+  // }>({ bids: [], asks: [] });
+
+  const { orderBooks: depthData } = useOrderBooks();
 
   const halfScaleSize = 4;
   const minVisibleCount = 10;
@@ -85,7 +80,7 @@ export default function DepthChart(props: DepthChartProps) {
 
   const [mouseX, setMouseX] = useState(0);
 
-  const [visibleCount, setVisibleCount] = useState(maxVisibleCount);
+  const [visibleCount, setVisibleCount] = useState(20);
 
   const chartWidth = wrapSize.width - marginX;
   const chartHeight = wrapSize.height - marginY;
@@ -107,7 +102,7 @@ export default function DepthChart(props: DepthChartProps) {
    */
   const maxY = useMemo(() => {
     return (
-      Math.max(visibleBids.at(-1)?.totalAmount ?? 0, visibleAsks.at(0)?.totalAmount ?? 0) * 1.6
+      Math.max(visibleBids.at(-1)?.totalQuantity ?? 0, visibleAsks.at(0)?.totalQuantity ?? 0) * 1.6
     );
   }, [visibleBids, visibleAsks]);
 
@@ -162,7 +157,7 @@ export default function DepthChart(props: DepthChartProps) {
           (((p.price - curPrice) / xScaleHalfRange) * chartHalfWidth + chartHalfWidth).toFixed(2),
         );
         const y = Math.max(
-          Number((((maxY - p.totalAmount) / maxY) * chartHeight).toFixed(2)),
+          Number((((maxY - p.totalQuantity) / maxY) * chartHeight).toFixed(2)),
           marginY,
         );
         const relativePrice = curPrice - (p.price - curPrice);
@@ -266,43 +261,47 @@ export default function DepthChart(props: DepthChartProps) {
   useEffect(() => {
     const subs = [
       marketDataService.latestTradeDeal$.subscribe(() => setCurPrice(95000 /** data.price */)),
-      marketDataService.orderDepth$
-        .pipe(
-          map((data) => ({
-            bids: data.bids.sort((a, b) => b.price - a.price),
-            asks: data.asks.sort((a, b) => a.price - b.price),
-          })),
-        )
-        .subscribe((data) => {
-          setDepthData({
-            bids: data.bids.reduce<IDepthItem[]>((pre, cur) => {
-              pre.push({
-                amount: cur.quantity,
-                price: cur.price,
-                totalAmount: pre.at(-1)?.totalAmount
-                  ? pre.at(-1)!.totalAmount + cur.quantity
-                  : cur.quantity,
-              });
-              return pre;
-            }, []),
-            asks: data.asks
-              .reduce<IDepthItem[]>((pre, cur) => {
-                pre.push({
-                  amount: cur.quantity,
-                  price: cur.price,
-                  totalAmount: pre.at(-1)?.totalAmount
-                    ? pre.at(-1)!.totalAmount + cur.quantity
-                    : cur.quantity,
-                });
-                return pre;
-              }, [])
-              .toReversed(),
-          });
-          setVisibleCount((v) => (v ? v : Math.max(data.asks.length, data.bids.length)));
-        }),
+      // marketDataService.orderDepth$
+      //   .pipe(
+      //     map((data) => ({
+      //       bids: data.bids.sort((a, b) => b.price - a.price),
+      //       asks: data.asks.sort((a, b) => a.price - b.price),
+      //     })),
+      //   )
+      //   .subscribe((data) => {
+      //     setDepthData({
+      //       bids: data.bids.reduce<IDepthItem[]>((pre, cur) => {
+      //         pre.push({
+      //           quantity: cur.quantity,
+      //           price: cur.price,
+      //           totalQuantity: pre.at(-1)?.totalQuantity
+      //             ? pre.at(-1)!.totalQuantity + cur.quantity
+      //             : cur.quantity,
+      //         });
+      //         return pre;
+      //       }, []),
+      //       asks: data.asks
+      //         .reduce<IDepthItem[]>((pre, cur) => {
+      //           pre.push({
+      //             quantity: cur.quantity,
+      //             price: cur.price,
+      //             totalQuantity: pre.at(-1)?.totalQuantity
+      //               ? pre.at(-1)!.totalQuantity + cur.quantity
+      //               : cur.quantity,
+      //           });
+      //           return pre;
+      //         }, [])
+      //         .toReversed(),
+      //     });
+      //     setVisibleCount((v) => (v ? v : Math.max(data.asks.length, data.bids.length)));
+      //   }),
     ];
     return () => subs.forEach((sub) => sub.unsubscribe());
   }, []);
+
+  useEffect(() => {
+    setVisibleCount((v) => (v ? v : Math.max(depthData.asks.length, depthData.bids.length)));
+  }, [depthData]);
 
   return (
     <ResizableContainer onChange={setWrapSize} className="relative h-full w-full">
@@ -453,7 +452,7 @@ export default function DepthChart(props: DepthChartProps) {
             }
             range={calcRange(mousePath.left.price)}
             price={mousePath.left.price.toFixed(fractionDigits)}
-            amount={mousePath.left.totalAmount.toFixed(qtyFractionDigits)}
+            amount={mousePath.left.totalQuantity.toFixed(qtyFractionDigits)}
           />
         )}
         {mousePath?.right && (
@@ -466,7 +465,7 @@ export default function DepthChart(props: DepthChartProps) {
             }
             range={calcRange(mousePath.right.price)}
             price={mousePath.right.price.toFixed(fractionDigits)}
-            amount={mousePath.right.totalAmount.toFixed(qtyFractionDigits)}
+            amount={mousePath.right.totalQuantity.toFixed(qtyFractionDigits)}
           />
         )}
       </Box>
