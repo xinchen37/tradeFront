@@ -11,9 +11,16 @@ import { inputNumberFormat } from '@/utils';
 export type Props = {
   onChange?: (v: string) => void;
   numberOpts?: InputNumberFormat;
+  isClearable?: boolean;
 } & Omit<TextFieldProps<'outlined'>, 'variant' | 'onChange'>;
 
-export default function ClearableTextfield({ slotProps, onChange, numberOpts, ...props }: Props) {
+export default function ClearableTextfield({
+  slotProps,
+  onChange,
+  numberOpts,
+  isClearable = true,
+  ...props
+}: Props) {
   return (
     <TextField
       {...props}
@@ -33,7 +40,7 @@ export default function ClearableTextfield({ slotProps, onChange, numberOpts, ..
           ...slotProps?.input,
           endAdornment: (
             <InputAdornment position="end">
-              {props.value ? (
+              {props.value && isClearable ? (
                 <IconButton onClick={() => onChange?.('')}>
                   <IconClearTextField />
                 </IconButton>

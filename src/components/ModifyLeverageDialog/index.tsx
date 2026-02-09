@@ -156,6 +156,7 @@ export default function ModifyLeverageDialog({
           <ClearableTextField
             className="w-full"
             value={leverage}
+            isClearable={false}
             sx={(t) => {
               return {
                 '& .MuiOutlinedInput-input': {
