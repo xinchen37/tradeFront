@@ -4,11 +4,15 @@ import Box from '@mui/material/Box';
 import TableCell from '@mui/material/TableCell';
 import { styled } from '@mui/material/styles';
 
+import { useMutation } from '@tanstack/react-query';
+
+import { commonSymbolAdd, commonSymbolRemove } from '@/api/common';
 import IconChevronSolid from '@/assets/icons/icon-chevron-solid.svg?react';
 import IconSearch from '@/assets/icons/icon-search.svg?react';
 import IconStarOutline from '@/assets/icons/icon-star-outline.svg?react';
 import IconStarSolid from '@/assets/icons/icon-star-solid.svg?react';
 import ClearableTextfield from '@/components/ClearableTextField';
+import { usePerpSymbol } from '@/stores';
 
 const StyleThCell = styled(TableCell)((t) => ({
   ...t.theme.typography.body3,
@@ -33,12 +37,31 @@ type TradingPairProps = {
   label: ReactNode;
   icon?: string;
   leverage: NumberLike;
+  symbol: string;
 };
 
-function TradingPair({ isFavorite = false, label, icon }: TradingPairProps) {
-  const handleToggleFavorite = useCallback(() => {
-    console.log('ToggleFavorite');
-  }, []);
+function TradingPair({ isFavorite = false, label, icon, symbol }: TradingPairProps) {
+  const { mutateAsync: addFavoriteSymbol } = useMutation({
+    mutationFn: () => commonSymbolAdd({ symbol }),
+  });
+
+  const { mutateAsync: removeFavoriteSymbol } = useMutation({
+    mutationFn: () => commonSymbolRemove({ symbol }),
+  });
+
+  const handleToggleFavorite = useCallback(async () => {
+    // console.log('ToggleFavorite');
+    try {
+      if (isFavorite) {
+        await removeFavoriteSymbol();
+      } else {
+        await addFavoriteSymbol();
+      }
+      usePerpSymbol.getState().updateUserFavoriteSymbolList();
+    } catch (error) {
+      console.log('error:', error);
+    }
+  }, [isFavorite]);
 
   return (
     <Box className="flex items-center">

@@ -1,14 +1,33 @@
-import { type MouseEventHandler, type ReactNode, useCallback, useMemo, useState } from 'react';
+import {
+  type MouseEventHandler,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useParams } from 'react-router';
 
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
+import { interval } from 'rxjs';
+
 import IconChevron from '@/assets/icons/icon-chevron-solid.svg?react';
 // import btcTradingPair from '@/assets/images/btcTradingPair.svg';
 import MarketsPanel from '@/components/Trade/MarketsPanel';
+import { useDecimalFormat } from '@/hooks/useDecimalFormate';
+import { marketDataService } from '@/lib/ws/market-data';
+import type {
+  AllTickersData,
+  MarkPriceData,
+  Ticker24hData,
+  TradeDealData,
+} from '@/lib/ws/market-data-dto';
 import { useChainCoinList, usePerpSymbol } from '@/stores';
+import { calcTariffRate } from '@/utils';
+import { calcRemainingTime } from '@/utils/date';
 
 function TradingPair() {
   const { symbol } = useParams();
@@ -54,7 +73,7 @@ function TradingPair() {
   );
 }
 
-function TradingPairPrice({ price, amplitude }: { price: NumberLike; amplitude: number }) {
+function TradingPairPrice({ price, amplitude = 0 }: { price?: string; amplitude?: number }) {
   return (
     <Box
       className="flex flex-col justify-center gap-y-0.5"
@@ -80,34 +99,76 @@ function MarkItemInfo({ label, value }: { label: ReactNode; value: ReactNode }) 
         {label}
       </Typography>
       <Typography variant="subtitle2" className="whitespace-nowrap">
-        {value}
+        {value ?? '-'}
       </Typography>
     </Box>
   );
 }
 
 export default function MarketInfoHeader() {
+  const { symbol: symbolName } = useParams();
+
+  const [markPrice, setMarkPrice] = useState<MarkPriceData>();
+  const [latestTrade, setLatestTrade] = useState<TradeDealData>();
+  const [ticker24h, setTicker24h] = useState<Ticker24hData>();
+  const [allTickersMap, setAllTickersMap] =
+    useState<Map<AllTickersData['symbol'], AllTickersData>>();
+  const [timeRemain, setTimeRemain] = useState('-');
+
+  const tariffRate = useMemo(() => {
+    return ticker24h ? calcTariffRate(ticker24h.tariffRate) : '';
+  }, [ticker24h]);
+
+  const {
+    latestPriceFormatted,
+    markPriceFormatted,
+    ticker24hHighPriceFormatted,
+    ticker24hLowPriceFormatted,
+    ticker24hAmountFormatted,
+  } = useDecimalFormat({
+    latestPrice: latestTrade?.price,
+    markPrice: markPrice?.markPrice,
+    ticker24hHighPrice: ticker24h?.high,
+    ticker24hLowPrice: ticker24h?.low,
+    ticker24hAmount: ticker24h?.amount,
+  });
+
+  useEffect(() => {
+    const subscriptions = [
+      marketDataService.markPrice$.subscribe((data) => setMarkPrice(data)),
+      marketDataService.latestTradeDeal$.subscribe((data) => setLatestTrade(data)),
+      marketDataService.ticker24h$.subscribe((data) => setTicker24h(data)),
+      marketDataService.allTickers$.subscribe((data) => setAllTickersMap(data)),
+      interval(500).subscribe(() => setTimeRemain(calcRemainingTime())),
+    ];
+    return () => subscriptions.forEach((sub) => sub.unsubscribe());
+  }, []);
+
   return (
     <Box className="flex h-18 shrink-0 gap-x-8 px-4">
       <TradingPair />
-      <TradingPairPrice price={89475.56} amplitude={-0.006} />
+      <TradingPairPrice price={latestPriceFormatted} amplitude={ticker24h?.changeRate} />
       <Box className="flex flex-1 gap-x-8 overflow-hidden">
-        <MarkItemInfo label={'Mark Price'} value={1.65} />
+        <MarkItemInfo label={'Mark Price'} value={markPriceFormatted} />
+        {/* tariffRate */}
         <MarkItemInfo
           label={'Next Funding'}
           value={
             <>
-              0.00125%
+              {tariffRate}%
               <Box component={'span'} className="text-text-secondary ml-0.5 font-medium">
-                12.37
+                {timeRemain}
               </Box>
             </>
           }
         />
-        <MarkItemInfo label={'24h High'} value={1.65} />
-        <MarkItemInfo label={'24h Low'} value={1.65} />
-        <MarkItemInfo label={'24h Volume(USD1) '} value={1.65} />
-        <MarkItemInfo label={'open interest(USD1)'} value={1.65} />
+        <MarkItemInfo label={'24h High'} value={ticker24hHighPriceFormatted} />
+        <MarkItemInfo label={'24h Low'} value={ticker24hLowPriceFormatted} />
+        <MarkItemInfo label={'24h Volume(USD1) '} value={ticker24hAmountFormatted} />
+        <MarkItemInfo
+          label={'open interest(USD1)'}
+          value={allTickersMap?.get(symbolName!)?.openInterest}
+        />
       </Box>
     </Box>
   );
