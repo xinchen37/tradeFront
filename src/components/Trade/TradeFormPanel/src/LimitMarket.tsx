@@ -407,6 +407,26 @@ export default function LimitMarket({
 
     return () => subMarketData.unsubscribe(); // 清理函数
   }, [symbol, setValue]);
+
+  const handleTimeInForceChange = useCallback(
+    (v: number | string) => {
+      setTimeInForce?.(v as TimeInForceType);
+    },
+    [setTimeInForce],
+  );
+
+  const sizeSelectProps = useMemo(
+    () => ({
+      value: sizeType,
+      menus: symbolCoins,
+      onChange: (v: number | string) => {
+        setSizeType?.(v as string);
+        handleSizeChange(v as string);
+      },
+    }),
+    [sizeType, symbolCoins, setSizeType, handleSizeChange],
+  );
+
   return (
     <>
       <Box component={FormControl} className="flex flex-col">
@@ -484,14 +504,7 @@ export default function LimitMarket({
                       setSize?.(v);
                       inputSizeCalcAvbSlider(v);
                     }}
-                    selectProps={{
-                      value: sizeType,
-                      menus: symbolCoins,
-                      onChange: (v) => {
-                        setSizeType?.(v as string);
-                        handleSizeChange(v as string);
-                      },
-                    }}
+                    selectProps={sizeSelectProps}
                   />
                 )}
               />
@@ -582,9 +595,7 @@ export default function LimitMarket({
                   trigger="click"
                   value={timeInForce}
                   menus={timeInForceMenus}
-                  onChange={(v) => {
-                    setTimeInForce?.(v as TimeInForceType);
-                  }}
+                  onChange={handleTimeInForceChange}
                 />
               )}
             </Box>
