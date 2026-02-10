@@ -17,7 +17,7 @@ import { Decimal, formatNumber } from '@/utils';
 
 export default function AccountInfoPanel() {
   const { accountAddress } = useAccount();
-  const { hasNonMainUser, userListData } = useCommon();
+  const { hasNonMainUser, userListData, updateCurPortfolioInfo } = useCommon();
   const { userOwnPortfolioInfo, updateUserOwnPortfolioInfo } = usePortfolio();
 
   const navigate = useNavigate();
@@ -57,6 +57,7 @@ export default function AccountInfoPanel() {
       isMain: account.isMain,
     }); // 调用异步方法
     handleClose();
+    updateCurPortfolioInfo(account);
   };
   const isAddress = (str: string) => /^0x[a-fA-F0-9]{40}$/.test(str);
 
