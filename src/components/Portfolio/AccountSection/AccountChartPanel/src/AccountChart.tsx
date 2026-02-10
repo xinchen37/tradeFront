@@ -1,28 +1,38 @@
-// import Box from '@mui/material/Box';
 import { useMemo } from 'react';
 
 import ReactECharts from 'echarts-for-react';
 
-// import { usePortfolio } from '@/stores/usePortfolio';
+import { usePortfolio } from '@/stores/usePortfolio';
 import { theme } from '@/theme/mui-theme';
 
+interface SnapshotItem {
+  time: string; // 时间字段
+  amount: string; // 数值字段
+}
 export default function AccountChart({
-  timeRange,
+  // timeRange,
   curTabIndex,
 }: {
-  timeRange: string;
+  // timeRange: string;
   curTabIndex: number;
 }) {
-  console.log('timeRange:', timeRange);
-  // const { userOwnPortfolioInfo } = usePortfolio();
+  const { userOwnPortfolioInfo } = usePortfolio();
 
   const option = useMemo(() => {
-    const seriesDataMap = [
-      [250, 300, 700, 350, 100, 1900, 650], // 索引 0 对应的数据
-      [100, 200, 300, 400, 500, 600, 700], // 索引 1 对应的数据
-    ];
+    // 根据 curTabIndex 决定使用的数据源
+    const dataSource =
+      curTabIndex === 0
+        ? userOwnPortfolioInfo?.accountSnapshotList || []
+        : userOwnPortfolioInfo?.pnlSnapshotList || [];
 
-    const currentData = seriesDataMap[curTabIndex] || seriesDataMap[0]; // 默认使用第一个数据
+    // 检查数据是否为空，并提供默认值
+    const isEmpty = !dataSource || dataSource.length === 0;
+    const xAxisData = isEmpty
+      ? ['00:00', '06:00', '12:00', '18:00', '24:00'] // 默认时间点
+      : dataSource.map((item: SnapshotItem) => item.time);
+    const seriesData = isEmpty
+      ? [0, 0, 0, 0, 0] // 默认数值
+      : dataSource.map((item: SnapshotItem) => item.amount);
 
     return {
       // 1. 布局与容器
@@ -40,10 +50,10 @@ export default function AccountChart({
         containLabel: true,
       },
 
-      // 2. X轴配置（日期轴）
+      // 2. X轴配置（时间轴）
       xAxis: {
         type: 'category',
-        data: ['11-09', '11-10', '11-11', '11-12', '11-13', '11-14', '11-15'],
+        data: xAxisData, // 使用动态生成的时间范围或默认值
         axisLine: { show: false },
         splitLine: {
           show: true,
@@ -61,7 +71,7 @@ export default function AccountChart({
       // 3. Y轴配置（数值轴）
       yAxis: {
         type: 'value',
-        name: 'USD1',
+        name: 'USD',
         nameTextStyle: { padding: [0, 16, 4, 0], align: 'right' },
         splitNumber: 5,
         axisLine: { show: false },
@@ -94,7 +104,7 @@ export default function AccountChart({
             color: theme.palette.primary.main,
             cap: 'round',
           },
-          data: currentData, // 使用动态数据
+          data: seriesData, // 使用动态数据或默认值
         },
       ],
 
@@ -113,6 +123,14 @@ export default function AccountChart({
         },
       },
     };
-  }, [curTabIndex]); // 依赖 curTabIndex
-  return <ReactECharts option={option} style={{ flex: 1 }} />;
+  }, [curTabIndex, userOwnPortfolioInfo]); // 监听 curTabIndex 和 userOwnPortfolioInfo 变化
+
+  return (
+    <ReactECharts
+      option={option}
+      style={{ flex: 1 }}
+      notMerge={true} // 强制刷新图表
+      lazyUpdate={true} // 性能优化
+    />
+  );
 }
