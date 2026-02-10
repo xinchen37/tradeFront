@@ -11,6 +11,7 @@ import { WagmiProvider } from 'wagmi';
 import { config } from '@/common';
 import { useInitialize } from '@/hooks/useInitialize';
 import { useMarketPubDataSync } from '@/hooks/useMarketPubDataSync';
+import AuthProvider from '@/providers/AuthProvider';
 // import { wsManager } from '@/lib/ws/webSocketManager';
 import { router } from '@/router.tsx';
 import { theme } from '@/theme/mui-theme';
@@ -47,7 +48,9 @@ export default function App() {
         <ThemeProvider theme={theme} defaultMode="dark">
           <StyledEngineProvider enableCssLayer>
             <GlobalStyles styles="@layer theme, base, mui, components, utilities;" />
-            <RouterProvider router={router} />
+            <AuthProvider>
+              <RouterProvider router={router} />
+            </AuthProvider>
             <Toaster />
           </StyledEngineProvider>
         </ThemeProvider>
