@@ -349,6 +349,7 @@ const AccountMenu = ({
 export default function Header() {
   const { connection, isLogin, accountAddress, logout, setToken, setUserName, userName } =
     useAccount();
+  const isMoreMenu = false;
   const MenuList: { label: string; to: To }[] = [
     {
       label: 'Trade',
@@ -362,14 +363,14 @@ export default function Header() {
     //   label: 'subAccount',
     //   to: '/subAccount',
     // },
-    {
-      label: 'Vaults',
-      to: '/vaults',
-    },
-    {
-      label: 'Referrals',
-      to: '/referrals',
-    },
+    // {
+    //   label: 'Vaults',
+    //   to: '/vaults',
+    // },
+    // {
+    //   label: 'Referrals',
+    //   to: '/referrals',
+    // },
   ];
 
   return (
@@ -390,7 +391,7 @@ export default function Header() {
             {menu.label}
           </NavLink>
         ))}
-        <MoreMenu />
+        {isMoreMenu && <MoreMenu />}
       </Box>
       <Box className="flex items-center gap-x-6 px-4 pr-2">
         {isLogin ? (
