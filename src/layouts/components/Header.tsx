@@ -1,5 +1,6 @@
 import { type MouseEventHandler, useCallback, useMemo, useState } from 'react';
 import { NavLink, type To } from 'react-router';
+import { useNavigate } from 'react-router';
 
 import { Avatar, CircularProgress, Divider, List, ListItem, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -162,7 +163,10 @@ const AccountMenu = ({
     }
     return icon;
   }, [connection]);
-
+  const navigate = useNavigate();
+  const changeRouter = () => {
+    navigate({ pathname: '/subAccount' }, { replace: true });
+  };
   return (
     <>
       <Box
@@ -312,6 +316,9 @@ const AccountMenu = ({
             sx={(t) => ({
               color: t.palette.text.primary,
             })}
+            onClick={() => {
+              changeRouter();
+            }}
           >
             <IconAdd />
             <Typography className="text-[12px] font-medium">Add sub account</Typography>
