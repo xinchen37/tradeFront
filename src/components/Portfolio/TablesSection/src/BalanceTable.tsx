@@ -9,8 +9,12 @@ import TableRow from '@mui/material/TableRow';
 import IconUSD1 from '@/assets/icons/icon-usd1.png';
 import { DepositBtn, WithdrawalBtn } from '@/components/DepositWithdrawalDialog/Button';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
+import { useUserData } from '@/stores/useUserData';
+
+// import { Decimal, formatNumber } from '@/utils';
 
 export default function BalanceTable() {
+  const { accountAssetList } = useUserData();
   return (
     <StyledPaper className="px-2">
       <TableContainer>
@@ -27,23 +31,38 @@ export default function BalanceTable() {
             </TableRow>
           </TableHead>
           <TableBody>
-            <TableRow>
-              <StyleTbCell>
-                <Box className="flex gap-x-2">
-                  <Box component={'img'} src={IconUSD1} className="h-4 w-4" />
-                  USD1
-                </Box>
-              </StyleTbCell>
-              <StyleTbCell>100,000</StyleTbCell>
-              <StyleTbCell>233,251.00</StyleTbCell>
+            {accountAssetList.map((item) => {
+              // 计算总余额：avbAmount + frozenAmount
+              const totalBalance = item.balanceDetails.reduce(
+                (sum, detail) =>
+                  sum + (Number(detail.avbAmount) || 0) + (Number(detail.frozenAmount) || 0),
+                0,
+              );
+              const availableBalance = item.balanceDetails.reduce(
+                (sum, detail) => sum + (Number(detail.avbAmount) || 0),
+                0,
+              );
 
-              <StyleTbCell>
-                <Box className="flex justify-end gap-x-2">
-                  <DepositBtn />
-                  <WithdrawalBtn />
-                </Box>
-              </StyleTbCell>
-            </TableRow>
+              return (
+                <TableRow key={item.coin}>
+                  <StyleTbCell>
+                    <Box className="flex gap-x-2">
+                      <Box component={'img'} src={IconUSD1} className="h-4 w-4" />
+                      {item.coin}
+                    </Box>
+                  </StyleTbCell>
+                  <StyleTbCell>{totalBalance.toLocaleString()}</StyleTbCell>
+                  <StyleTbCell>{availableBalance.toLocaleString()}</StyleTbCell>
+
+                  <StyleTbCell>
+                    <Box className="flex justify-end gap-x-2">
+                      <DepositBtn />
+                      <WithdrawalBtn />
+                    </Box>
+                  </StyleTbCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </TableContainer>
