@@ -164,6 +164,7 @@ export const useUserData = create<UserData>()(
       partialize: (state) => ({
         token: state.token,
         userName: state.userName,
+        subAccountBalanceList: state.subAccountBalanceList,
       }),
       storage: createJSONStorage(() => localStorage),
     },
