@@ -1,4 +1,4 @@
-import { Subject, timer } from 'rxjs';
+import { Subject, Subscription, timer } from 'rxjs';
 import { retry, tap } from 'rxjs/operators';
 import { WebSocketSubject, type WebSocketSubjectConfig, webSocket } from 'rxjs/webSocket';
 
@@ -7,15 +7,18 @@ import { WebSocketSubject, type WebSocketSubjectConfig, webSocket } from 'rxjs/w
 // websocket
 // const ws = "wss";
 
-const url = `ws://172.30.26.174:58504/api/push/ws`;
+const url = `ws://172.30.26.174:58504/ws`;
 
 export class WebSocketManager {
   private static instance: WebSocketManager;
   private socket$: WebSocketSubject<unknown> | null = null;
   private messageSubject$ = new Subject<unknown>();
+  private subscription: Subscription | null = null;
+  private heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 
   private readonly url = url;
   private readonly RECONNECT_INTERVAL = 3000;
+  private readonly HEARTBEAT_PERIOD = 40000;
 
   private constructor() {
     this.connect();
@@ -31,14 +34,25 @@ export class WebSocketManager {
   /**
    * 建立WebSocket连接并设置自动重连接。
    */
-  private connect(): void {
+  public connect(): void {
+    if (this.subscription && !this.subscription.closed) {
+      console.warn('WebSocket is already connected');
+      return;
+    }
+
     const config: WebSocketSubjectConfig<unknown> = {
       url: this.url,
       openObserver: {
-        next: () => console.log('WebSocket connection established'),
+        next: () => {
+          console.log('WebSocket connection established');
+          this.startHeartbeat();
+        },
       },
       closeObserver: {
-        next: () => console.log('WebSocket connection closed'),
+        next: () => {
+          console.log('WebSocket connection closed');
+          this.stopHeartbeat();
+        },
       },
     };
 
@@ -46,7 +60,7 @@ export class WebSocketManager {
 
     // 订阅套接字以使其保持活动状态并处理传入的消息
     // 重试操作符在发生错误（例如，连接丢失）时自动处理重新连接
-    this.socket$
+    this.subscription = this.socket$
       .pipe(
         tap({
           error: (err) => console.error('WebSocket error occurred:', err),
@@ -63,9 +77,53 @@ export class WebSocketManager {
           // Forward received messages to our message subject
           this.messageSubject$.next(msg);
         },
-        error: (err) => console.error('WebSocket subscription error:', err),
-        complete: () => console.log('WebSocket subscription completed'),
+        error: (err) => {
+          console.error('WebSocket subscription error:', err);
+          this.stopHeartbeat();
+        },
+        complete: () => {
+          console.log('WebSocket subscription completed');
+          this.stopHeartbeat();
+        },
       });
+  }
+
+  /**
+   * 断开WebSocket连接
+   */
+  public disconnect(): void {
+    this.stopHeartbeat();
+    if (this.subscription) {
+      this.subscription.unsubscribe();
+      this.subscription = null;
+    }
+    if (this.socket$) {
+      this.socket$.complete();
+      this.socket$ = null;
+    }
+    console.log('WebSocket disconnected manually');
+  }
+
+  /**
+   * 开始心跳
+   */
+  private startHeartbeat(): void {
+    this.stopHeartbeat();
+    // console.log('Starting heartbeat...');
+    this.heartbeatInterval = setInterval(() => {
+      this.sendMessage({ type: 'ping' });
+    }, this.HEARTBEAT_PERIOD);
+  }
+
+  /**
+   * 停止心跳
+   */
+  private stopHeartbeat(): void {
+    if (this.heartbeatInterval) {
+      // console.log('Stopping heartbeat...');
+      clearInterval(this.heartbeatInterval);
+      this.heartbeatInterval = null;
+    }
   }
 
   /**

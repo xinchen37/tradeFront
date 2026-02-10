@@ -6,7 +6,8 @@
 import { useCallback, useEffect } from 'react';
 import type { ReactNode } from 'react';
 
-import 'wagmi';
+import { wsManager } from '@/lib/ws/web-socket-manager';
+// import 'wagmi';
 
 import { useUserData } from '@/stores/useUserData';
 
@@ -32,9 +33,25 @@ export default function AuthProvider({ children }: Props) {
   useEffect(() => {
     if (!token) {
       resetUserDate();
+      wsManager.disconnect();
       return;
     } else {
       refreshUserData();
+      // wsManager.sendMessage({
+      //   method: 'SUBSCRIBE',
+      //   platform: 'soju',
+      //   chain: 'base',
+      //   event: 'contract_account',
+      //   token,
+      // });
+      wsManager.sendMessage({
+        method: 'SUBSCRIBE',
+        platform: 'soju',
+        chain: 'base',
+        event: 'kline',
+        period: '15MIN',
+        contractPairId: 'BTC-USD1',
+      });
       return;
     }
   }, [token, resetUserDate, refreshUserData]);
