@@ -1,4 +1,4 @@
-import { isValidElement, useCallback, useState } from 'react';
+import { isValidElement, memo, useCallback, useState } from 'react';
 
 import { Box, Tooltip, Typography } from '@mui/material';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
@@ -15,8 +15,8 @@ type TooltipSelectProps = {
   children?: React.ReactNode;
   menus: TooltipSelectMenu[];
   trigger?: Trigger;
-} & Omit<TooltipProps, 'title' | 'children'>;
-export default function TooltipSelect({
+} & Omit<TooltipProps, 'title' | 'children' | 'onChange'>;
+function TooltipSelect({
   value,
   onChange,
   menus,
@@ -156,3 +156,5 @@ export default function TooltipSelect({
     </>
   );
 }
+
+export default memo(TooltipSelect);
