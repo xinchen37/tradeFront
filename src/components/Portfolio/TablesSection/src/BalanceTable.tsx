@@ -5,13 +5,16 @@ import TableBody from '@mui/material/TableBody';
 import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
-import Typography from '@mui/material/Typography';
 
 import IconUSD1 from '@/assets/icons/icon-usd1.png';
 import { DepositBtn, WithdrawalBtn } from '@/components/DepositWithdrawalDialog/Button';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
+import { useUserData } from '@/stores/useUserData';
+
+// import { Decimal, formatNumber } from '@/utils';
 
 export default function BalanceTable() {
+  const { accountAssetList } = useUserData();
   return (
     <StyledPaper className="px-2">
       <TableContainer>
@@ -21,40 +24,45 @@ export default function BalanceTable() {
               <StyleThCell width={'20%'}>Coin</StyleThCell>
               <StyleThCell width={'20%'}>Total Balance</StyleThCell>
               <StyleThCell width={'20%'}>Available Balance</StyleThCell>
-              <StyleThCell width={'20%'}>PNL</StyleThCell>
+
               <StyleThCell width={'20%'} align="right">
                 Actions
               </StyleThCell>
             </TableRow>
           </TableHead>
           <TableBody>
-            <TableRow>
-              <StyleTbCell>
-                <Box className="flex gap-x-2">
-                  <Box component={'img'} src={IconUSD1} className="h-4 w-4" />
-                  USD1
-                </Box>
-              </StyleTbCell>
-              <StyleTbCell>100,000</StyleTbCell>
-              <StyleTbCell>233,251.00</StyleTbCell>
-              <StyleTbCell>
-                <Typography color="long" className="font-medium" variant="subtitle2">
-                  +$116,018.0(2%)
-                </Typography>
-              </StyleTbCell>
-              <StyleTbCell>
-                <Box className="flex justify-end gap-x-2">
-                  {/* <Button size="small" color="secondary">
-                    Deposit
-                  </Button> */}
-                  <DepositBtn />
-                  {/* <Button size="small" color="tertiary">
-                    withdraw
-                  </Button> */}
-                  <WithdrawalBtn />
-                </Box>
-              </StyleTbCell>
-            </TableRow>
+            {accountAssetList.map((item) => {
+              // 计算总余额：avbAmount + frozenAmount
+              const totalBalance = item.balanceDetails.reduce(
+                (sum, detail) =>
+                  sum + (Number(detail.avbAmount) || 0) + (Number(detail.frozenAmount) || 0),
+                0,
+              );
+              const availableBalance = item.balanceDetails.reduce(
+                (sum, detail) => sum + (Number(detail.avbAmount) || 0),
+                0,
+              );
+
+              return (
+                <TableRow key={item.coin}>
+                  <StyleTbCell>
+                    <Box className="flex gap-x-2">
+                      <Box component={'img'} src={IconUSD1} className="h-4 w-4" />
+                      {item.coin}
+                    </Box>
+                  </StyleTbCell>
+                  <StyleTbCell>{totalBalance.toLocaleString()}</StyleTbCell>
+                  <StyleTbCell>{availableBalance.toLocaleString()}</StyleTbCell>
+
+                  <StyleTbCell>
+                    <Box className="flex justify-end gap-x-2">
+                      <DepositBtn />
+                      <WithdrawalBtn />
+                    </Box>
+                  </StyleTbCell>
+                </TableRow>
+              );
+            })}
           </TableBody>
         </Table>
       </TableContainer>

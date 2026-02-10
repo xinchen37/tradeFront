@@ -26,7 +26,7 @@ export default function AccountChartPanel() {
 
   const [curTabIndex, setCurTabIndex] = useState(TabList.Account);
 
-  const [curTimeRange, setCurTimeRange] = useState(TimeRanges['24H']);
+  const [curTimeRange, setCurTimeRange] = useState(TimeRanges['All Time']);
   return (
     <Box className="flex flex-1 flex-col">
       <Box className="flex justify-between pt-2 pr-6 pb-2.5 pl-2">

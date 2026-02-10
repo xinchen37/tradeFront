@@ -38,6 +38,7 @@ export default function AddSubAccount({ ...props }: Props) {
       await commonUserSubAdd({ name: inputValue }); // 调用接口
       handleClose();
       updateSubAccountBalanceList();
+      useUserData.getState().updateUserList();
     } catch (error) {
       console.error('Failed to add sub account:', error);
     }
