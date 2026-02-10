@@ -165,7 +165,10 @@ const AccountMenu = ({
     }
     return icon;
   }, [connection]);
-
+  const navigate = useNavigate();
+  const changeRouter = () => {
+    navigate({ pathname: '/subAccount' }, { replace: true });
+  };
   return (
     <>
       <Box
@@ -315,6 +318,9 @@ const AccountMenu = ({
             sx={(t) => ({
               color: t.palette.text.primary,
             })}
+            onClick={() => {
+              changeRouter();
+            }}
           >
             <IconAdd />
             <Typography
