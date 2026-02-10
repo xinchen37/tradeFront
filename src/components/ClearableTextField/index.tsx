@@ -34,6 +34,7 @@ export default function ClearableTextfield({
       }}
       variant="outlined"
       autoComplete="off"
+      title={' '}
       slotProps={{
         ...slotProps,
         input: {
