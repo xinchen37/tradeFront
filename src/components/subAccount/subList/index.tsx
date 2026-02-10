@@ -41,7 +41,7 @@ export default function SubAccountList() {
                 </TableHead>
                 <TableBody>
                   {nonPrimaryUsers.map((item, index) => (
-                    <TableRow>
+                    <TableRow key={index}>
                       <StyleTbCell>
                         <Box className="flex gap-x-2">
                           <Box className="border-layer flex w-[32px] items-center justify-center rounded-sm border">
