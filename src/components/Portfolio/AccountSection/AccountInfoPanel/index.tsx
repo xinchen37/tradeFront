@@ -21,7 +21,9 @@ export default function AccountInfoPanel() {
   const { userOwnPortfolioInfo, updateUserOwnPortfolioInfo } = usePortfolio();
 
   const navigate = useNavigate();
-  const [toAccount, setToAccount] = useState(accountAddress);
+  // const [toAccount, setToAccount] = useState(accountAddress);
+  type AccountIdentifier = `0x${string}` | string;
+  const [toAccount, setToAccount] = useState<AccountIdentifier>(accountAddress ?? '');
   const [activeAccount, setActiveAccount] = useState<CommonUserListResponse | null>(null);
 
   useEffect(() => {
@@ -36,6 +38,7 @@ export default function AccountInfoPanel() {
       setActiveAccount(currentUser || null);
     }
   }, [accountAddress, userListData]);
+  //  跳转添加子账户
   const changeRouter = () => {
     navigate({ pathname: '/subAccount' }, { replace: true });
   };
