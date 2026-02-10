@@ -24,7 +24,8 @@ type FormValues = {
   amount: string;
 };
 export default function TransferDialog({ ...props }: Props) {
-  const { subAccountBalanceList, updateSubAccountBalanceList } = useUserData(); // 接口数据,要打开
+  const { subAccountBalanceList, updateSubAccountBalanceList, updateAccountAssetList } =
+    useUserData(); // 接口数据,要打开
 
   const nonPrimaryUsers = subAccountBalanceList.filter((item) => item.userType !== 1); // 接口数据,要打开
   const [toAccount, setToAccount] = useState(props.data?.userName || nonPrimaryUsers[0]?.userName);
@@ -116,6 +117,7 @@ export default function TransferDialog({ ...props }: Props) {
       // 可以在这里添加提示信息给用户，例如使用 toast 或 alert
       return;
     }
+    setLoading(true);
 
     try {
       const response = await bizAssetTransfer({
@@ -130,9 +132,12 @@ export default function TransferDialog({ ...props }: Props) {
       // 关闭弹窗或其他后续操作
       props.onClose?.();
       updateSubAccountBalanceList();
+      updateAccountAssetList();
     } catch (error) {
       console.error('Transfer failed:', error);
       // 处理错误，例如显示提示信息
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -147,6 +152,8 @@ export default function TransferDialog({ ...props }: Props) {
     },
     [availableAmount],
   );
+  const [loading, setLoading] = useState(false);
+
   return (
     <Dialog
       {...props}
@@ -275,7 +282,13 @@ export default function TransferDialog({ ...props }: Props) {
         </Box>
       </Box>
       <Box className="flex gap-x-4">
-        <Button color="primary" className="flex-1" size="large" onClick={handleConfirm}>
+        <Button
+          color="primary"
+          loading={loading}
+          className="flex-1"
+          size="large"
+          onClick={handleConfirm}
+        >
           Confirm
         </Button>
       </Box>
