@@ -24,16 +24,21 @@ type FormValues = {
   amount: string;
 };
 export default function TransferDialog({ ...props }: Props) {
-  const [toAccount, setToAccount] = useState(props.data?.userName || 'Sub1');
+  const { subAccountBalanceList, updateSubAccountBalanceList } = useUserData(); // 接口数据,要打开
+
+  const nonPrimaryUsers = subAccountBalanceList.filter((item) => item.userType !== 1); // 接口数据,要打开
+  const [toAccount, setToAccount] = useState(props.data?.userName || nonPrimaryUsers[0]?.userName);
   useEffect(() => {
     if (props.data?.userName) {
       setToAccount(props.data.userName);
     }
   }, [props.data]);
-
-  const { subAccountBalanceList, updateSubAccountBalanceList } = useUserData(); // 接口数据,要打开
-
-  const nonPrimaryUsers = subAccountBalanceList.filter((item) => item.userType !== 1); // 接口数据,要打开
+  // 3. 当 nonPrimaryUsers 变化且当前 toAccount 为空时，设置默认值
+  useEffect(() => {
+    if (!toAccount && nonPrimaryUsers.length > 0) {
+      setToAccount(nonPrimaryUsers[0].userName);
+    }
+  }, [nonPrimaryUsers, toAccount]);
 
   const [isSwapped, setIsSwapped] = useState(false); // 控制是否交换
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
@@ -96,7 +101,7 @@ export default function TransferDialog({ ...props }: Props) {
   // 最大值
   const handlerMax = useCallback(() => {
     setValue('amount', availableAmount.toString());
-  }, [availableAmount]);
+  }, [availableAmount, setValue]);
   const handleConfirm = async () => {
     const isValid = await trigger();
 
@@ -199,7 +204,7 @@ export default function TransferDialog({ ...props }: Props) {
           </Box>
         </Box>
         <Popover anchorEl={anchorEl} open={open} onClose={handleClose}>
-          <Box className="bg-layer-dark flex flex-col rounded-lg px-4 py-2">
+          <Box className="bg-layer-dark mt-1 flex w-[360px] flex-col rounded-lg px-4 py-2">
             {nonPrimaryUsers.map((account) => (
               <Box
                 key={account.userName}
