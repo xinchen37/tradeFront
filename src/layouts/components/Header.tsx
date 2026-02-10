@@ -82,11 +82,10 @@ const AccountMenu = ({
   setAccountName: (name: string | null) => void;
   logout: () => void;
 }) => {
+  const navigate = useNavigate();
   const { userList, updateAccountAssetList } = useUserData();
 
   const [curUserName, setCurUserName] = useState(userName);
-
-  const navigate = useNavigate();
 
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
@@ -165,10 +164,7 @@ const AccountMenu = ({
     }
     return icon;
   }, [connection]);
-  const navigate = useNavigate();
-  const changeRouter = () => {
-    navigate({ pathname: '/subAccount' }, { replace: true });
-  };
+
   return (
     <>
       <Box
@@ -319,18 +315,11 @@ const AccountMenu = ({
               color: t.palette.text.primary,
             })}
             onClick={() => {
-              changeRouter();
+              navigate({ pathname: '/subAccount' }, { replace: true });
             }}
           >
             <IconAdd />
-            <Typography
-              className="text-[12px] font-medium"
-              onClick={() => {
-                navigate('/subAccount');
-              }}
-            >
-              Add sub account
-            </Typography>
+            <Typography className="text-[12px] font-medium">Add sub account</Typography>
           </Box>
 
           <Divider
