@@ -75,12 +75,17 @@ export default function TransferDialog({ ...props }: Props) {
             ),
           0,
         ) || 0
-    : props.data?.balances?.reduce(
-        (total, balance) =>
-          total +
-          balance.balanceDetails.reduce((sum, detail) => sum + (Number(detail.avbAmount) || 0), 0),
-        0,
-      ) || 0;
+    : subAccountBalanceList
+        .find((user) => user.userType === 1)
+        ?.balances?.reduce(
+          (total, balance) =>
+            total +
+            balance.balanceDetails.reduce(
+              (sum, detail) => sum + (Number(detail.avbAmount) || 0),
+              0,
+            ),
+          0,
+        ) || 0;
   const handleConfirm = async () => {
     const amount = Number(inputValue);
     if (isNaN(amount) || amount <= 0) {
