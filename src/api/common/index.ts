@@ -105,12 +105,12 @@ export const commonSymbolRemove = (data: CommonPerpSymbolSettingRequest) => {
 
 /**
  * @接口地址 /api/common/pri/user/favorite/symbol-list
- * @method POST
+ * @method GET
  * @description 查询用户自选交易对列表
  */
 export const commonSymbolList = () => {
   // CommonPerpSymbolSettingResponse
-  return http.post<CommonPerpSymbolSettingResponse[]>(`${prefix}/pri/user/favorite/symbol-list`);
+  return http.get<CommonPerpSymbolSettingResponse[]>(`${prefix}/pri/user/favorite/symbol-list`);
 };
 
 /**
