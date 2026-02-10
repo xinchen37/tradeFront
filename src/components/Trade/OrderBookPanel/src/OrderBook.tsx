@@ -14,10 +14,13 @@ import IconOrderBookGridBoth from '@/assets/icons/icon-order-book-grid-both.svg?
 import IconOrderBookGridLong from '@/assets/icons/icon-order-book-grid-long.svg?react';
 import IconOrderBookGridShort from '@/assets/icons/icon-order-book-grid-short.svg?react';
 import skew from '@/assets/images/skew.png';
+import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 import { useDecimalFormat } from '@/hooks/useDecimalFormate';
 import { useOrderBooks } from '@/hooks/useOrderBooks';
+import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
 import { marketDataService } from '@/lib/ws/market-data';
 import type { MarkPriceData, TradeDealData } from '@/lib/ws/market-data-dto';
+import { useGlobalData } from '@/stores/useGlobalData';
 
 export const OrderBookGrid = {
   both: 0,
@@ -25,15 +28,9 @@ export const OrderBookGrid = {
   short: 2,
 } as const;
 
-const SizeType = {
-  btc: 0,
-  usd1: 1,
-} as const;
-
 const Precision = [0.1, 1, 10, 50, 100] as const;
 
 type OrderBookListProps = {
-  sizeType: EnumValue<typeof SizeType>;
   orderBookGridType: EnumValue<Omit<typeof OrderBookGrid, 'both'>>;
 };
 
@@ -82,21 +79,21 @@ function OrderBookGridButtons({
   );
 }
 
-function OrderBookHeader({ sizeType }: { sizeType: EnumValue<typeof SizeType> }) {
-  const sizeTag = useMemo(() => {
-    return sizeType === SizeType.btc ? 'BTC' : 'USD1';
-  }, [sizeType]);
+function OrderBookHeader() {
+  const { isPricedByUSD } = useGlobalData();
+
+  const { perpSymbolInfo } = useTradePerpSymbol();
 
   return (
     <Box className="flex justify-between">
       <Typography variant="body3" className="w-21.25 font-medium" color="textSecondary">
-        Price(USD1)
+        Price({perpSymbolInfo?.settleCoin})
       </Typography>
       <Typography variant="body3" className="w-21.25 text-right font-medium" color="textSecondary">
-        Size({sizeTag})
+        Size({perpSymbolInfo?.tradeCoin})
       </Typography>
       <Typography variant="body3" className="w-21.25 text-right font-medium" color="textSecondary">
-        Total({sizeTag})
+        Total({isPricedByUSD ? perpSymbolInfo?.settleCoin : perpSymbolInfo?.tradeCoin})
       </Typography>
     </Box>
   );
@@ -109,10 +106,8 @@ function OrderBookRow({
   percentage,
   orderBookGridType,
   totalPrice,
-  sizeType,
 }: OrderBookRecord & {
   orderBookGridType: EnumValue<Omit<typeof OrderBookGrid, 'both'>>;
-  sizeType: EnumValue<typeof SizeType>;
 }) {
   const { priceFormatted, quantityFormatted, totalQuantityFormatted, totalPriceFormatted } =
     useDecimalFormat({
@@ -121,6 +116,8 @@ function OrderBookRow({
       totalQuantity: total,
       totalPrice: totalPrice,
     });
+
+  const { isPricedByUSD } = useGlobalData();
 
   return (
     <Box className="relative flex h-4 cursor-pointer items-center justify-between hover:brightness-75">
@@ -147,7 +144,7 @@ function OrderBookRow({
         {quantityFormatted}
       </Typography>
       <Typography className="z-10 w-21.25 text-right font-medium" variant="body3">
-        {sizeType === SizeType.btc ? totalQuantityFormatted : totalPriceFormatted}
+        {isPricedByUSD ? totalPriceFormatted : totalQuantityFormatted}
       </Typography>
     </Box>
   );
@@ -155,7 +152,6 @@ function OrderBookRow({
 
 function OrderBookList({
   orderBookGridType,
-  sizeType,
   records,
 }: OrderBookListProps & { records: OrderBookRecord[] }) {
   //  formate data when render
@@ -163,12 +159,7 @@ function OrderBookList({
   return (
     <Box className="flex w-full flex-col gap-y-2">
       {records.map((props, i) => (
-        <OrderBookRow
-          {...props}
-          orderBookGridType={orderBookGridType}
-          key={i}
-          sizeType={sizeType}
-        />
+        <OrderBookRow {...props} orderBookGridType={orderBookGridType} key={i} />
       ))}
     </Box>
   );
@@ -276,10 +267,8 @@ function OrderbookCompare({ buyRate }: { buyRate: number }) {
 
 function OrderBookLayout({
   orderBookGridType,
-  sizeType,
   precision,
 }: {
-  sizeType: EnumValue<typeof SizeType>;
   orderBookGridType: EnumValue<typeof OrderBookGrid>;
   precision: (typeof Precision)[number];
 }) {
@@ -293,38 +282,40 @@ function OrderBookLayout({
     return (
       <>
         <Box className="flex flex-col gap-y-2 p-4">
-          <OrderBookHeader sizeType={sizeType} />
-          <OrderBookList
-            sizeType={sizeType}
-            orderBookGridType={OrderBookGrid.long}
-            records={orderBooks.bids
-              .slice(-10)
-              .toReversed()
-              .map((order) => ({
-                price: order.price,
-                size: order.quantity,
-                total: order.totalQuantity,
-                totalPrice: order.totalPrice,
-                percentage: order.totalQuantity / bidsTotal,
-              }))}
-          />
+          <OrderBookHeader />
+          <Box className="h-58">
+            <OrderBookList
+              orderBookGridType={OrderBookGrid.long}
+              records={orderBooks.bids
+                .slice(-10)
+                .toReversed()
+                .map((order) => ({
+                  price: order.price,
+                  size: order.quantity,
+                  total: order.totalQuantity,
+                  totalPrice: order.totalPrice,
+                  percentage: order.totalQuantity / bidsTotal,
+                }))}
+            />
+          </Box>
         </Box>
         <OrderSpreadLine precision={precision} />
         <Box className="p-4">
-          <OrderBookList
-            sizeType={sizeType}
-            orderBookGridType={OrderBookGrid.short}
-            records={orderBooks.asks
-              .slice(0, 10)
-              .toReversed()
-              .map((order) => ({
-                price: order.price,
-                size: order.quantity,
-                total: order.totalQuantity,
-                totalPrice: order.totalPrice,
-                percentage: order.totalQuantity / asksTotal,
-              }))}
-          />
+          <Box className="h-58">
+            <OrderBookList
+              orderBookGridType={OrderBookGrid.short}
+              records={orderBooks.asks
+                .slice(0, 10)
+                .toReversed()
+                .map((order) => ({
+                  price: order.price,
+                  size: order.quantity,
+                  total: order.totalQuantity,
+                  totalPrice: order.totalPrice,
+                  percentage: order.totalQuantity / asksTotal,
+                }))}
+            />
+          </Box>
         </Box>
         <OrderbookCompare buyRate={buyRate} />
       </>
@@ -333,17 +324,19 @@ function OrderBookLayout({
   if (orderBookGridType === OrderBookGrid.long) {
     return (
       <Box className="flex flex-col gap-y-2 p-4">
-        <OrderBookHeader sizeType={sizeType} />
+        <OrderBookHeader />
         <OrderBookList
-          sizeType={sizeType}
           orderBookGridType={OrderBookGrid.long}
-          records={orderBooks.bids.toReversed().map((order) => ({
-            price: order.price,
-            size: order.quantity,
-            total: order.totalQuantity,
-            totalPrice: order.totalPrice,
-            percentage: order.totalQuantity / bidsTotal,
-          }))}
+          records={orderBooks.bids
+            .slice(0, 22)
+            .toReversed()
+            .map((order) => ({
+              price: order.price,
+              size: order.quantity,
+              total: order.totalQuantity,
+              totalPrice: order.totalPrice,
+              percentage: order.totalQuantity / bidsTotal,
+            }))}
         />
       </Box>
     );
@@ -351,9 +344,8 @@ function OrderBookLayout({
   if (orderBookGridType === OrderBookGrid.short) {
     return (
       <Box className="flex flex-col gap-y-2 p-4">
-        <OrderBookHeader sizeType={sizeType} />
+        <OrderBookHeader />
         <OrderBookList
-          sizeType={sizeType}
           orderBookGridType={OrderBookGrid.short}
           records={orderBooks.asks.map((order) => ({
             price: order.price,
@@ -368,54 +360,89 @@ function OrderBookLayout({
   }
 }
 
-function SizeTypePopover({
-  value,
-  onChange,
-}: {
-  value: EnumValue<typeof SizeType>;
-  onChange(v: EnumValue<typeof SizeType>): void;
-}) {
-  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
-  const handleOpen: MouseEventHandler<HTMLButtonElement> = useCallback((e) => {
-    setAnchorEl(e.currentTarget);
-  }, []);
+function SizeTypePopover() {
+  const { isPricedByUSD, isPricedByUSDToggle } = useGlobalData();
 
-  const handleClose = useCallback(() => {
-    setAnchorEl(null);
-  }, []);
+  const { perpSymbolInfo } = useTradePerpSymbol();
 
-  const open = useMemo(() => Boolean(anchorEl), [anchorEl]);
+  // const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
-  const handleToggleType = useCallback(
-    (v: EnumValue<typeof SizeType>) => {
-      onChange(v);
-      handleClose();
-    },
-    [onChange, handleClose],
-  );
+  // const handleOpen: MouseEventHandler<HTMLButtonElement> = useCallback((e) => {
+  //   setAnchorEl(e.currentTarget);
+  // }, []);
+
+  // const handleClose = useCallback(() => {
+  //   setAnchorEl(null);
+  // }, []);
+  // const handleTogglePricedBy = useCallback(
+  //   (v: boolean) => {
+  //     isPricedByUSDToggle(v);
+  //     handleClose();
+  //   },
+  //   [isPricedByUSDToggle, handleClose],
+  // );
+
+  // const open = useMemo(() => Boolean(anchorEl), [anchorEl]);
+
+  // return (
+  //   <>
+  //     <Button size="small" color="tertiary" className="rounded-sm" onClick={handleOpen}>
+  //       {isPricedByUSD ? perpSymbolInfo?.settleCoin : perpSymbolInfo?.tradeCoin}
+  //       <Box className="flex w-4 justify-center">
+  //         <IconChevronOutline />
+  //       </Box>
+  //     </Button>
+  //     <Menu
+  //       anchorEl={anchorEl}
+  //       open={open}
+  //       onClose={handleClose}
+  //       sx={(t) => ({
+  //         '.MuiMenu-list': {
+  //           background: t.palette.layer.dark,
+  //         },
+  //       })}
+  //     >
+  //       <MenuItem onClick={() => handleTogglePricedBy(false)}>{perpSymbolInfo?.tradeCoin}</MenuItem>
+  //       <MenuItem onClick={() => handleTogglePricedBy(true)}>{perpSymbolInfo?.settleCoin}</MenuItem>
+  //     </Menu>
+  //   </>
+  // );
+
+  const value = useMemo(() => {
+    return isPricedByUSD ? 1 : 0;
+  }, [isPricedByUSD]);
+
+  const menus = useMemo(() => {
+    if (perpSymbolInfo) {
+      return [
+        {
+          name: perpSymbolInfo.tradeCoin,
+          value: 0,
+        },
+        {
+          name: perpSymbolInfo.settleCoin,
+          value: 1,
+        },
+      ];
+    } else {
+      return [];
+    }
+  }, [perpSymbolInfo]);
 
   return (
-    <>
-      <Button size="small" color="tertiary" className="rounded-sm" onClick={handleOpen}>
-        {value === SizeType.btc ? 'BTC' : 'USD1'}
+    <TooltipSelect
+      trigger="click"
+      value={value}
+      menus={menus}
+      onChange={(v) => isPricedByUSDToggle(!!v)}
+    >
+      {/* <Button size="small" color="tertiary" className="rounded-sm">
+        {isPricedByUSD ? perpSymbolInfo?.settleCoin : perpSymbolInfo?.tradeCoin}
         <Box className="flex w-4 justify-center">
           <IconChevronOutline />
         </Box>
-      </Button>
-      <Menu
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleClose}
-        sx={(t) => ({
-          '.MuiMenu-list': {
-            background: t.palette.layer.dark,
-          },
-        })}
-      >
-        <MenuItem onClick={() => handleToggleType(SizeType.btc)}>BTC</MenuItem>
-        <MenuItem onClick={() => handleToggleType(SizeType.usd1)}>USD1</MenuItem>
-      </Menu>
-    </>
+      </Button> */}
+    </TooltipSelect>
   );
 }
 
@@ -463,8 +490,6 @@ function PrecisionPopover({
           },
         })}
       >
-        {/* <MenuItem onClick={() => handleToggleType(SizeType.btc)}>BTC</MenuItem>
-        <MenuItem onClick={() => handleToggleType(SizeType.usd1)}>USD1</MenuItem> */}
         {Precision.map((item) => (
           <MenuItem onClick={() => handleTogglePrecision(item)}>{item}</MenuItem>
         ))}
@@ -476,14 +501,6 @@ function PrecisionPopover({
 export default function OrderBook() {
   const [orderBookGridType, setOrderBookGridType] = useState<EnumValue<typeof OrderBookGrid>>(
     OrderBookGrid.both,
-  );
-
-  const [sizeType, setSizeType] = useLocalStorageState<EnumValue<typeof SizeType>>(
-    'order-books-size-type',
-    {
-      defaultValue: SizeType.btc,
-      deserializer: (v) => Number(v) as EnumValue<typeof SizeType>,
-    },
   );
 
   const [precision, setPrecision] = useLocalStorageState<(typeof Precision)[number]>(
@@ -500,12 +517,12 @@ export default function OrderBook() {
         <Box className="flex h-full w-full items-center justify-between">
           <OrderBookGridButtons value={orderBookGridType} onChange={setOrderBookGridType} />
           <Box className="flex items-center gap-x-2">
-            <SizeTypePopover value={sizeType} onChange={(v) => setSizeType(v)} />
+            <SizeTypePopover />
             <PrecisionPopover value={precision} onChange={(v) => setPrecision(v)} />
           </Box>
         </Box>
       </Box>
-      <OrderBookLayout {...{ sizeType, orderBookGridType, precision }} />
+      <OrderBookLayout {...{ orderBookGridType, precision }} />
     </>
   );
 }

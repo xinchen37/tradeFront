@@ -6,15 +6,15 @@ import { usePerpSymbol } from '@/stores/usePerpSymbol';
 
 const decimals = 4;
 export const useTradePerpSymbol = () => {
-  const { list, positionTierConfigs } = usePerpSymbol();
-  const { symbol: perpSymbol } = useParams();
+  const { symbolMap, positionTierConfigs } = usePerpSymbol();
+  const { symbol: symbolName } = useParams();
 
   /**
    *  PerpSymbolInfo
    */
   const perpSymbolInfo = useMemo(() => {
-    return list.find(({ symbol: _symbol }) => _symbol === perpSymbol);
-  }, [list, perpSymbol]);
+    return symbolMap.get(symbolName ?? 'BTC-USD1');
+  }, [symbolMap, symbolName]);
 
   const symbol = useMemo(() => {
     return perpSymbolInfo?.symbol ?? 'BTC-USD1';

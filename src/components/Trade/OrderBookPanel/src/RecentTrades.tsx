@@ -10,6 +10,7 @@ import dayjs from 'dayjs';
 import { markTrades } from '@/api/mark';
 import type { MarkTradesResponse } from '@/api/mark/mark-dto';
 import { useDecimalFormat } from '@/hooks/useDecimalFormate';
+import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
 import { marketDataService } from '@/lib/ws/market-data';
 
 function RecentTradeRecord({ isLong, price, quantity, timestamp }: MarkTradesResponse) {
@@ -41,6 +42,8 @@ function RecentTradeRecord({ isLong, price, quantity, timestamp }: MarkTradesRes
 
 export default function RecentTrades() {
   const { symbol } = useParams();
+
+  const { perpSymbolInfo } = useTradePerpSymbol();
 
   const { data } = useQuery({
     queryKey: ['recent-trades', symbol],
@@ -82,14 +85,14 @@ export default function RecentTrades() {
       <Box className="flex w-full flex-col gap-y-2">
         <Box className="flex justify-between p-4">
           <Typography variant="body3" className="w-21.25 font-medium" color="textSecondary">
-            Price(USD1)
+            Price({perpSymbolInfo?.settleCoin})
           </Typography>
           <Typography
             variant="body3"
             className="w-21.25 text-right font-medium"
             color="textSecondary"
           >
-            Size(BTC)
+            Size({perpSymbolInfo?.tradeCoin})
           </Typography>
           <Typography
             variant="body3"
