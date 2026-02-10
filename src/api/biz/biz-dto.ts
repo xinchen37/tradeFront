@@ -246,4 +246,7 @@ export interface BizPriStatisticsResponse {
   totalVolume: string; //总交易量
   totalDeposit: string; //	总充值
   totalWithdraw: string; //	总提币
+  accountBalance: string; //	账户余额
+  dayStartBalance: string; //	0点的账户余额
+  accBalChangeRate: string; //账户余额变化率(小数)
 }

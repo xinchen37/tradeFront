@@ -19,13 +19,23 @@ export default function AccountInfoPanel() {
   const { accountAddress } = useAccount();
   const { hasNonMainUser, userListData } = useCommon();
   const { userOwnPortfolioInfo, updateUserOwnPortfolioInfo } = usePortfolio();
+
   const navigate = useNavigate();
   const [toAccount, setToAccount] = useState(accountAddress);
+  const [activeAccount, setActiveAccount] = useState<CommonUserListResponse | null>(null);
+
   useEffect(() => {
     if (accountAddress) {
       setToAccount(accountAddress);
     }
   }, [accountAddress]);
+
+  useEffect(() => {
+    if (accountAddress && Array.isArray(userListData)) {
+      const currentUser = userListData.find((user) => user.name === accountAddress);
+      setActiveAccount(currentUser || null);
+    }
+  }, [accountAddress, userListData]);
   const changeRouter = () => {
     navigate({ pathname: '/subAccount' }, { replace: true });
   };
@@ -54,14 +64,24 @@ export default function AccountInfoPanel() {
           <Typography variant="subtitle2">Account Balance</Typography>
           <Box className="flex gap-x-1">
             <Typography variant="h4" className="font-bold" color="primary">
-              600.00
+              {formatNumber(userOwnPortfolioInfo?.accountBalance ?? '0', {
+                decimals: 2,
+              })}
             </Typography>
             <Typography variant="h4" className="font-bold">
               USD1
             </Typography>
           </Box>
           <Typography color="long" variant="subtitle1">
-            +0.00 (+0.00%)
+            +
+            {formatNumber(userOwnPortfolioInfo?.dayStartBalance ?? '0', {
+              decimals: 2,
+            })}{' '}
+            (+{' '}
+            {formatNumber(Decimal.mul(userOwnPortfolioInfo?.accBalChangeRate || '0', 100) ?? '0', {
+              decimals: 2,
+            })}
+            %)
           </Typography>
         </Box>
         {hasNonMainUser ? (
@@ -102,7 +122,7 @@ export default function AccountInfoPanel() {
           </Typography>
 
           <Typography variant="tag" color="primary" className="font-medium">
-            VIP
+            VIP{activeAccount?.userLevel}
           </Typography>
         </Box>
         <Typography variant="h5" className="font-medium">
