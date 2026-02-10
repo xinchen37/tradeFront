@@ -1,5 +1,6 @@
 import { type MouseEventHandler, useCallback, useMemo, useState } from 'react';
 import { NavLink, type To } from 'react-router';
+import { useNavigate } from 'react-router';
 
 import { Avatar, CircularProgress, Divider, List, ListItem, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -84,6 +85,8 @@ const AccountMenu = ({
   const { userList, updateAccountAssetList } = useUserData();
 
   const [curUserName, setCurUserName] = useState(userName);
+
+  const navigate = useNavigate();
 
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
@@ -314,7 +317,14 @@ const AccountMenu = ({
             })}
           >
             <IconAdd />
-            <Typography className="text-[12px] font-medium">Add sub account</Typography>
+            <Typography
+              className="text-[12px] font-medium"
+              onClick={() => {
+                navigate('/subAccount');
+              }}
+            >
+              Add sub account
+            </Typography>
           </Box>
 
           <Divider
