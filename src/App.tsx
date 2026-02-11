@@ -12,7 +12,6 @@ import { config } from '@/common';
 import { useInitialize } from '@/hooks/useInitialize';
 import { useMarketPubDataSync } from '@/hooks/useMarketPubDataSync';
 import { useWsUserDataSync } from '@/hooks/useWsUserDataSync';
-import AuthProvider from '@/providers/AuthProvider';
 import { router } from '@/router.tsx';
 import { theme } from '@/theme/mui-theme';
 
@@ -46,9 +45,7 @@ export default function App() {
         <ThemeProvider theme={theme} defaultMode="dark">
           <StyledEngineProvider enableCssLayer>
             <GlobalStyles styles="@layer theme, base, mui, components, utilities;" />
-            <AuthProvider>
-              <RouterProvider router={router} />
-            </AuthProvider>
+            <RouterProvider router={router} />
             <Toaster />
           </StyledEngineProvider>
         </ThemeProvider>
