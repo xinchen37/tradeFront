@@ -239,7 +239,7 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
     [curTabIndex, balance, withdrawLimitInfo, perpBalance],
   );
 
-  // 获取余额
+  // 获取链上余额
   const updateBalance = useCallback(
     async ({ chainId }: { chainId: number }) => {
       setBalanceLoading(true);
@@ -291,6 +291,10 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
         };
         await handlerWithdraw(params);
       }
+      setValue('amount', '');
+      updateBalance({ chainId });
+      updatePerpBalance();
+      openToast('Success', 'success');
     } catch (error) {
       const err = error as ServerError;
       const msg = err?.message || err.msg;
@@ -299,6 +303,9 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
       setBtnLoading(false);
     }
   }, [
+    updateBalance,
+    updatePerpBalance,
+    setValue,
     accountAddress,
     amount,
     chainId,
