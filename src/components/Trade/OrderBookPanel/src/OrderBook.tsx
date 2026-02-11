@@ -385,18 +385,13 @@ function SizeTypePopover() {
           <IconChevronOutline />
         </Box>
       </Button>
-      <Menu
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleClose}
-        sx={(t) => ({
-          '.MuiMenu-list': {
-            background: t.palette.layer.dark,
-          },
-        })}
-      >
-        <MenuItem onClick={() => handleTogglePricedBy(false)}>{perpSymbolInfo?.tradeCoin}</MenuItem>
-        <MenuItem onClick={() => handleTogglePricedBy(true)}>{perpSymbolInfo?.settleCoin}</MenuItem>
+      <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
+        <MenuItem onClick={() => handleTogglePricedBy(false)} selected={!isPricedByUSD}>
+          {perpSymbolInfo?.tradeCoin}
+        </MenuItem>
+        <MenuItem onClick={() => handleTogglePricedBy(true)} selected={isPricedByUSD}>
+          {perpSymbolInfo?.settleCoin}
+        </MenuItem>
       </Menu>
     </>
   );
@@ -435,18 +430,11 @@ function PrecisionPopover() {
           <IconChevronOutline />
         </Box>
       </Button>
-      <Menu
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleClose}
-        sx={(t) => ({
-          '.MuiMenu-list': {
-            background: t.palette.layer.dark,
-          },
-        })}
-      >
+      <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
         {perpSymbolInfo?.ticks.split(',').map((item) => (
-          <MenuItem onClick={() => handleTogglePrecision(item)}>{item}</MenuItem>
+          <MenuItem onClick={() => handleTogglePrecision(item)} selected={curTick === item}>
+            {item}
+          </MenuItem>
         ))}
       </Menu>
     </>
