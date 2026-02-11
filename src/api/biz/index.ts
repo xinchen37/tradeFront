@@ -35,7 +35,7 @@ const prefix = '/api/biz';
  * @description 提现申请
  */
 export const bizWithdraw = (data: BizWithdrawRequest) => {
-  return http.post<BizWithdrawResponse>(`${prefix}/pri/user/asset/withdraw`, { data });
+  return http.post<BizWithdrawResponse>(`${prefix}/pri/user/asset/withdraw`, data);
 };
 
 /**
