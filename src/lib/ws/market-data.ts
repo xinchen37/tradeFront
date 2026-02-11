@@ -32,17 +32,34 @@ class MarketDataService {
   private allTickersSub$ = new Subject<AllTickersData[]>();
   private markPriceSub$ = new Subject<MarkPriceData>();
 
-  // 暴露 Observable 进行订阅
+  // 暴露 Observable 进行订阅 //
+  /**
+   * @description 订单簿深度数据
+   */
   public orderDepth$ = this.orderDepthSub$.asObservable();
+  /**
+   * @description K线实时数据
+   */
   public kline$ = this.klineSub$.asObservable();
+  /**
+   * @description 24小时行情数据
+   */
   public ticker24h$ = this.ticker24hSub$.asObservable();
+  /**
+   * @description 最新成交数据
+   */
   public tradeDeal$ = this.tradeDealSub$.asObservable();
 
+  /**
+   * @description 行情摘要汇总数据
+   */
   public allTickers$ = this.allTickersSub$
     .asObservable()
     .pipe(map((data) => new Map(data.map((item) => [item.symbol, item]))));
   public markPrice$ = this.markPriceSub$.asObservable();
-  // 通过管道取第一个
+  /**
+   * @description 最新成交数据中第一条
+   */
   public latestTradeDeal$ = this.tradeDealSub$.asObservable().pipe(map((data) => data[0]));
 
   private mqttClient: MqttClient;
