@@ -86,7 +86,6 @@ class MarketDataService {
             this.klineSub$.next(data);
             break;
           case topicUrls.tradeDeals:
-            // console.log('data:', data);
             this.tradeDealSub$.next(data);
             break;
           case topicUrls.markPrice:
@@ -114,17 +113,15 @@ class MarketDataService {
     // 取消之前的订阅
     this.unsubscribe(topics);
 
-    const mqttTopics = topics.reduce<typeof this.latestTopics>((pre, type) => {
+    topics.forEach((type) => {
       const builder = topicBuilders[type];
       if (!builder) {
         throw new Error(`未知 topic 类型: ${type}`);
       }
-      pre[type] = builder({ symbol, period, tick });
-      return pre;
-    }, {});
+      this.latestTopics[type] = builder({ symbol, period, tick });
+    });
 
-    this.latestTopics = mqttTopics;
-    this.mqttClient.subscribe(Object.values(mqttTopics), (message) => {
+    this.mqttClient.subscribe(Object.values(this.latestTopics), (message) => {
       console.log('connect mqtt message:', message);
     });
   }
