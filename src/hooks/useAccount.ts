@@ -66,7 +66,7 @@ export const useAccount = () => {
    */
 
   const unrealizedPnl = useMemo(() => {
-    if (!isLogin) return '0';
+    if (!isLogin) return '';
     const unrealizedPnl = curAccountAsset?.unrealizedPnl || wsCurAccountAsset?.unrealizedPnl;
     return unrealizedPnl || '0';
   }, [isLogin, curAccountAsset?.unrealizedPnl, wsCurAccountAsset?.unrealizedPnl]);
