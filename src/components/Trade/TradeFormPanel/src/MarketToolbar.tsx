@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type PropsWithChildren,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
@@ -7,6 +15,10 @@ import { debounce, throttle } from 'radash';
 
 import IconChevron from '@/assets/icons/icon-chevron-outline.svg?react';
 import IconClose from '@/assets/icons/icon-close-dialog.svg?react';
+import { useOpenOrder } from '@/hooks/useOpenOrder';
+import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
+import { useTradeData } from '@/hooks/useTradeData';
+import { inputNumberFormat } from '@/utils';
 
 function togglePx(v: number): string;
 function togglePx(v: string): number;
@@ -18,36 +30,48 @@ function togglePx(v: string | number) {
   }
 }
 
-function MarketBuy() {
+function MarketBuy({ price, onClick }: { price: ReactNode; onClick(): void }) {
   return (
-    <Box className="flex cursor-pointer flex-col justify-center bg-[#204D2F] px-4">
+    <Box
+      className="flex cursor-pointer flex-col justify-center bg-[#204D2F] px-4"
+      onClick={() => onClick()}
+    >
       <Typography>Market Buy</Typography>
-      <Typography>116,625.6</Typography>
+      <Typography className="text-center">{price}</Typography>
     </Box>
   );
 }
 
-function MarketQuantity() {
+function MarketQuantity({ value, onChange }: { value?: string; onChange(v: string): void }) {
   return (
-    <Box className="flex flex-col justify-center px-8">
+    <Box className="flex w-38.5 flex-col justify-center px-8">
       <Typography>Quantity(BTC)</Typography>
-      <Typography>116,625.6</Typography>
+      <input
+        type="text"
+        placeholder="Qty"
+        className="text-center outline-0"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      />
     </Box>
   );
 }
 
-function MarketSell() {
+function MarketSell({ price, onClick }: { price: ReactNode; onClick(): void }) {
   return (
-    <Box className="flex cursor-pointer flex-col justify-center bg-[#4D242F] px-4">
+    <Box
+      className="flex cursor-pointer flex-col justify-center bg-[#4D242F] px-4"
+      onClick={onClick}
+    >
       <Typography>Market Sell</Typography>
-      <Typography>116,625.6</Typography>
+      <Typography className="text-center">{price}</Typography>
     </Box>
   );
 }
 const PositionStoreKey = 'MarketToolbarPosition';
 const IsHideStoreKey = 'MarketToolbarIsHide';
 
-export default function MarketToolbar() {
+function DragBar({ children }: PropsWithChildren) {
   const [isHide, setIsHide] = useState(localStorage.getItem(IsHideStoreKey) === 'true');
   const [isGrabbing, setIsGrabbing] = useState(false);
   const $toolBarRef = useRef<HTMLDivElement>(null);
@@ -149,12 +173,10 @@ export default function MarketToolbar() {
           {Array(6)
             .fill(0)
             .map((_, i) => (
-              <Box key={i} className="bg-layer-light h-[3px] w-[3px] shrink-0 rounded-2xl"></Box>
+              <Box key={i} className="bg-layer-light h-0.75 w-0.75 shrink-0 rounded-2xl"></Box>
             ))}
         </Box>
-        <MarketBuy />
-        <MarketQuantity />
-        <MarketSell />
+        {children}
         <Box className="flex w-6 cursor-pointer items-center justify-center" onClick={toggleIsHide}>
           {isHide ? (
             <IconChevron className="fill-text-disabled stroke-text-disabled -rotate-90" />
@@ -165,5 +187,41 @@ export default function MarketToolbar() {
       </Box>
       {isGrabbing ? <Box className="fixed inset-0 z-10"></Box> : null}
     </>
+  );
+}
+
+export default function MarketToolbar() {
+  const { askPrice, bidPrice } = useTradeData();
+  const { handleOpenOrder } = useOpenOrder();
+  const [quantity, setQuantity] = useState<string>();
+  const { quantityDecimal } = useTradePerpSymbol();
+
+  const handleInput = useCallback(
+    (v: string) => {
+      setQuantity(inputNumberFormat(v, { decimals: quantityDecimal }));
+    },
+    [quantityDecimal],
+  );
+
+  const handlePlaceOrder = useCallback(
+    (isLong: boolean) => {
+      try {
+        handleOpenOrder({
+          isLong,
+          quantity: quantity,
+        });
+      } catch (error) {
+        console.log('error:', error);
+      }
+    },
+    [quantity, handleOpenOrder],
+  );
+
+  return (
+    <DragBar>
+      <MarketBuy price={bidPrice} onClick={() => handlePlaceOrder(true)} />
+      <MarketQuantity value={quantity} onChange={handleInput} />
+      <MarketSell price={askPrice} onClick={() => handlePlaceOrder(false)} />
+    </DragBar>
   );
 }
