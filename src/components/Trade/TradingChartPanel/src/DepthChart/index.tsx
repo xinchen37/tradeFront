@@ -5,9 +5,9 @@ import Box from '@mui/material/Box';
 
 import { throttle } from 'radash';
 
-import { type IDepthItem, useOrderBooks } from '@/hooks/useOrderBooks';
 import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
 import { marketDataService } from '@/lib/ws/market-data';
+import { type IDepthItem, useDepthData } from '@/stores/useDepthData';
 import { useGlobalData } from '@/stores/useGlobalData';
 import { theme } from '@/theme/mui-theme';
 import { Decimal, formatNumber } from '@/utils';
@@ -55,7 +55,7 @@ export default function DepthChart(props: DepthChartProps) {
 
   const [curPrice, setCurPrice] = useState(0);
 
-  const { orderBooks: depthData } = useOrderBooks();
+  const { depthData } = useDepthData();
 
   const halfScaleSize = 4;
   const minVisibleCount = 10;

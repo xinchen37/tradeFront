@@ -13,10 +13,10 @@ import IconOrderBookGridLong from '@/assets/icons/icon-order-book-grid-long.svg?
 import IconOrderBookGridShort from '@/assets/icons/icon-order-book-grid-short.svg?react';
 import skew from '@/assets/images/skew.png';
 import { useDecimalFormat } from '@/hooks/useDecimalFormate';
-import { useOrderBooks } from '@/hooks/useOrderBooks';
 import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
 import { marketDataService } from '@/lib/ws/market-data';
 import type { MarkPriceData, TradeDealData } from '@/lib/ws/market-data-dto';
+import { useDepthData } from '@/stores/useDepthData';
 import { useGlobalData } from '@/stores/useGlobalData';
 import { Decimal } from '@/utils';
 
@@ -269,11 +269,7 @@ function OrderBookLayout({
 }: {
   orderBookGridType: EnumValue<typeof OrderBookGrid>;
 }) {
-  const { orderBooks, buyRate, asksTotal, bidsTotal } = useOrderBooks();
-
-  if (!orderBooks) {
-    return null;
-  }
+  const { depthData, buyRate, asksTotal, bidsTotal } = useDepthData();
 
   if (orderBookGridType === OrderBookGrid.both) {
     return (
@@ -283,7 +279,7 @@ function OrderBookLayout({
           <Box className="h-58">
             <OrderBookList
               orderBookGridType={OrderBookGrid.long}
-              records={orderBooks.bids
+              records={depthData.bids
                 .slice(-10)
                 .toReversed()
                 .map((order) => ({
@@ -301,7 +297,7 @@ function OrderBookLayout({
           <Box className="h-58">
             <OrderBookList
               orderBookGridType={OrderBookGrid.short}
-              records={orderBooks.asks
+              records={depthData.asks
                 .slice(0, 10)
                 .toReversed()
                 .map((order) => ({
@@ -324,7 +320,7 @@ function OrderBookLayout({
         <OrderBookHeader />
         <OrderBookList
           orderBookGridType={OrderBookGrid.long}
-          records={orderBooks.bids
+          records={depthData.bids
             .slice(0, 22)
             .toReversed()
             .map((order) => ({
@@ -344,7 +340,7 @@ function OrderBookLayout({
         <OrderBookHeader />
         <OrderBookList
           orderBookGridType={OrderBookGrid.short}
-          records={orderBooks.asks.map((order) => ({
+          records={depthData.asks.map((order) => ({
             price: order.price,
             size: order.quantity,
             total: order.totalQuantity,
