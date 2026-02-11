@@ -7,6 +7,8 @@ interface GlobalData {
    */
   isPricedByUSD: boolean;
   isPricedByUSDToggle(v?: boolean): void;
+  curTick: string;
+  curTickToggle(v: string): void;
 }
 
 export const useGlobalData = create<GlobalData>()(
@@ -17,6 +19,10 @@ export const useGlobalData = create<GlobalData>()(
         set({
           isPricedByUSD: v ?? !get().isPricedByUSD,
         });
+      },
+      curTick: '',
+      curTickToggle(v) {
+        set({ curTick: v });
       },
     }),
     {

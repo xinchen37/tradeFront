@@ -35,7 +35,7 @@ function Trade() {
       marketDataService.subscribe({
         symbol: symbol!,
         period: toggleResolution(interval),
-        topics: ['allTickers', 'kline', 'markPrice', 'orderDepth', 'ticker24h', 'tradeDeals'],
+        topics: ['allTickers', 'kline', 'markPrice', 'ticker24h', 'tradeDeals'],
       });
     },
     [symbol],

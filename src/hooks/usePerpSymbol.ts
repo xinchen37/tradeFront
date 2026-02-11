@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useParams } from 'react-router';
 
 import { MMR } from '@/common/trade';
+import { useGlobalData } from '@/stores/useGlobalData';
 import { usePerpSymbol } from '@/stores/usePerpSymbol';
 
 const decimals = 4;
@@ -39,6 +40,13 @@ export const useTradePerpSymbol = () => {
   const holdMarginRate = useMemo(() => {
     return positionTierConfigs?.holdMarginRate ?? MMR;
   }, [positionTierConfigs?.holdMarginRate]);
+
+  useEffect(() => {
+    if (perpSymbolInfo) {
+      // symbol updated => update tick
+      useGlobalData.getState().curTickToggle(perpSymbolInfo.ticks.split(',').at(0)!);
+    }
+  }, [perpSymbolInfo]);
 
   return {
     perpSymbolInfo,

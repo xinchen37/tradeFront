@@ -10,7 +10,7 @@ import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
 import { marketDataService } from '@/lib/ws/market-data';
 import { useGlobalData } from '@/stores/useGlobalData';
 import { theme } from '@/theme/mui-theme';
-import { formatNumber } from '@/utils';
+import { Decimal, formatNumber } from '@/utils';
 
 import ChartFloatTip from './ChartFloatTip';
 import { ResizableContainer, type Size } from './ResizableContainer';
@@ -100,10 +100,10 @@ export default function DepthChart(props: DepthChartProps) {
    */
   const maxY = useMemo(() => {
     const max = isPricedByUSD
-      ? Math.max(visibleBids.at(-1)?.totalPrice ?? 0, visibleAsks.at(0)?.totalPrice ?? 0)
-      : Math.max(visibleBids.at(-1)?.totalQuantity ?? 0, visibleAsks.at(0)?.totalQuantity ?? 0);
+      ? Decimal.max(visibleBids.at(-1)?.totalPrice ?? 0, visibleAsks.at(0)?.totalPrice ?? 0)
+      : Decimal.max(visibleBids.at(-1)?.totalQuantity ?? 0, visibleAsks.at(0)?.totalQuantity ?? 0);
 
-    return max * 1.5;
+    return Decimal.mul(max, 1.5);
   }, [visibleBids, visibleAsks, isPricedByUSD]);
 
   const xScaleHalfRange = useMemo(() => {
@@ -132,11 +132,11 @@ export default function DepthChart(props: DepthChartProps) {
 
   const yScale = useMemo(() => {
     const size = 10;
-    const interval = maxY / size;
+    const interval = Decimal.div(maxY, size);
     const singleScaleHeight = chartHeight / size;
     return Array.from({ length: size })
       .map((_, i) => {
-        const curYScale = i * interval;
+        const curYScale = Decimal.mul(interval, i);
         const scaleHeight = singleScaleHeight * i;
         const y = Number((chartHeight - scaleHeight).toFixed(qtyFractionDigits));
         return {
@@ -144,7 +144,7 @@ export default function DepthChart(props: DepthChartProps) {
           curYScale,
         };
       })
-      .filter((i) => i.curYScale > 0);
+      .filter((i) => i.curYScale.gt(0));
   }, [maxY, chartHeight, qtyFractionDigits]);
 
   const calculatedData = useMemo(() => {
@@ -153,19 +153,31 @@ export default function DepthChart(props: DepthChartProps) {
 
       let path = '';
       const data = (!reverse ? list.toReversed() : list).map((p, i) => {
+        // const x = Number(
+        //   (((p.price - curPrice) / xScaleHalfRange) * chartHalfWidth + chartHalfWidth).toFixed(2),
+        // );
         const x = Number(
-          (((p.price - curPrice) / xScaleHalfRange) * chartHalfWidth + chartHalfWidth).toFixed(2),
+          Decimal.sub(p.price, curPrice)
+            .div(xScaleHalfRange)
+            .mul(chartHalfWidth)
+            .add(chartHalfWidth)
+            .toFixed(2),
         );
-        const y = Math.max(
-          Number(
-            (
-              ((maxY - (isPricedByUSD ? p.totalPrice : p.totalQuantity)) / maxY) *
-              chartHeight
-            ).toFixed(2),
-          ),
-          marginY,
+        const y = Number(
+          Decimal.max(
+            maxY
+              .sub(isPricedByUSD ? p.totalPrice : p.totalQuantity)
+              .div(maxY)
+              .mul(chartHeight)
+              .toFixed(2),
+
+            marginY,
+          ).toFixed(2),
         );
-        const relativePrice = curPrice - (p.price - curPrice);
+        // const relativePrice = curPrice - (p.price - curPrice);
+        const relativePrice = Decimal.sub(curPrice, Decimal.sub(p.price, curPrice)).toFixed(
+          fractionDigits,
+        );
 
         if (i === 0) {
           path += `M${x} ${chartHeight} V${y} `;
@@ -195,6 +207,7 @@ export default function DepthChart(props: DepthChartProps) {
     maxY,
     xScaleHalfRange,
     isPricedByUSD,
+    fractionDigits,
   ]);
 
   const mousePath = useMemo(() => {
@@ -257,9 +270,11 @@ export default function DepthChart(props: DepthChartProps) {
   }, [maxVisibleCount]);
 
   const calcRange = useCallback(
-    (p: number) => {
-      const result = (p - curPrice) / curPrice;
-      return result > 0 ? '+' + result.toPercent(2) : result.toPercent(2);
+    (p: Decimal.Value) => {
+      const result = Decimal.sub(p, curPrice).div(curPrice);
+      return result.gt(0)
+        ? '+' + Number(result.toFixed(4)).toPercent(2)
+        : Number(result.toFixed(4)).toPercent(2);
     },
     [curPrice],
   );
@@ -421,8 +436,8 @@ export default function DepthChart(props: DepthChartProps) {
                 : `-translate-x-[calc(100%+10px)]`
             }
             range={calcRange(mousePath.left.price)}
-            price={mousePath.left.price.toFixed(fractionDigits)}
-            amount={mousePath.left.totalQuantity.toFixed(qtyFractionDigits)}
+            price={formatNumber(mousePath.left.price, { decimals: fractionDigits })}
+            amount={formatNumber(mousePath.left.totalQuantity, { decimals: qtyFractionDigits })}
           />
         )}
         {mousePath?.right && (
@@ -434,8 +449,8 @@ export default function DepthChart(props: DepthChartProps) {
                 : `-translate-x-[calc(100%+10px)]`
             }
             range={calcRange(mousePath.right.price)}
-            price={mousePath.right.price.toFixed(fractionDigits)}
-            amount={mousePath.right.totalQuantity.toFixed(qtyFractionDigits)}
+            price={formatNumber(mousePath.right.price, { decimals: fractionDigits })}
+            amount={formatNumber(mousePath.right.totalQuantity, { decimals: qtyFractionDigits })}
           />
         )}
       </Box>
