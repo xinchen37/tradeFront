@@ -60,6 +60,22 @@ export class WebSocketManager {
 
     const config: WebSocketSubjectConfig<Msg> = {
       url: this.url,
+      serializer: (value) => {
+        if (typeof value === 'string') {
+          return value;
+        }
+        return JSON.stringify(value);
+      },
+      deserializer: (e) => {
+        if (e.data === 'pong') {
+          return { event: 'pong', data: {}, success: true };
+        }
+        try {
+          return JSON.parse(e.data);
+        } catch {
+          return { event: 'error', data: e.data, success: false };
+        }
+      },
       openObserver: {
         next: () => {
           console.log('WebSocket connection established');
@@ -94,7 +110,7 @@ export class WebSocketManager {
       )
       .subscribe({
         next: (msg: Msg) => {
-          console.log(msg);
+          // console.log(msg);
           const { event } = msg;
           switch (event) {
             case socketEvent.contractAccount:
@@ -144,7 +160,7 @@ export class WebSocketManager {
     this.stopHeartbeat();
     // console.log('Starting heartbeat...');
     this.heartbeatInterval = setInterval(() => {
-      this.sendMessage({ type: 'ping' });
+      this.sendMessage('ping');
     }, this.HEARTBEAT_PERIOD);
   }
 
