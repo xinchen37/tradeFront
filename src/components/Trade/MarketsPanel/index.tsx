@@ -16,18 +16,29 @@ import { MarketSearchBox, type Order, TradingPair } from './src/StyledComponents
 type Props = PopoverProps & {};
 
 export default function MarketsPanel(props: Props) {
-  const TabList = {
-    'All Markets': 0,
-    Favorite: 1,
-    'New Listing': 2,
-    Defi: 3,
-  };
+  const { list, userFavoriteSymbolList, classifyAll } = usePerpSymbol();
 
-  const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof TabList>>(TabList['All Markets']);
+  const categories = useMemo(() => {
+    const BASE: Record<string, string> = {
+      'All Markets': 'all',
+      Favorite: 'favorite',
+    };
+    classifyAll.reduce((pre, cur) => {
+      pre[cur.classifyName] = cur.id;
+      return pre;
+    }, BASE);
+
+    return {
+      ...BASE,
+    };
+  }, [classifyAll]);
+
+  const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof categories>>(
+    categories['All Markets'],
+  );
 
   const [searchKey, setSearchKey] = useState('');
 
-  const { list, userFavoriteSymbolList } = usePerpSymbol();
   const { coinMap } = useChainCoinList();
 
   const [allTickersMap, setAllTickersMap] = useState<Map<AllTickersData['symbol'], AllTickersData>>(
@@ -49,6 +60,15 @@ export default function MarketsPanel(props: Props) {
 
   const combinedList = useMemo(() => {
     return list
+      .filter((symbol) => {
+        if (curTabIndex === 'all') {
+          return true;
+        } else if (curTabIndex === 'favorite') {
+          return userFavoriteSymbolMap.has(symbol.symbol);
+        } else {
+          return symbol.categoryIds.includes(curTabIndex);
+        }
+      })
       .map((symbol) => {
         return {
           ...symbol,
@@ -97,7 +117,7 @@ export default function MarketsPanel(props: Props) {
         lastPrice: item.lastPrice ? formatNumber(item.lastPrice) : '-',
         volume: item.volume ? formatNumber(item.volume) : '-',
       }));
-  }, [list, coinMap, userFavoriteSymbolMap, allTickersMap, orderParams]);
+  }, [list, coinMap, userFavoriteSymbolMap, allTickersMap, orderParams, curTabIndex]);
 
   useEffect(() => {
     const subscriptions = [
@@ -110,7 +130,7 @@ export default function MarketsPanel(props: Props) {
     <Popover {...props}>
       <Box className="border-layer h-154.5 w-160 rounded-2xl border">
         <Tabs value={curTabIndex} onChange={(_, v) => setCurTabIndex(v)}>
-          {Object.entries(TabList).map(([label, value]) => (
+          {Object.entries(categories).map(([label, value]) => (
             <Tab key={label} label={label} value={value} />
           ))}
         </Tabs>
