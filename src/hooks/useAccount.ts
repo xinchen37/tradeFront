@@ -67,9 +67,9 @@ export const useAccount = () => {
 
   const unrealizedPnl = useMemo(() => {
     if (!isLogin) return '';
-    const unrealizedPnl = curAccountAsset?.unrealizedPnl || wsCurAccountAsset?.unrealizedPnl;
+    const unrealizedPnl = accountInfo?.unrealizedPnl || wsCurAccountAsset?.unrealizedPnl;
     return unrealizedPnl || '0';
-  }, [isLogin, curAccountAsset?.unrealizedPnl, wsCurAccountAsset?.unrealizedPnl]);
+  }, [isLogin, accountInfo?.unrealizedPnl, wsCurAccountAsset?.unrealizedPnl]);
 
   /**
    * 当前账户总权益 可用余额 + 持仓价值 + 冻结金额
