@@ -47,3 +47,11 @@ export const topicBuilders: Record<
 
   markPrice: ({ symbol }) => `${topicPath.markPrice}/${symbol}`,
 };
+
+// ws 订阅事件
+export const socketEvent = {
+  contractNotify: 'contract_notify', // 通知
+  contractAccount: 'contract_account', // 账户
+  // contractPopup: 'contract_popup', // 弹窗
+  userMessage: 'user_message', // 用户消息
+};

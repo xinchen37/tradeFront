@@ -160,7 +160,10 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
   const { getTokenBalance } = useBalance();
   const [curTabIndex, setCurTabIndex] = useState(TabList['Deposit']);
   const [curCoin, setCurCoin] = useState({} as chainCoinListInfo);
-  const [curChain, setChain] = useState({} as CommonChainCoinResponse);
+  const [curChain, setChain] = useState(() => {
+    if (type === 'Deposit') return depositFirstChain;
+    return withdrawFirstChain;
+  });
   const [chainId, setChainId] = useState(() => {
     if (type === 'Deposit') return depositFirstChain.chainId;
     return withdrawFirstChain.chainId;
