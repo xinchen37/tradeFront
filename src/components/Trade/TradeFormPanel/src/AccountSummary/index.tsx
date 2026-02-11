@@ -12,7 +12,7 @@ const AccountSummary = ({
   amountDecimal?: number;
   settleCoin: string;
 }) => {
-  const { totalEquity, totalPnl } = useAccount();
+  const { totalEquity, unrealizedPnl } = useAccount();
 
   return (
     <Box className="flex flex-col gap-y-4">
@@ -38,13 +38,13 @@ const AccountSummary = ({
           Unrealized P&L
         </Typography>
         <Box className="flex gap-x-1">
-          <DisplayValue value={totalPnl}>
+          <DisplayValue value={unrealizedPnl}>
             <Typography
               component={'span'}
               variant="subtitle2"
-              color={Number(totalPnl) > 0 ? 'long' : Number(totalPnl) < 0 ? 'short' : ''}
+              color={Number(unrealizedPnl) > 0 ? 'long' : Number(unrealizedPnl) < 0 ? 'short' : ''}
             >
-              {formatNumber(totalPnl ?? '0', { decimals: amountDecimal })}{' '}
+              {formatNumber(unrealizedPnl ?? '0', { decimals: amountDecimal })}{' '}
             </Typography>
             {settleCoin}
           </DisplayValue>
