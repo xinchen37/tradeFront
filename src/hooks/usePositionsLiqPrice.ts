@@ -34,10 +34,12 @@ export const usePositionsLiqPrice = () => {
   }, [activePositions]);
 
   /**
-   * @description 计算仓位开仓平均价格
-   * 开仓均价 1, 无仓位使用下单价格， 2. 已经存在仓位 a: 反向仓位取下单价格和仓位价格的最大价格，b: 同向时取仓位和开单总是之和除于总数 (p*size + p * size) / (size + size)
+   * @description Calculate average open price of positions
+   * 1. If no position, use order price
+   * 2. If position exists:
+   *    a. Opposite side: max(order price, position price)
+   *    b. Same side: weighted average (posQty * entryPrice + size * price) / (posQty + size)
    */
-
   const getOpenPositionsPrice = useCallback(
     ({ curPrice, size }: { curPrice: string; size: string }) => {
       if (!userSymbolSettings || !symbol || !curPrice || !size) {
@@ -76,10 +78,12 @@ export const usePositionsLiqPrice = () => {
   );
 
   /**
-   * @description 计算仓位开仓 size
-   * 仓位数量 1. 无仓位反回开单数量，2，有仓位 a: 方向相同 开单数量 + 仓位数量， b: 方向相反 开单数量 - 仓位数量
+   * @description Calculate open position size
+   * 1. No position: return order size
+   * 2. Position exists:
+   *    a. Same side: order size + position size
+   *    b. Opposite side: |order size - position size|
    */
-
   const getOpenPositionsSize = useCallback(
     ({ size, side }: { size: string; side: SideType }) => {
       if (!size) {
@@ -91,20 +95,19 @@ export const usePositionsLiqPrice = () => {
       if (!position) return size;
       const { side: positionSide, posQty } = position;
       if (positionSide === side) {
-        const qry = Decimal(size).sub(posQty).abs().toFixed();
-        return qry;
+        const qty = Decimal(size).sub(posQty).abs().toFixed();
+        return qty;
       } else {
-        const qry = Decimal(size).add(posQty).toFixed();
-        return qry;
+        const qty = Decimal(size).add(posQty).toFixed();
+        return qty;
       }
     },
     [activePositions, symbol],
   );
 
   /**
-   * @description 计算维持保证金率
+   * @description Calculate maintenance margin ratio
    */
-
   const getMarginRatio = useCallback(
     ({ size, side }: { size: string; side: SideType }) => {
       if (!size) {
@@ -116,8 +119,8 @@ export const usePositionsLiqPrice = () => {
       const position = activePositions.find((el) => el.symbol === symbol);
 
       if (position && position.side !== side) {
-        const qry = Decimal(size).add(position.posQty);
-        if (qry.lt(0)) {
+        const qty = Decimal(size).add(position.posQty);
+        if (qty.lt(0)) {
           isLong = !isLong;
         }
       }
@@ -128,9 +131,8 @@ export const usePositionsLiqPrice = () => {
   );
 
   /**
-   * @description 获取当前已经持仓位逐仓保证金
+   * @description Get current position isolated margin
    */
-
   const getCurPositionIsoMargin = useCallback(() => {
     const position = isolatedPositions.find((el) => el.symbol === symbol);
     if (position) {
@@ -140,31 +142,28 @@ export const usePositionsLiqPrice = () => {
   }, [isolatedPositions, symbol]);
 
   /**
-   * @description 冻结保证金的净值
-   * @param {string} frozenMargin 总冻结保证金
+   * @description Net value of frozen margin
+   * @param {string} frozenMargin Total frozen margin
    * @returns {string}
    */
-
   const getNetFrozenMargin = useCallback(
     ({ frozenMargin }: { frozenMargin: string }) => {
-      // 所有逐仓仓位保证金
-      const sun = isolatedPositions.reduce((pre, cur) => {
+      // All isolated position margins
+      const sum = isolatedPositions.reduce((pre, cur) => {
         return Decimal.add(pre, cur.margin).add(cur.marginExtra).toFixed();
       }, '0');
-      // 总冻结保证金, 需要减去所逐仓保证金和追加的保证金
-      const result = Decimal.sub(frozenMargin || 0, sun).toFixed();
+      // Total frozen margin minus all isolated margins and additional margins
+      const result = Decimal.sub(frozenMargin || 0, sum).toFixed();
       return result;
     },
     [isolatedPositions],
   );
 
   /**
-   * @description 计算反向仓位保证金
-   * @param {string} size - 数量
-   * @param {string} initMargin - 初始保证金
-   * @param {string} isoMargin - 逐仓保证金
-   * @returns {string} - 保证金
-   *
+   * @description Calculate margin for inverse position
+   * @param {string} size - Quantity
+   * @param {string} initMargin - Initial margin
+   * @returns {string} - Margin
    */
   const getInversePositionMargin = useCallback(
     ({ size, initMargin }: { size: string; initMargin: string }) => {
@@ -175,13 +174,13 @@ export const usePositionsLiqPrice = () => {
       if (remainingQty.eq('0')) return '0';
 
       if (remainingQty.gt(0)) {
-        // 剩余新开数量仓位对应的保证金
+        // Margin corresponding to the remaining new open quantity
         const remainAmount = Decimal.div(remainingQty, size)
           .mul(initMargin ?? '0')
           .toFixed();
         return remainAmount;
       } else {
-        // （持仓初始保证金+额外添加保证金* 被平仓数量/原仓位数量
+        // (Initial margin of position + extra margin) * closed quantity / original position quantity
         const isoMargin = getCurPositionIsoMargin();
         const shareQty = Decimal.sub(aviQty, size).div(aviQty);
         const remainAmount = shareQty.mul(isoMargin).toFixed();
@@ -192,7 +191,7 @@ export const usePositionsLiqPrice = () => {
   );
 
   /**
-   *  计算开仓逐仓保证金
+   *  Calculate open position isolated margin
    */
   const getOpenPositionIsoMargin = useCallback(
     ({ size, initMargin, side }: { size: string; initMargin: string; side: SideType }) => {
@@ -214,7 +213,7 @@ export const usePositionsLiqPrice = () => {
   );
 
   /**
-   * 全仓维持保证金（非本仓位的其他所有全仓仓位）
+   * Maintenance margin for cross positions (excluding current position)
    */
   const getOtherCrossMaintenanceMargin = useCallback(() => {
     let sum = '0';
@@ -228,9 +227,8 @@ export const usePositionsLiqPrice = () => {
   }, [crossPositions, holdMarginRate, symbol]);
 
   /**
-   * 获取当前仓位PNL
+   * Get current position PNL
    */
-
   const getCurtPositionPnl = useCallback(() => {
     const curCrossPost = crossPositions.find((el) => el.symbol === symbol);
     if (curCrossPost) {
@@ -246,28 +244,11 @@ export const usePositionsLiqPrice = () => {
   }, [crossPositions, symbol, markPrice]);
 
   /**
-   * 除本仓位的其他所有全仓仓位的未实现盈亏
+   * Unrealized PNL of other cross positions excluding current position
    */
-
   const getCrossUnrealizedPnlExclPosition = useCallback(() => {
     let total = '0';
     crossPositions.forEach((item) => {
-      // allTickers.some((pair) => {
-      //   if (item.symbol === pair.symbol) {
-      //     // 盈利利润 =（标记价 - 开仓价）* 持仓数量
-      //     // 多单 未实现盈亏 = 利润
-      //     // 空单 未实现盈亏 = 0 - 利润
-      // const amount = estimateClosePositionPnl({
-      //   currentPrice: `${pair.markPrice || '0'}`,
-      //   entryPrice: item.entryPrice,
-      //   size: `${item.posQty}`,
-      //   side: item.side,
-      // });
-      //     profit = amount;
-      //     return true;
-      //   }
-      //   return false;
-      // });
       const profit = allTickers.has(item.symbol)
         ? estimateClosePositionPnl({
             currentPrice: `${allTickers.get(item.symbol)!.markPrice || '0'}`,
@@ -285,11 +266,10 @@ export const usePositionsLiqPrice = () => {
   }, [allTickers, crossPositions, getCurtPositionPnl]);
 
   /**
-   * 当前反向仓位的 Pnl
+   * Current inverse position Pnl
    */
-
   const getAfterClosePnl = useCallback(() => {
-    // 反向仓位的时候可用余额要 减去 ClosePositionPnl
+    // For inverse positions, available balance needs to subtract ClosePositionPnl
     const position = activePositions.find((el) => el.symbol === symbol);
 
     let longClosePnl = '0';
@@ -310,11 +290,10 @@ export const usePositionsLiqPrice = () => {
   }, [activePositions, getCurtPositionPnl, symbol]);
 
   /**
-   * 不包含本仓位的全仓权益
-   * 可用余额+仓位保证金（所有全仓）+委托单冻结保证金（所有逐仓和全仓）+未实现盈亏（非本仓位的其他所有全仓仓位）- 维持保证金（非本仓位的其他所有全仓仓位）
-   * @param frozenMargin 总冻结保证金
+   * Cross equity excluding current position
+   * Available balance + position margin (all cross) + order frozen margin (all isolated and cross) + unrealized PNL (other cross positions) - maintenance margin (other cross positions)
+   * @param frozenMargin Total frozen margin
    */
-
   const getCrossMarginEquityExclPosition = useCallback(
     ({ frozenMargin, availableAmount }: { frozenMargin: string; availableAmount: string }) => {
       const cetFrozenMargin = getNetFrozenMargin({ frozenMargin });

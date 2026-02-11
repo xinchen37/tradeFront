@@ -53,43 +53,44 @@ export const useOpenOrder = () => {
   const { getCrossMarginEquityExclPosition } = usePositionsLiqPrice();
 
   /**
-   * marginType 仓位类型
-   * lever 杠杠倍数
-   * timeInForce 限价有效时间：GTC-永久有效、IOC-立即成交或取消、FOK-立即全部成交或取消
+   * marginType: Position type (Cross/Isolated)
+   * lever: Leverage
+   * timeInForce: Time in force policy (GTC, IOC, FOK)
    */
   const { timeInForce, setTimeInForce } = useTradeOrder();
+
   /**
-   * @description 订单类型
+   * Order Type
    */
   const [orderType, setOrderType] = useState<number>(orderTabs['Limit']);
 
   /**
-   * @description 价格，限价需要
+   * Price (Required for Limit orders)
    */
   const [price, setPrice] = useState<string>('');
 
   /**
-   * @description 止盈触发价格
+   * Take Profit Trigger Price
    */
   const [tpTriggerPrice, setTpTriggerPrice] = useState<string>('');
 
   /**
-   * @description 止损触发价格
+   * Stop Loss Trigger Price
    */
   const [slTriggerPrice, setSlTriggerPrice] = useState<string>('');
 
   /**
-   * @description 下单数量/金额
+   * Order Size/Amount
    */
   const [size, setSize] = useState<string>('');
 
   /**
-   * @description 数量类型/金额类型
+   * Size Type (Coin/USDT)
    */
   const [sizeType, setSizeType] = useState(SYMBOL_COINS.coin1);
 
   /**
-   * @description 下单数量
+   * Calculate Order Quantity
    */
   const getQuantity = useCallback(() => {
     if (sizeType === SYMBOL_COINS.coin1) {
@@ -107,7 +108,7 @@ export const useOpenOrder = () => {
   }, [getQuantity]);
 
   /**
-   * @description 计算初始保证金
+   * Calculate Initial Margin
    */
   const marginAmount = useMemo(() => {
     const marginAmt = getMarginBySize({
@@ -121,37 +122,36 @@ export const useOpenOrder = () => {
   }, [size, price, sizeType, amountDecimal, lever]);
 
   /**
-   * 市价需要，可接受的最大滑点，可不设置
-   * @description 滑点
+   * Slippage (For Market orders)
    */
   const [slippage, setSlippage] = useState<string>('');
 
   /**
-   * @description 触发价格类型:1-最新成交价、2-标记价
+   * Trigger Price Type: 1-Last Price, 2-Mark Price
    */
   const [tpslTriggerType, setTpslTriggerType] = useState<TpslTriggerType>(2);
 
   /**
-   * @description 是否止盈单
+   * Is TP/SL enabled
    */
   const [isTPSLChecked, setIsTPSLChecked] = useState<boolean>(false);
   const isTPSL = useMemo(() => {
     return isTPSLChecked && (!!tpTriggerPrice || !!slTriggerPrice);
   }, [tpTriggerPrice, slTriggerPrice, isTPSLChecked]);
 
-  // @description 是否市价单
+  // Is Market Order
   const isMarket = useMemo(() => {
     const isMark = [1, 3].includes(orderType);
     return isMark;
   }, [orderType]);
 
-  // @description Stop 单
+  // Is Stop Order
   const isStopOrder = useMemo(() => {
     const isStop = [2, 3].includes(orderType);
     return isStop;
   }, [orderType]);
 
-  // @description 交易对币种
+  // Symbol Coins info
   const symbolCoins = useMemo(() => {
     const coins = symbol.split('-');
     const coinsInfo = coins.map((coinName, index) => {
@@ -164,7 +164,7 @@ export const useOpenOrder = () => {
     return coinsInfo;
   }, [symbol]);
 
-  // @description 计算爆仓价
+  // Calculate Liquidation Price
   const orderLiqPrice = useMemo(() => {
     const params = {
       entryPrice: price,
@@ -211,7 +211,7 @@ export const useOpenOrder = () => {
     quantity,
   ]);
 
-  // @description 手续费率
+  // Trade Fee Rate
   const tradeFeeRate = useMemo(() => {
     if (userSymbolSettings && isLogin) {
       return {
@@ -226,7 +226,7 @@ export const useOpenOrder = () => {
     }
   }, [userSymbolSettings, perpSymbolInfo, isLogin]);
 
-  const handlerOpenOrder = useCallback(
+  const handleOpenOrder = useCallback(
     async ({ isLong }: { isLong: boolean }) => {
       const limitPrice = isMarket ? undefined : price;
       const quantity = getQuantity();
@@ -245,12 +245,12 @@ export const useOpenOrder = () => {
         tpTriggerPrice: tpTriggerPrice || undefined,
         slTriggerPrice: slTriggerPrice || undefined,
       };
-      // 下单检查
+      // Check order parameters
       await orderOpenCheck(checkParams);
 
       const expireTime = await signExpire();
 
-      // 下单 sign msg
+      // Create sign message
       const signMsg = JSON.stringify({
         quantity,
         address: accountAddress as string,
@@ -260,10 +260,10 @@ export const useOpenOrder = () => {
         isLong,
       });
 
-      // 钱包 签名
+      // Wallet signature
       const signHash = await signMessage.mutateAsync({ message: signMsg });
 
-      // 下单
+      // Place order
       await orderOpen({
         ...checkParams,
         signMsg,
@@ -327,6 +327,6 @@ export const useOpenOrder = () => {
     setPrice,
     setOrderType,
     setTimeInForce,
-    handlerOpenOrder,
+    handleOpenOrder,
   };
 };

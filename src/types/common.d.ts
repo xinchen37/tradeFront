@@ -6,16 +6,16 @@ export interface InputNumberFormat {
   decimals?: number;
 }
 
-// 保证金模式：2-全仓、1-逐仓
+// Margin Mode: 2-Cross, 1-Isolated
 export type MarginType = (typeof MARGIN_TYPE)[keyof typeof MARGIN_TYPE];
 
-// 多空方向：1-多、2-空
+// Side: 1-Long, 2-Short
 export type SideType = (typeof SIDE_TYPE)[keyof typeof SIDE_TYPE];
 
-// 限价有效时间：GTC-永久有效、IOC-立即成交或取消、FOK-立即全部成交或取消
+// Time In Force: GTC, IOC, FOK
 export type TimeInForceType = 'GTC' | 'IOC' | 'FOK';
 
-//触发价格类型:1-最新成交价、2-标记价
+// Trigger Price Type: 1-Last Price, 2-Mark Price
 export type TpslTriggerType = 1 | 2;
 
 export type TooltipSelectMenu = {
@@ -24,7 +24,7 @@ export type TooltipSelectMenu = {
   icon?: string;
 };
 
-// 下单
+// Open Order Props
 export interface OpenOrderProps {
   type?: 'limit' | 'market';
   isLogin: boolean;
@@ -34,13 +34,13 @@ export interface OpenOrderProps {
   timeInForce?: TimeInForceType;
   tpTriggerPrice?: string;
   slTriggerPrice?: string;
-  priceDecimals: number; // 价格小数位数
-  quantityDecimals: number; // 数量小数位数
-  amountDecimals: number; // 交易数额小数位数
-  accountAvbAmount?: string | null; // 可用余额
-  quantity: string; // 数量
-  isTPSLChecked: boolean; // 是否勾选止盈止损
-  marginAmount: string; // 保证金
+  priceDecimals: number; // Price decimals
+  quantityDecimals: number; // Quantity decimals
+  amountDecimals: number; // Amount decimals
+  accountAvbAmount?: string | null; // Available balance
+  quantity: string; // Quantity
+  isTPSLChecked: boolean; // Is TP/SL checked
+  marginAmount: string; // Margin amount
   symbolCoins: TooltipSelectMenu[];
   sizeType: string;
   lever: number;
@@ -51,7 +51,7 @@ export interface OpenOrderProps {
   };
   setSizeType?: (v: string) => void;
   setIsTPSLChecked: (v: boolean) => void;
-  handelOpenOrder: ({ isLong }: { isLong: boolean }) => Promise<void>; // 下单
+  handleOpenOrder: ({ isLong }: { isLong: boolean }) => Promise<void>; // Handle open order
   setSize?: (v: string) => void;
   setPrice?: (v: string) => void;
   setTpslTriggerType?: (v: TpslTriggerType) => void;
