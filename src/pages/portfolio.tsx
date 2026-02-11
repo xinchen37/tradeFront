@@ -8,17 +8,20 @@ import AccountInfoPanel from '@/components/Portfolio/AccountSection/AccountInfoP
 import Header from '@/components/Portfolio/Header';
 import Statistics from '@/components/Portfolio/SummaryCard';
 import TablesSection from '@/components/Portfolio/TablesSection';
+import { useAccount } from '@/hooks';
 import { useCommon } from '@/stores/common';
 import { usePortfolio } from '@/stores/usePortfolio';
 
 export default function Portfolio() {
+  const { isLogin } = useAccount();
+
   const { updateUserList, userName, hasNonMainUser } = useCommon();
   const { updatePortfolioTotal, updateUserOwnPortfolioInfo } = usePortfolio();
   // 只在组件挂载时执行一次
   useEffect(() => {
     updateUserList();
     updatePortfolioTotal();
-  }, []); // 空依赖数组确保只在挂载时执行
+  }, [isLogin]); // 空依赖数组确保只在挂载时执行
   useEffect(() => {
     if (userName) {
       updateUserOwnPortfolioInfo({
@@ -26,7 +29,7 @@ export default function Portfolio() {
         isMain: true,
       });
     }
-  }, [userName]); // 依赖 userName，当其变化时重新执行
+  }, [isLogin, userName]); // 依赖 userName，当其变化时重新执行
 
   return (
     <Box className="mx-auto flex h-full max-w-7xl flex-col gap-y-2 py-2">
