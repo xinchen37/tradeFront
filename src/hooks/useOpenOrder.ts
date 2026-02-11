@@ -227,9 +227,9 @@ export const useOpenOrder = () => {
   }, [userSymbolSettings, perpSymbolInfo, isLogin]);
 
   const handleOpenOrder = useCallback(
-    async ({ isLong }: { isLong: boolean }) => {
+    async ({ isLong, quantity = getQuantity() }: { isLong: boolean; quantity?: string }) => {
       const limitPrice = isMarket ? undefined : price;
-      const quantity = getQuantity();
+      // const quantity = getQuantity();
       const checkParams = {
         symbol,
         isMarket,
