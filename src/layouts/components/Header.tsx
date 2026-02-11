@@ -85,7 +85,7 @@ const AccountMenu = ({
   const navigate = useNavigate();
   const { userList, updateAccountAssetList } = useUserData();
 
-  const [curUserName, setCurUserName] = useState(userName);
+  const [curUserName, setCurUserName] = useState(userName || account);
 
   const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
@@ -100,15 +100,19 @@ const AccountMenu = ({
   }, []);
 
   // 添加复制功能
-  const handleCopyAccount = useCallback(async (text: string | undefined) => {
-    if (!text) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      // 可以添加提示信息
-    } catch (err) {
-      console.error('Failed to copy text: ', err);
-    }
-  }, []);
+  const handleCopyAccount = useCallback(
+    async (text: string | undefined) => {
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        openToast('Copied to clipboard');
+        // 可以添加提示信息
+      } catch (err) {
+        console.error('Failed to copy text: ', err);
+      }
+    },
+    [openToast],
+  );
 
   // 切换账户
   const [switchLoading, setSwitchLoading] = useState<Record<string, boolean>>({});
@@ -121,10 +125,11 @@ const AccountMenu = ({
           [name]: true,
         }));
         const { data } = await commonUserChangeUser({ name, toMain: isMain });
-        setCurUserName(name);
         setToken(data);
+        setCurUserName(name);
         setAccountName(name);
         updateAccountAssetList();
+        window.location.reload();
       } catch (error) {
         const err = error as ServerError;
         openToast(err.msg);
@@ -202,12 +207,6 @@ const AccountMenu = ({
           {/* 主帐户 */}
           <Box
             key="main-account"
-            onClick={() => {
-              handleSwitchAccount({
-                name: account as string,
-                isMain: true,
-              });
-            }}
             className="main-account flex items-center justify-between gap-x-2"
           >
             <Box className="flex-1 flex-col gap-y-1">
@@ -223,7 +222,16 @@ const AccountMenu = ({
                 </Typography>
               </Box>
               <Box className="flex items-center gap-x-2">
-                <Typography component={'span'} className="cursor-pointer text-[14px] font-semibold">
+                <Typography
+                  component={'span'}
+                  className="cursor-pointer text-[14px] font-semibold"
+                  onClick={() => {
+                    handleSwitchAccount({
+                      name: account as string,
+                      isMain: true,
+                    });
+                  }}
+                >
                   {limitWords(account as string, 6, -4)}
                 </Typography>
                 <Box className="cursor-pointer" onClick={() => handleCopyAccount(account)}>
