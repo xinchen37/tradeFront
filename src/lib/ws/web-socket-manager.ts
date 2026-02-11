@@ -110,7 +110,7 @@ export class WebSocketManager {
       )
       .subscribe({
         next: (msg: Msg) => {
-          console.log(msg);
+          // console.log(msg);
           const { event } = msg;
           switch (event) {
             case socketEvent.contractAccount:
