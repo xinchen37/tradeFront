@@ -32,13 +32,14 @@ export const useDepthDataController = () => {
   const streamReadyRef = useRef(false);
 
   const { data: snapshot } = useQuery({
-    queryKey: ['order-book', symbol],
+    queryKey: ['order-book', symbol, curTick],
     queryFn: () => markOrderBook({ limit: '22', symbol: symbol!, tick: curTick }),
     enabled: () => !!symbol && !!curTick,
     select: ({ data }) => ({
       bids: calcTotal(data.bids),
       asks: calcTotal(data.asks).toReversed(),
     }),
+    refetchOnWindowFocus: false,
   });
 
   useEffect(() => {
@@ -64,6 +65,16 @@ export const useDepthDataController = () => {
     ];
     return () => subs.forEach((sub) => sub.unsubscribe());
   }, []);
+
+  useEffect(() => {
+    useDepthData.setState({
+      depthData: { bids: [], asks: [] },
+      buyRate: 0.5,
+      bidsTotal: 0,
+      asksTotal: 0,
+    });
+    streamReadyRef.current = false;
+  }, [symbol]);
 
   useEffect(() => {
     if (curTick && symbol) {
