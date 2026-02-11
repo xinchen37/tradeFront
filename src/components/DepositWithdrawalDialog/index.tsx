@@ -401,7 +401,7 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
 
           <Box className="flex gap-x-1">
             <Typography variant="body3" className="font-medium" color="textSecondary">
-              {type === 'Deposit' ? 'Wallet Balance:' : 'Perp Balance:'}
+              {curTabIndex === 0 ? 'Wallet Balance:' : 'Perp Balance:'}
             </Typography>
 
             {balanceLoading ? (
