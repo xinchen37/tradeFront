@@ -34,6 +34,15 @@ export const usePositionsMargin = () => {
   }, [activePositions]);
 
   /**
+   * 当前仓位
+   */
+
+  const currentPositions = useMemo(() => {
+    const positions = activePositions.find((item) => item.symbol === symbol);
+    return positions;
+  }, [symbol, activePositions]);
+
+  /**
    *  计算维持保证金
    */
 
@@ -166,6 +175,7 @@ export const usePositionsMargin = () => {
     isolatedPositions,
     activePositions,
     symbol,
+    currentPositions,
     getMaintenanceMargin,
     getMarginBalance,
     getMarginRate,

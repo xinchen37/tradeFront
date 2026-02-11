@@ -4,7 +4,7 @@ export interface BizWithdrawRequest {
   originMsg: string; //签名原始数据
   assetAddr: string; //提现币种合约地址
   chainId: string; //链id
-  extra: string; //扩展参数
+  extra?: string; //扩展参数
 }
 
 export interface BizWithdrawResponse {
@@ -90,12 +90,12 @@ export type BizBalanceDetails = {
   accountType: number; // 账户类型 1-资金账户；2-合约交易账户；3-理财账户；4-现货交易账户
   avbAmount: string; // 可用金额
   frozenAmount: string; // 冻结金额
-  unrealizedPnl: string; // 未实现盈亏
 };
 
 export type BizBalancesMenu = {
   coin: string; // 币种
   crossOverMarginLoss: string; // 全仓超过初始保证金的亏损
+  unrealizedPnl: string; // 帐户未实现盈亏
   balanceDetails: BizBalanceDetails[]; // 账户类型详情
 };
 export interface BizOwnerAllBalancesResponse {
@@ -111,6 +111,7 @@ export interface BizAssetBalancesRequest {
 export interface BizAssetBalancesResponse {
   coin: string; // 币种
   crossOverMarginLoss: string; // 全仓超过初始保证金的亏损
+  unrealizedPnl: string; // 帐户未实现盈亏
   balanceDetails: BizBalanceDetails[]; // 账户类型详情
 }
 
