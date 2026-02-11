@@ -9,10 +9,9 @@ type Props = {
   max?: number;
   symbol: string;
   settleCoin?: string;
-  positionValue?: string;
 };
 
-const LeverageButton = ({ max = 25, symbol, settleCoin = 'USDT', positionValue = '0' }: Props) => {
+const LeverageButton = ({ max = 25, symbol, settleCoin = 'USDT' }: Props) => {
   const { lever } = useUserData();
   const [open, setOpen] = useState(false);
   return (
@@ -22,7 +21,6 @@ const LeverageButton = ({ max = 25, symbol, settleCoin = 'USDT', positionValue =
       </Button>
 
       <ModifyLeverageDialog
-        positionValue={positionValue}
         amountDecimal={2}
         max={max}
         maxPositionAmt={'0'}

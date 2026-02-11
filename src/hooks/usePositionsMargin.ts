@@ -38,7 +38,7 @@ export const usePositionsMargin = () => {
    */
 
   const currentPositions = useMemo(() => {
-    const positions = activePositions.filter((item) => item.symbol === symbol);
+    const positions = activePositions.find((item) => item.symbol === symbol);
     return positions;
   }, [symbol, activePositions]);
 
