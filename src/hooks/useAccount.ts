@@ -17,6 +17,7 @@ export const useAccount = () => {
     token,
     setToken,
     setAccountInfo,
+    wsCurAccountAsset,
     accountInfo,
     updateAccountAssetList,
     setUserName,
@@ -43,29 +44,32 @@ export const useAccount = () => {
    * 当前账户可用余额
    */
   const accountAvbAmount = useMemo(() => {
-    return curAccountAsset?.avbAmount || '0';
-  }, [curAccountAsset]);
+    const avbAmount = curAccountAsset?.avbAmount || wsCurAccountAsset?.availableAmount;
+    return avbAmount || '0';
+  }, [curAccountAsset?.avbAmount, wsCurAccountAsset?.availableAmount]);
 
   /**
    * 当前账户冻结保证金
    
    */
   const frozenMargin = useMemo(() => {
-    return curAccountAsset?.frozenAmount || '0';
-  }, [curAccountAsset]);
+    const frozenAmount = curAccountAsset?.frozenAmount || wsCurAccountAsset?.frozenMargin;
+    return frozenAmount || '0';
+  }, [curAccountAsset?.frozenAmount, wsCurAccountAsset?.frozenMargin]);
 
   const accountAddress = useMemo(() => {
     return connection.address;
   }, [connection]);
 
   /**
-   * 当前账户总盈亏
+   * 当前账户未实现盈亏 PNL
    */
 
-  const totalPnl = useMemo(() => {
+  const unrealizedPnl = useMemo(() => {
     if (!isLogin) return '';
-    return '0';
-  }, [isLogin]);
+    const unrealizedPnl = accountInfo?.unrealizedPnl || wsCurAccountAsset?.unrealizedPnl;
+    return unrealizedPnl || '0';
+  }, [isLogin, accountInfo?.unrealizedPnl, wsCurAccountAsset?.unrealizedPnl]);
 
   /**
    * 当前账户总权益 可用余额 + 持仓价值 + 冻结金额
@@ -77,10 +81,10 @@ export const useAccount = () => {
       curAccountAsset?.avbAmount || '0',
       curAccountAsset?.frozenAmount || '0',
     )
-      .add(totalPnl || '0')
+      .add(unrealizedPnl || '0')
       .toFixed();
     return total;
-  }, [isLogin, curAccountAsset, totalPnl]);
+  }, [isLogin, curAccountAsset, unrealizedPnl]);
   return {
     logout,
     setToken,
@@ -89,7 +93,7 @@ export const useAccount = () => {
     setUserName,
     userName,
     frozenMargin,
-    totalPnl,
+    unrealizedPnl,
     totalEquity,
     marginType,
     lever,

@@ -3,14 +3,17 @@ import { useState } from 'react';
 import Button from '@mui/material/Button';
 
 import DepositWithdrawalDialog from '@/components/DepositWithdrawalDialog';
+import { useAccount } from '@/hooks/useAccount';
 
 export const DepositBtn = () => {
   const [open, setOpen] = useState(false);
+  const { isLogin } = useAccount();
   return (
     <>
       <Button
         size="small"
         color="secondary"
+        disabled={!isLogin}
         onClick={() => {
           setOpen(true);
         }}
@@ -25,11 +28,13 @@ export const DepositBtn = () => {
 
 export const WithdrawalBtn = () => {
   const [open, setOpen] = useState(false);
+  const { isLogin } = useAccount();
   return (
     <>
       <Button
         size="small"
         color="tertiary"
+        disabled={!isLogin}
         onClick={() => {
           setOpen(true);
         }}

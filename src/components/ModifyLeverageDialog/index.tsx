@@ -10,7 +10,9 @@ import ClearableTextField from '@/components/ClearableTextField';
 // import { MARGIN_TYPE } from '@/common/trade';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 import LeverageSlider from '@/components/LeverageSlider';
+import { usePositionsMargin } from '@/hooks/usePositionsMargin';
 import { useToast } from '@/hooks/useToast';
+import { useTradeData } from '@/hooks/useTradeData';
 import { useUserData } from '@/stores/useUserData';
 import { Decimal, formatNumber } from '@/utils/number';
 
@@ -57,7 +59,6 @@ type Props = DialogProps & {
   min?: number;
   max?: number;
   lever: number;
-  positionValue: string;
   maxPositionAmt: string;
   amountDecimal: number;
   settleCoin: string;
@@ -68,8 +69,6 @@ export default function ModifyLeverageDialog({
   min = 1,
   max = 25,
   lever,
-  positionValue,
-  // maxPositionAmt,
   amountDecimal,
   settleCoin,
   symbol,
@@ -80,6 +79,8 @@ export default function ModifyLeverageDialog({
   const [inputValue, setInputValue] = useState(lever);
 
   const { modifyUserSymbolSettings } = useUserData();
+  const { currentPositions } = usePositionsMargin();
+  const { markPrice } = useTradeData();
 
   const { openToast } = useToast();
 
@@ -99,6 +100,14 @@ export default function ModifyLeverageDialog({
   const minusIsDisabled = useMemo(() => {
     return inputValue <= min;
   }, [inputValue, min]);
+
+  const positionValue = useMemo(() => {
+    const positionAmt = Decimal.mul(
+      markPrice,
+      currentPositions ? currentPositions.posQty : '0',
+    ).toFixed();
+    return positionAmt;
+  }, [currentPositions, markPrice]);
 
   const addLever = useCallback(() => {
     if (Decimal(inputValue).gte(max)) return;

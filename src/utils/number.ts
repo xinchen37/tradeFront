@@ -179,7 +179,7 @@ const DEFAULTS: Required<
     | 'showPlus'
   >
 > = {
-  decimals: 2,
+  decimals: -1,
   fixedDecimals: true,
   thousandsSeparator: ',',
   decimalSeparator: '.',

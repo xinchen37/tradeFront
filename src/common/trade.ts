@@ -432,3 +432,30 @@ export const estimateClosePositionPnl = (params: EstimatePositionPnlParams) => {
   const pnl = Decimal.mul(price, size).toFixed();
   return pnl;
 };
+
+// 仓位未实现盈亏和未实现收益率
+export type IUnrealized = {
+  markPrice: string;
+  entryPrice: string; // 开仓价格
+  quantity: string; // 开仓数量
+  side: SideType; // 多| 空
+  marginAmount?: string; // 保证金
+};
+export function getPositionUnrealized(params: IUnrealized) {
+  // 盈利利润 =（markPrice - 开仓价）* 持仓数量 + 资金费用
+  const profit = Decimal.sub(params.markPrice || 0, params.entryPrice)
+    .mul(params.quantity)
+    .toFixed();
+
+  const pnlAmt = params.side === SIDE_TYPE.long ? profit : Decimal.sub(0, profit).toFixed();
+
+  let pnlRate = '0';
+  if (!!params.marginAmount && Decimal(params.marginAmount || '0').lte(0)) {
+    pnlRate = Decimal.div(pnlAmt, params.marginAmount).toFixed(2);
+  }
+
+  return {
+    pnlAmt,
+    pnlRate,
+  };
+}
