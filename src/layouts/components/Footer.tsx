@@ -12,6 +12,7 @@ import IconDiscord from '@/assets/icons/icon-discord.svg?react';
 import IconMedium from '@/assets/icons/icon-medium.svg?react';
 import IconStreamLineSetting from '@/assets/icons/icon-stream-line-setting.svg?react';
 import IconTwitter from '@/assets/icons/icon-twitter.svg?react';
+import { getPositionUnrealized } from '@/common/trade';
 import { usePerpSymbol } from '@/stores';
 import { useMarketPubData } from '@/stores/useMarketPubData';
 import { useTradeRecord } from '@/stores/useTradeRecord';
@@ -62,12 +63,19 @@ function ToggleDisplayTypeMenu<T>({
 function HoldPositions() {
   const { activePositions } = useTradeRecord();
   const { allTickersData } = useMarketPubData();
+
   const displayList = useMemo(() => {
-    return activePositions.map((item) => ({
-      ...item,
-      price: allTickersData.get(item.symbol)?.lastPrice,
-      changeRate: allTickersData.get(item.symbol)?.change24h ?? 0,
-    }));
+    return activePositions.map((item) => {
+      return {
+        ...item,
+        ...getPositionUnrealized({
+          entryPrice: item.entryPrice,
+          markPrice: allTickersData.get(item.symbol)?.markPrice.toString() ?? '0',
+          quantity: item.posQty,
+          side: item.side,
+        }),
+      };
+    });
   }, [activePositions, allTickersData]);
   return (
     <>
@@ -75,7 +83,7 @@ function HoldPositions() {
         <Box className="flex gap-x-1" key={item.symbol}>
           <Box
             component={'span'}
-            className={`typography-body3 font-medium whitespace-nowrap uppercase ${item.changeRate >= 0 ? 'text-long' : 'text-short'}`}
+            className={`typography-body3 font-medium whitespace-nowrap uppercase ${item.isProfit ? 'text-long' : 'text-short'}`}
           >
             {item.symbol}
           </Box>
@@ -84,7 +92,7 @@ function HoldPositions() {
           </Typography>
           <Typography
             variant="body3"
-            color={item.changeRate >= 0 ? 'long' : 'short'}
+            color={item.isProfit ? 'long' : 'short'}
             className="font-medium"
           >
             P&L
@@ -93,13 +101,13 @@ function HoldPositions() {
             component={'span'}
             className="typography-body3 text-text-secondary font-medium whitespace-nowrap"
           >
-            {item.price}
+            {item.pnlAmt}
           </Box>
           <Box
             component={'span'}
-            className={`typography-body3 font-medium whitespace-nowrap ${item.changeRate >= 0 ? 'text-long' : 'text-short'}`}
+            className={`typography-body3 font-medium whitespace-nowrap ${item.isProfit ? 'text-long' : 'text-short'}`}
           >
-            {item.changeRate >= 0 ? '+' : '-'}({item.changeRate})
+            {item.isProfit ? '+' : ''}({Number(item.pnlRate)})
           </Box>
         </Box>
       ))}
@@ -137,7 +145,7 @@ function Favorites() {
             component={'span'}
             className={`typography-body3 font-medium whitespace-nowrap ${item.changeRate >= 0 ? 'text-long' : 'text-short'}`}
           >
-            {item.changeRate >= 0 ? '+' : '-'}({item.changeRate})
+            {item.changeRate >= 0 ? '+' : ''}({item.changeRate})
           </Box>
         </Box>
       ))}
@@ -175,7 +183,7 @@ function PopularPerp() {
             component={'span'}
             className={`typography-body3 font-medium whitespace-nowrap ${item.changeRate >= 0 ? 'text-long' : 'text-short'}`}
           >
-            {item.changeRate >= 0 ? '+' : '-'}({item.changeRate})
+            {item.changeRate >= 0 ? '+' : ''}({item.changeRate})
           </Box>
         </Box>
       ))}

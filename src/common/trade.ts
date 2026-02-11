@@ -457,5 +457,6 @@ export function getPositionUnrealized(params: IUnrealized) {
   return {
     pnlAmt,
     pnlRate,
+    isProfit: !pnlRate.includes('-'),
   };
 }
