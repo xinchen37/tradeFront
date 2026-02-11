@@ -46,7 +46,7 @@ class MarketDataService {
   public latestTradeDeal$ = this.tradeDealSub$.asObservable().pipe(map((data) => data[0]));
 
   private mqttClient: MqttClient;
-  private latestTopics: string[] = [];
+  private latestTopics: Partial<Record<TopicType, string>> = {};
 
   constructor() {
     this.mqttClient = mqtt.connect(MarketDataService.brokerUrl, {
@@ -104,35 +104,41 @@ class MarketDataService {
     symbol,
     period,
     topics,
+    tick,
   }: {
     symbol: string;
     period?: string;
+    tick?: string;
     topics: TopicType[];
   }) {
-    const mqttTopics = topics.map((type) => {
+    // 取消之前的订阅
+    this.unsubscribe(topics);
+
+    const mqttTopics = topics.reduce<typeof this.latestTopics>((pre, type) => {
       const builder = topicBuilders[type];
       if (!builder) {
         throw new Error(`未知 topic 类型: ${type}`);
       }
+      pre[type] = builder({ symbol, period, tick });
+      return pre;
+    }, {});
 
-      return builder({ symbol, period });
-    });
-    this.unsubscribe();
     this.latestTopics = mqttTopics;
-    this.mqttClient.subscribe(mqttTopics, (message) => {
+    this.mqttClient.subscribe(Object.values(mqttTopics), (message) => {
       console.log('connect mqtt message:', message);
     });
   }
 
-  public unsubscribe() {
-    if (this.latestTopics.length) {
-      this.mqttClient.unsubscribe(this.latestTopics);
-      this.latestTopics = [];
+  public unsubscribe(topics: TopicType[]) {
+    // 查询上一次订阅 topic内容
+    const unsubscribeTopics = topics.map((topic) => this.latestTopics[topic]).filter((i) => !!i);
+    if (unsubscribeTopics.length) {
+      this.mqttClient.unsubscribe(unsubscribeTopics as string[]);
     }
   }
 
   public disconnect(): void {
-    this.unsubscribe();
+    this.unsubscribe(Object.keys(this.latestTopics) as TopicType[]);
   }
 }
 
