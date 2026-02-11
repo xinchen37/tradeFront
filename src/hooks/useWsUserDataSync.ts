@@ -11,28 +11,42 @@ export const useWsUserDataSync = () => {
 
   useEffect(() => {
     if (!token) return;
-    wsManager.sendMessage({
-      method: 'UNSUBSCRIBE',
-      event: socketEvent.contractAccount,
-    });
-    wsManager.sendMessage({
-      method: 'UNSUBSCRIBE',
-      event: socketEvent.userMessage,
+
+    const subscribe = () => {
+      wsManager.sendMessage({
+        method: 'UNSUBSCRIBE',
+        event: socketEvent.contractAccount,
+      });
+
+      wsManager.sendMessage({
+        method: 'UNSUBSCRIBE',
+        event: socketEvent.userMessage,
+      });
+
+      wsManager.sendMessage({
+        method: 'SUBSCRIBE',
+        platform: 'soju',
+        event: socketEvent.contractAccount,
+        token,
+      });
+
+      wsManager.sendMessage({
+        method: 'SUBSCRIBE',
+        platform: 'soju',
+        event: socketEvent.userMessage,
+        token,
+      });
+    };
+
+    const connectionSub = wsManager.connectionStatus$.subscribe((connected) => {
+      if (connected) {
+        subscribe();
+      }
     });
 
-    wsManager.sendMessage({
-      method: 'SUBSCRIBE',
-      platform: 'soju',
-      event: socketEvent.contractAccount,
-      token,
-    });
-
-    wsManager.sendMessage({
-      method: 'SUBSCRIBE',
-      platform: 'soju',
-      event: socketEvent.userMessage,
-      token,
-    });
+    return () => {
+      connectionSub.unsubscribe();
+    };
   }, [token]);
 
   useEffect(() => {

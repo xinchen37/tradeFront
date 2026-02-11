@@ -1,4 +1,4 @@
-import { Subject, Subscription, timer } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription, timer } from 'rxjs';
 import { retry, tap } from 'rxjs/operators';
 import { WebSocketSubject, type WebSocketSubjectConfig, webSocket } from 'rxjs/webSocket';
 
@@ -26,6 +26,7 @@ export class WebSocketManager {
   private accountSubject$ = new Subject<WsAccountAssets>();
   private messageSubject$ = new Subject<WsUserMessage>();
   private notifySubject$ = new Subject<WsUserContractNotify>();
+  private connectionSubject$ = new BehaviorSubject<boolean>(false);
   private heartbeatInterval: ReturnType<typeof setInterval> | null = null;
 
   private readonly url = url;
@@ -35,6 +36,7 @@ export class WebSocketManager {
   public accountAssets$ = this.accountSubject$.asObservable();
   public userMessage$ = this.messageSubject$.asObservable();
   public userContractNotify$ = this.notifySubject$.asObservable();
+  public connectionStatus$ = this.connectionSubject$.asObservable();
 
   private constructor() {
     this.connect();
@@ -62,12 +64,14 @@ export class WebSocketManager {
         next: () => {
           console.log('WebSocket connection established');
           this.startHeartbeat();
+          this.connectionSubject$.next(true);
         },
       },
       closeObserver: {
         next: () => {
           console.log('WebSocket connection closed');
           this.stopHeartbeat();
+          this.connectionSubject$.next(false);
         },
       },
     };
@@ -107,10 +111,12 @@ export class WebSocketManager {
         error: (err) => {
           console.error('WebSocket subscription error:', err);
           this.stopHeartbeat();
+          this.connectionSubject$.next(false);
         },
         complete: () => {
           console.log('WebSocket subscription completed');
           this.stopHeartbeat();
+          this.connectionSubject$.next(false);
         },
       });
   }
