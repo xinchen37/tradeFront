@@ -31,11 +31,11 @@ const prefix = '/api/biz';
 
 /**
  * @接口地址  /api/biz/pri/user/asset/withdraw
- * @method GET
+ * @method POST
  * @description 提现申请
  */
-export const bizWithdraw = (params: BizWithdrawRequest) => {
-  return http.get<BizWithdrawResponse>(`${prefix}/pri/user/asset/withdraw`, { params });
+export const bizWithdraw = (data: BizWithdrawRequest) => {
+  return http.post<BizWithdrawResponse>(`${prefix}/pri/user/asset/withdraw`, { data });
 };
 
 /**

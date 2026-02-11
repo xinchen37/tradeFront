@@ -4,7 +4,7 @@ export interface BizWithdrawRequest {
   originMsg: string; //签名原始数据
   assetAddr: string; //提现币种合约地址
   chainId: string; //链id
-  extra: string; //扩展参数
+  extra?: string; //扩展参数
 }
 
 export interface BizWithdrawResponse {
