@@ -11,7 +11,7 @@ import { WagmiProvider } from 'wagmi';
 import { config } from '@/common';
 import { useInitialize } from '@/hooks/useInitialize';
 import { useMarketPubDataSync } from '@/hooks/useMarketPubDataSync';
-import '@/lib/ws/web-socket-manager';
+import { useWsUserDataSync } from '@/hooks/useWsUserDataSync';
 import AuthProvider from '@/providers/AuthProvider';
 import { router } from '@/router.tsx';
 import { theme } from '@/theme/mui-theme';
@@ -29,6 +29,7 @@ export default function App() {
   const { initialize, switchSymbolData } = useInitialize();
 
   useMarketPubDataSync();
+  useWsUserDataSync();
 
   useEffect(() => {
     initialize();
