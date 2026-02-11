@@ -10,6 +10,7 @@ import { useContract } from '@/hooks/useContract';
 import { useChainCoinList } from '@/stores';
 import { signExpire } from '@/utils';
 import { Decimal } from '@/utils';
+import { genSnowflake } from '@/utils/snowflake';
 
 type ApproveParams = {
   tokenAddress: Address; // 代币合约地址
@@ -60,7 +61,7 @@ export const useDeposit = () => {
           functionName: 'approve',
           args: [spender, approveAmt],
         });
-        res.wait();
+        await res.wait();
       }
     },
     [readContractAsync, writeContractAsync, switchChain],
@@ -79,7 +80,7 @@ export const useDeposit = () => {
         chainId,
       });
       const bizTime = await signExpire();
-      const bizNo = crypto.randomUUID();
+      const bizNo = genSnowflake();
       const depositAmount = parseUnits(amount, chainDecimal);
       const receipt = await writeContractAsync({
         address: proxyAddr,

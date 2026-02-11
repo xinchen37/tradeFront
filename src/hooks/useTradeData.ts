@@ -58,6 +58,14 @@ export const useTradeData = () => {
   }, [ask?.price]);
 
   /**
+   * @description: Mid price
+   */
+  const midPrice = useMemo(() => {
+    const mid = Decimal(askPrice).add(bidPrice).div(2).toFixed();
+    return `${mid}`;
+  }, [bidPrice, askPrice]);
+
+  /**
    * @description: 市价时预估价格
    */
 
@@ -86,6 +94,7 @@ export const useTradeData = () => {
     askPrice,
     bidPrice,
     allTickers,
+    midPrice,
     getEstimatePrice,
   };
 };

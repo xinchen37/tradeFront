@@ -57,7 +57,7 @@ export default function TradeFormPanel() {
     tradeFeeRate,
     setSizeType,
     setIsTPSLChecked,
-    handlerOpenOrder,
+    handleOpenOrder,
     setSize,
     setOrderType,
     setPrice,
@@ -162,7 +162,7 @@ export default function TradeFormPanel() {
           setTpslTriggerType={setTpslTriggerType}
           setTimeInForce={setTimeInForce}
           setSize={setSize}
-          handelOpenOrder={handlerOpenOrder}
+          handleOpenOrder={handleOpenOrder}
           setSizeType={setSizeType}
         />
 

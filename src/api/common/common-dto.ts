@@ -198,6 +198,7 @@ export interface CommonSubAddRequest {
 export interface CommonUserListResponse {
   name: string; //用户名称
   isMain: boolean; // 是否是主用户
+  userLevel: string; // 用户等级
 }
 
 export interface CommonUserChangeUserRequest {
@@ -218,4 +219,12 @@ export interface CommonPositionTierConfigsRequest {
   upperLimit: number; // 额度范围上限
   maxPosLevel: number; //	最大可开杠杆
   holdMarginRate: number; // 维持保证金率
+}
+
+export interface CommonFeeRateTierConfigsResponse {
+  tier: string; //	等级
+  lowerLimit: string; //	额度下限范围
+  upperLimit: string; //	额度上限范围
+  makerFeeRate: string; //	Maker费率（没乘100%）
+  takerFeeRate: string; //	Maker费率（没乘100%）
 }

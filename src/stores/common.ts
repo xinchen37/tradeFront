@@ -1,23 +1,31 @@
 import { create } from 'zustand';
 
-import type { CommonUserListResponse } from '@/api/common/common-dto';
+import type {
+  CommonFeeRateTierConfigsResponse,
+  CommonUserListResponse,
+} from '@/api/common/common-dto';
 // import { createJSONStorage, persist } from 'zustand/middleware';
-import { commonUserList } from '@/api/common/index';
+import { commonFeeRateTierConfigs, commonUserList } from '@/api/common/index';
 
 interface userCommon {
   userListData: CommonUserListResponse[] | null;
   userName: string;
+  curPortfolioInfo: CommonUserListResponse | null;
+  feeRateConfig: CommonFeeRateTierConfigsResponse | null;
   hasNonMainUser: boolean; // 新增字段：判断是否存在 isMain 为 false 的用户
   updateUserList: () => void;
-  updateUsername: (name: string) => void;
+  updateCurPortfolioInfo: (info: CommonUserListResponse) => void;
+  updateFeeRateConfig: () => void;
   // reset: () => void;
 }
 export const useCommon = create<userCommon>((set) => ({
   userListData: [],
+  feeRateConfig: null,
   hasNonMainUser: true, // 默认值为 false
   userName: '',
-  updateUsername: async (name: string) => {
-    set({ userName: name });
+  curPortfolioInfo: null,
+  updateCurPortfolioInfo: async (info: CommonUserListResponse) => {
+    set({ curPortfolioInfo: info });
   },
   updateUserList: async () => {
     try {
@@ -31,11 +39,20 @@ export const useCommon = create<userCommon>((set) => ({
       const mainUser = userList.find((user) => user.isMain === true);
       if (mainUser) {
         set({ userName: mainUser.name }); // 假设主账户用户名需要同步到全局状态
+        set({ curPortfolioInfo: mainUser });
       }
       console.log(response);
     } catch (error) {
       console.error('获取用户列表失败:', error);
       set({ userListData: [], hasNonMainUser: false });
+    }
+  },
+  updateFeeRateConfig: async () => {
+    try {
+      const response = await commonFeeRateTierConfigs();
+      set({ feeRateConfig: response.data });
+    } catch (error) {
+      console.error('获取失败:', error);
     }
   },
 }));

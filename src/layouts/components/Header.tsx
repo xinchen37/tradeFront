@@ -1,5 +1,6 @@
 import { type MouseEventHandler, useCallback, useMemo, useState } from 'react';
 import { NavLink, type To } from 'react-router';
+import { useNavigate } from 'react-router';
 
 import { Avatar, CircularProgress, Divider, List, ListItem, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -81,6 +82,7 @@ const AccountMenu = ({
   setAccountName: (name: string | null) => void;
   logout: () => void;
 }) => {
+  const navigate = useNavigate();
   const { userList, updateAccountAssetList } = useUserData();
 
   const [curUserName, setCurUserName] = useState(userName);
@@ -312,6 +314,9 @@ const AccountMenu = ({
             sx={(t) => ({
               color: t.palette.text.primary,
             })}
+            onClick={() => {
+              navigate({ pathname: '/subAccount' }, { replace: true });
+            }}
           >
             <IconAdd />
             <Typography className="text-[12px] font-medium">Add sub account</Typography>
@@ -344,6 +349,7 @@ const AccountMenu = ({
 export default function Header() {
   const { connection, isLogin, accountAddress, logout, setToken, setUserName, userName } =
     useAccount();
+  const isMoreMenu = false;
   const MenuList: { label: string; to: To }[] = [
     {
       label: 'Trade',
@@ -353,18 +359,18 @@ export default function Header() {
       label: 'Portfolio',
       to: '/portfolio',
     },
-    {
-      label: 'subAccount',
-      to: '/subAccount',
-    },
-    {
-      label: 'Vaults',
-      to: '/vaults',
-    },
-    {
-      label: 'Referrals',
-      to: '/referrals',
-    },
+    // {
+    //   label: 'subAccount',
+    //   to: '/subAccount',
+    // },
+    // {
+    //   label: 'Vaults',
+    //   to: '/vaults',
+    // },
+    // {
+    //   label: 'Referrals',
+    //   to: '/referrals',
+    // },
   ];
 
   return (
@@ -385,7 +391,7 @@ export default function Header() {
             {menu.label}
           </NavLink>
         ))}
-        <MoreMenu />
+        {isMoreMenu && <MoreMenu />}
       </Box>
       <Box className="flex items-center gap-x-6 px-4 pr-2">
         {isLogin ? (

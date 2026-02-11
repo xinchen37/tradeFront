@@ -166,7 +166,7 @@ export default function MarketInfoHeader() {
         <MarkItemInfo label={'24h Low'} value={ticker24hLowPriceFormatted} />
         <MarkItemInfo label={'24h Volume(USD1) '} value={ticker24hAmountFormatted} />
         <MarkItemInfo
-          label={'open interest(USD1)'}
+          label={'Open Interest(USD1)'}
           value={allTickersMap?.get(symbolName!)?.openInterest}
         />
       </Box>

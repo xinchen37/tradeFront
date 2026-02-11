@@ -1,6 +1,7 @@
 // import { useState } from 'react';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { useParams } from 'react-router';
 
 import { Checkbox, FormGroup, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -8,6 +9,8 @@ import Button from '@mui/material/Button';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Tooltip from '@mui/material/Tooltip';
+
+import { filter, take } from 'rxjs';
 
 import { COIN } from '@/common/config';
 import { SIDE_TYPE, SYMBOL_COINS, getMarginBySize, getSizeByMargin } from '@/common/trade';
@@ -19,6 +22,8 @@ import OrderConfirmDialog from '@/components/Trade/TradeFormPanel/src/OrderConfi
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
 import { useToast } from '@/hooks/useToast';
+import { useTradeData } from '@/hooks/useTradeData';
+import { marketDataService } from '@/lib/ws/market-data';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { OpenOrderProps, TimeInForceType, TpslTriggerType } from '@/types/common';
 import { Decimal } from '@/utils/number';
@@ -28,10 +33,10 @@ import { Decimal } from '@/utils/number';
 type LimitMarketProps = {} & OpenOrderProps;
 
 type FormValues = {
-  price: string; // 买入价格
-  size: string; // 买入数量
-  tpTriggerPrice: string; // 止盈触发价格
-  slTriggerPrice: string; // 止损触发价格
+  price: string; // Entry Price
+  size: string; // Order Size
+  tpTriggerPrice: string; // Take Profit Trigger Price
+  slTriggerPrice: string; // Stop Loss Trigger Price
 };
 
 const slotProps = {
@@ -75,8 +80,10 @@ export default function LimitMarket({
   setTpslTriggerType,
   setSize,
   setPrice,
-  handelOpenOrder,
+  handleOpenOrder,
 }: LimitMarketProps) {
+  const { midPrice } = useTradeData();
+  const { symbol } = useParams<{ symbol: string | undefined }>();
   const {
     control,
     trigger,
@@ -107,7 +114,7 @@ export default function LimitMarket({
     name: ['tpTriggerPrice', 'slTriggerPrice'],
   });
 
-  // 止盈止损触发必须有价格和数量
+  // TP/SL trigger requires price and size
   const tpSlInputTooltip = useMemo(() => {
     const priceText = 'Must specify order size and entry price.';
     const sizeText = 'Must specify order size.';
@@ -164,51 +171,50 @@ export default function LimitMarket({
     [accountAvbAmount, quantityDecimals, price, sizeType, setValue, setSize, lever, amountDecimals],
   );
 
-  // 输入size计算 保证金可用资产 slider 比例
+  // Calculate slider value based on margin amount
+  const calculateSliderValue = useCallback(
+    (marginAmt: string) => {
+      const avbAmt = accountAvbAmount ?? '0';
+      if (!marginAmt) return 0;
+      if (Decimal(marginAmt).gte(avbAmt)) return 1;
+      return Decimal.div(marginAmt, avbAmt).toNumber();
+    },
+    [accountAvbAmount],
+  );
+
+  // Calculate slider value when size input changes
   const inputSizeCalcAvbSlider = useCallback(
     (v: string) => {
-      const avbAmt = accountAvbAmount ?? '0';
       const marginAmt = getMarginBySize({
         price,
         size: v,
-
         lever,
         sizeType,
         amountDecimal: amountDecimals,
       });
-
-      if (!marginAmt) return setAvbSlider(0);
-
-      if (Decimal(marginAmt).gte(avbAmt)) return setAvbSlider(1);
-
-      const sliderVal = Decimal.div(marginAmt, avbAmt).toNumber();
-      setAvbSlider(sliderVal);
+      setAvbSlider(calculateSliderValue(marginAmt));
     },
-    [price, sizeType, accountAvbAmount, lever, amountDecimals],
+    [price, sizeType, lever, amountDecimals, calculateSliderValue],
   );
 
-  // 输入价格计算保证金可用资产 slider 比例
+  // Calculate slider value when price input changes
   const inputPriceCalcAvbSlider = useCallback(
     (v: string) => {
       if (!v || Decimal(v).lte(0)) return;
       if (!size || Decimal(size).lte(0)) return;
-      const avbAmt = accountAvbAmount ?? '0';
       const marginAmt = getMarginBySize({
-        price,
-        size: v,
-
+        price: v,
+        size,
         lever,
         sizeType,
         amountDecimal: amountDecimals,
       });
-
-      const sliderVal = Decimal.div(marginAmt, avbAmt).toNumber();
-      setAvbSlider(sliderVal);
+      setAvbSlider(calculateSliderValue(marginAmt));
     },
-    [accountAvbAmount, amountDecimals, lever, price, size, sizeType],
+    [amountDecimals, lever, size, sizeType, calculateSliderValue],
   );
 
-  // 切换sizeType类型 size 进行换算
+  // Handle size type change and convert size
   const handleSizeChange = useCallback(
     (sizeType: string) => {
       if (!price || Decimal(price).lte(0) || !size || Decimal(size).lte(0)) {
@@ -229,7 +235,7 @@ export default function LimitMarket({
     [price, size, amountDecimals, quantityDecimals, setSize, setValue],
   );
 
-  // 止盈价格变化计算PNl 计算
+  // Calculate PNL when Take Profit price changes
   const [stopPnl, setStopPnl] = useState('');
   const StopSidePnlElem = useMemo(() => {
     const side = Decimal(stopPrice || '0').gt(price || '0') ? SIDE_TYPE.long : SIDE_TYPE.short;
@@ -254,6 +260,7 @@ export default function LimitMarket({
       )
     );
   }, [stopPrice, price, stopPnl]);
+
   const handleStopPriceChange = useCallback(
     (v: string) => {
       if (!size || Decimal(size).lte(0)) return setStopPnl('');
@@ -269,7 +276,7 @@ export default function LimitMarket({
     [price, quantity, size],
   );
 
-  // 止损价格变化计算PNl 计算
+  // Calculate PNL when Stop Loss price changes
   const [lossPnl, setLossPnl] = useState('');
   const LossSidePnlElem = useMemo(() => {
     const side = Decimal(lossPrice || '0').gt(price || '0') ? SIDE_TYPE.long : SIDE_TYPE.short;
@@ -309,19 +316,19 @@ export default function LimitMarket({
     [price, quantity, size],
   );
 
-  // 验证价格
+  // Validate Price
   const validatePrice = useCallback((v: string) => {
     if (!v) return 'Price is required.';
     return true;
   }, []);
 
-  // 验证size
+  // Validate Size
   const validateSize = useCallback((v: string) => {
     if (!v) return 'Size is required.';
     return true;
   }, []);
 
-  // 验证 止盈价格
+  // Validate Take Profit Trigger Price
   const validateTpTriggerPrice = useCallback(() => {
     // if (v) {
     //   if (Decimal(v).lte(price)) return 'Trigger price must be greater than 0.';
@@ -329,7 +336,7 @@ export default function LimitMarket({
     return true;
   }, []);
 
-  // 验证 止损价格
+  // Validate Stop Loss Trigger Price
   const validateStTriggerPrice = useCallback(() => {
     return true;
   }, []);
@@ -350,7 +357,7 @@ export default function LimitMarket({
 
       setSide(side);
 
-      // 是否需要确认订单窗口
+      // Check if order confirmation dialog is needed
       if (!orderNoConfirmed && !isOrderConfirm) {
         setOpenOrderConfirmDialog(true);
         return;
@@ -362,7 +369,7 @@ export default function LimitMarket({
         };
       });
       try {
-        await handelOpenOrder({ isLong: true });
+        await handleOpenOrder({ isLong: true });
       } catch (error) {
         const err = error as ServerError;
         const msg = err?.message || err.msg;
@@ -376,8 +383,50 @@ export default function LimitMarket({
         });
       }
     },
-    [handelOpenOrder, trigger, orderNoConfirmed, openToast],
+    [handleOpenOrder, trigger, orderNoConfirmed, openToast],
   );
+
+  useEffect(() => {
+    if (!symbol) return;
+
+    const subMarketData = marketDataService.orderDepth$
+      .pipe(
+        filter((data) => !!data.asks.length && !!data.bids.length),
+        take(1), // Take only the first valid data
+      )
+      .subscribe((data) => {
+        const asks = data?.asks || [];
+        const down = asks.sort((a, b) => Number(b.price) - Number(a.price));
+        const bids = data?.bids || [];
+        const up = bids.sort((a, b) => Number(a.price) - Number(b.price));
+        const askPrice = down[0]?.price || '0';
+        const bidPrice = up[0]?.price || '0';
+        const mid = Decimal(askPrice).add(bidPrice).div(2).toFixed();
+        setValue('price', mid);
+      });
+
+    return () => subMarketData.unsubscribe(); // Cleanup function
+  }, [symbol, setValue]);
+
+  const handleTimeInForceChange = useCallback(
+    (v: number | string) => {
+      setTimeInForce?.(v as TimeInForceType);
+    },
+    [setTimeInForce],
+  );
+
+  const sizeSelectProps = useMemo(
+    () => ({
+      value: sizeType,
+      menus: symbolCoins,
+      onChange: (v: number | string) => {
+        setSizeType?.(v as string);
+        handleSizeChange(v as string);
+      },
+    }),
+    [sizeType, symbolCoins, setSizeType, handleSizeChange],
+  );
+
   return (
     <>
       <Box component={FormControl} className="flex flex-col">
@@ -408,7 +457,11 @@ export default function LimitMarket({
                       }}
                       priceMenu={{
                         midText: 'Mid',
-                        onMid: () => {},
+                        onMid: () => {
+                          setValue('price', midPrice);
+                          setPrice?.(midPrice);
+                          inputPriceCalcAvbSlider(midPrice);
+                        },
                         symbol: symbolCoins[1]?.name,
                       }}
                     />
@@ -451,14 +504,7 @@ export default function LimitMarket({
                       setSize?.(v);
                       inputSizeCalcAvbSlider(v);
                     }}
-                    selectProps={{
-                      value: sizeType,
-                      menus: symbolCoins,
-                      onChange: (v) => {
-                        setSizeType?.(v as string);
-                        handleSizeChange(v as string);
-                      },
-                    }}
+                    selectProps={sizeSelectProps}
                   />
                 )}
               />
@@ -549,9 +595,7 @@ export default function LimitMarket({
                   trigger="click"
                   value={timeInForce}
                   menus={timeInForceMenus}
-                  onChange={(v) => {
-                    setTimeInForce?.(v as TimeInForceType);
-                  }}
+                  onChange={handleTimeInForceChange}
                 />
               )}
             </Box>

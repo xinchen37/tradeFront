@@ -48,7 +48,7 @@ export default function DepositWithdrawTable() {
           </TableHead>
           <TableBody>
             {historyData?.map((item) => (
-              <TableRow>
+              <TableRow key={item.chainId}>
                 <StyleTbCell>{item.createTime}</StyleTbCell>
                 <StyleTbCell>{item.type == 1 ? 'Deposit' : 'Withdraw'}</StyleTbCell>
                 <StyleTbCell>

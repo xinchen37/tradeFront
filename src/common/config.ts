@@ -1,5 +1,5 @@
 import { createConfig, http } from 'wagmi';
-import { mainnet, sepolia } from 'wagmi/chains';
+import { baseSepolia, mainnet } from 'wagmi/chains';
 import { coinbaseWallet, injected, metaMask, walletConnect } from 'wagmi/connectors';
 
 import IconMetamask from '@/assets/icons/icon-metamask.svg';
@@ -13,10 +13,10 @@ const projectId = 'df692da9e379358e097a9859efbcb56e';
 
 export const config = createConfig({
   connectors: [injected(), walletConnect({ projectId }), metaMask(), coinbaseWallet()],
-  chains: [mainnet, sepolia],
+  chains: [mainnet, baseSepolia],
   transports: {
     [mainnet.id]: http(),
-    [sepolia.id]: http(),
+    [baseSepolia.id]: http(),
   },
 });
 

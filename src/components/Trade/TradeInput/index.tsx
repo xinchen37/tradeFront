@@ -1,3 +1,5 @@
+import { useCallback } from 'react';
+
 import Box from '@mui/material/Box';
 import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
@@ -30,6 +32,13 @@ const TradeInput = ({
   },
   ...props
 }: TradeInputProps) => {
+  const handleSelectChange = useCallback(
+    (v: string | number) => {
+      selectProps?.onChange?.(v);
+    },
+    [selectProps],
+  );
+
   return (
     <ClearableTextField
       {...props}
@@ -63,11 +72,7 @@ const TradeInput = ({
                     trigger="click"
                     value={selectProps.value}
                     menus={selectProps.menus}
-                    onChange={(v) => {
-                      if (selectProps && selectProps?.onChange) {
-                        selectProps.onChange(v as string | number);
-                      }
-                    }}
+                    onChange={handleSelectChange}
                   />
                 )}
               </Box>

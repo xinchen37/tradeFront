@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -9,35 +11,36 @@ import type { BizOwnerAllBalancesResponse } from '@/api/biz/biz-dto';
 import { bizAssetTransfer } from '@/api/biz/index';
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import change from '@/assets/images/change.png';
+import { COIN, USER_ACCOUNT_TYPE } from '@/common/config';
 import ClearableTextfield from '@/components/ClearableTextField';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 import { useUserData } from '@/stores/useUserData';
-import { formatNumber } from '@/utils';
+import { Decimal, formatNumber } from '@/utils';
 
 type Props = DialogProps & {
   data?: BizOwnerAllBalancesResponse | null | undefined;
 };
-
+type FormValues = {
+  amount: string;
+};
 export default function TransferDialog({ ...props }: Props) {
-  const [toAccount, setToAccount] = useState(props.data?.userName || 'Sub1');
+  const { subAccountBalanceList, updateSubAccountBalanceList, updateAccountAssetList } =
+    useUserData(); // 接口数据,要打开
+
+  const nonPrimaryUsers = subAccountBalanceList.filter((item) => item.userType !== 1); // 接口数据,要打开
+  const [toAccount, setToAccount] = useState(props.data?.userName || nonPrimaryUsers[0]?.userName);
   useEffect(() => {
     if (props.data?.userName) {
       setToAccount(props.data.userName);
     }
   }, [props.data]);
-
-  const { subAccountBalanceList, updateSubAccountBalanceList } = useUserData(); // 接口数据,要打开
-
-  const nonPrimaryUsers = subAccountBalanceList.filter((item) => item.userType !== 1); // 接口数据,要打开
-
-  const [inputValue, setInputValue] = useState('');
-  const handleChange = (value: string) => {
-    // setInputValue(value);
-    const numericValue = Number(value);
-    if (!isNaN(numericValue) && numericValue <= availableAmount) {
-      setInputValue(value);
+  // 3. 当 nonPrimaryUsers 变化且当前 toAccount 为空时，设置默认值
+  useEffect(() => {
+    if (!toAccount && nonPrimaryUsers.length > 0) {
+      setToAccount(nonPrimaryUsers[0].userName);
     }
-  };
+  }, [nonPrimaryUsers, toAccount]);
+
   const [isSwapped, setIsSwapped] = useState(false); // 控制是否交换
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const open = Boolean(anchorEl);
@@ -59,9 +62,18 @@ export default function TransferDialog({ ...props }: Props) {
     setToAccount(account);
     handleClose();
   };
-  const handleMaxClick = () => {
-    setInputValue(availableAmount.toString());
-  };
+  const {
+    control,
+    setValue,
+    clearErrors,
+    trigger,
+    formState: { errors },
+  } = useForm<FormValues>({
+    defaultValues: {
+      amount: '',
+    },
+  });
+  const amount = useWatch({ control, name: 'amount' });
   // 计算 available 值
   const availableAmount = isSwapped
     ? nonPrimaryUsers
@@ -75,37 +87,73 @@ export default function TransferDialog({ ...props }: Props) {
             ),
           0,
         ) || 0
-    : props.data?.balances?.reduce(
-        (total, balance) =>
-          total +
-          balance.balanceDetails.reduce((sum, detail) => sum + (Number(detail.avbAmount) || 0), 0),
-        0,
-      ) || 0;
+    : subAccountBalanceList
+        .find((user) => user.userType === 1)
+        ?.balances?.reduce(
+          (total, balance) =>
+            total +
+            balance.balanceDetails.reduce(
+              (sum, detail) => sum + (Number(detail.avbAmount) || 0),
+              0,
+            ),
+          0,
+        ) || 0;
+
+  // 最大值
+  const handlerMax = useCallback(() => {
+    setValue('amount', availableAmount.toString());
+  }, [availableAmount, setValue]);
   const handleConfirm = async () => {
-    const amount = Number(inputValue);
-    if (isNaN(amount) || amount <= 0) {
+    const isValid = await trigger();
+
+    // 如果验证未通过，直接返回
+    if (!isValid) {
+      console.warn('Form validation failed');
+      return;
+    }
+    const amountNum = Number(amount);
+    if (isNaN(amountNum) || amountNum <= 0) {
       console.warn('Transfer amount must be greater than 0');
       // 可以在这里添加提示信息给用户，例如使用 toast 或 alert
       return;
     }
+    setLoading(true);
+
     try {
       const response = await bizAssetTransfer({
-        fromAccountType: 1,
-        toAccountType: 1,
-        transferAmt: inputValue,
+        fromAccountType: USER_ACCOUNT_TYPE,
+        toAccountType: USER_ACCOUNT_TYPE,
+        transferAmt: amount,
         subUserName: toAccount,
         isToMain: isSwapped ? true : false,
-        coin: 'USD1',
+        coin: COIN,
       });
       console.log('Transfer successful:', response);
       // 关闭弹窗或其他后续操作
       props.onClose?.();
       updateSubAccountBalanceList();
+      updateAccountAssetList();
     } catch (error) {
       console.error('Transfer failed:', error);
       // 处理错误，例如显示提示信息
+    } finally {
+      setLoading(false);
     }
   };
+
+  const validateAmount = useCallback(
+    (value: string) => {
+      if (!value) return 'Amount is required';
+      const num = Number(value);
+      if (isNaN(num) || num <= 0) return 'Insufficient balance';
+      if (Decimal(value).gt(availableAmount))
+        return `Maximum transfer amount is: ${availableAmount}`;
+      return true;
+    },
+    [availableAmount],
+  );
+  const [loading, setLoading] = useState(false);
+
   return (
     <Dialog
       {...props}
@@ -163,7 +211,7 @@ export default function TransferDialog({ ...props }: Props) {
           </Box>
         </Box>
         <Popover anchorEl={anchorEl} open={open} onClose={handleClose}>
-          <Box className="bg-layer-dark flex flex-col rounded-lg px-4 py-2">
+          <Box className="bg-layer-dark mt-1 flex w-[360px] flex-col rounded-lg px-4 py-2">
             {nonPrimaryUsers.map((account) => (
               <Box
                 key={account.userName}
@@ -186,24 +234,61 @@ export default function TransferDialog({ ...props }: Props) {
           </Typography>
         </Typography>
 
-        <ClearableTextfield
-          label={<Box className="flex items-center gap-x-2">Amount</Box>}
-          fullWidth
-          value={inputValue}
-          onChange={handleChange}
-          slotProps={{
-            input: {
-              endAdornment: (
-                <Box className="cursor-pointer" onClick={handleMaxClick}>
-                  <Typography className="text-[14px] text-[#FDDF1C]">Max</Typography>
-                </Box>
-              ),
-            },
-          }}
-        />
+        <Box className="flex flex-col gap-y-2">
+          <Controller
+            name="amount"
+            control={control}
+            rules={{
+              validate: validateAmount,
+            }}
+            render={({ field }) => (
+              <ClearableTextfield
+                label="Amount"
+                value={field.value}
+                numberOpts={{
+                  decimals: 4,
+                }}
+                inputMode="decimal"
+                onFocus={() => {
+                  clearErrors();
+                }}
+                onChange={(v) => {
+                  setValue('amount', v);
+                }}
+                slotProps={{
+                  input: {
+                    endAdornment: (
+                      <Typography
+                        variant="subtitle2"
+                        color="primary"
+                        className="cursor-pointer"
+                        onClick={handlerMax}
+                      >
+                        Max
+                      </Typography>
+                    ),
+                  },
+                }}
+              />
+            )}
+          />
+          {errors.amount?.message && (
+            <Box>
+              <Typography color="error" className="text-[12px] font-normal" variant="subtitle2">
+                {errors.amount?.message}
+              </Typography>
+            </Box>
+          )}
+        </Box>
       </Box>
       <Box className="flex gap-x-4">
-        <Button color="primary" className="flex-1" size="large" onClick={handleConfirm}>
+        <Button
+          color="primary"
+          loading={loading}
+          className="flex-1"
+          size="large"
+          onClick={handleConfirm}
+        >
           Confirm
         </Button>
       </Box>

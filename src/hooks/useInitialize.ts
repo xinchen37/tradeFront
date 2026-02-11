@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { parallel } from 'radash';
 
-import { usePerpSymbol, useUserData } from '@/stores';
+import { useCommon, usePerpSymbol, useUserData } from '@/stores';
 import { useChainCoinList } from '@/stores/useChainCoinList';
 import { useGlobalData } from '@/stores/useGlobalData';
 
@@ -28,6 +28,7 @@ export const useInitialize = () => {
     return [
       useUserData.getState().updateAccountAssetList,
       useUserData.getState().updateUserList,
+      useCommon.getState().updateFeeRateConfig,
       usePerpSymbol.getState().updateUserFavoriteSymbolList,
     ];
   }, []);
