@@ -33,13 +33,13 @@ export const topicPath = {
 
 export const topicBuilders: Record<
   TopicType,
-  (params: { symbol: string; period?: string }) => string
+  (params: { symbol: string; period?: string; tick?: string }) => string
 > = {
   kline: ({ symbol, period }) => `${topicPath.kline}/${symbol}/${period}`,
 
   tradeDeals: ({ symbol }) => `${topicPath.tradeDeals}/${symbol}`,
 
-  orderDepth: ({ symbol }) => `${topicPath.orderDepth}/${symbol}`,
+  orderDepth: ({ symbol, tick }) => `${topicPath.orderDepth}/${symbol}${tick ? '/' + tick : ''}`,
 
   ticker24h: ({ symbol }) => `${topicPath.data24HTicker}/${symbol}`,
 
