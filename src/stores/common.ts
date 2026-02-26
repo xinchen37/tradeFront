@@ -21,7 +21,7 @@ interface userCommon {
 export const useCommon = create<userCommon>((set) => ({
   userListData: [],
   feeRateConfig: null,
-  hasNonMainUser: true, // 默认值为 false
+  hasNonMainUser: false, // 默认值为 false
   userName: '',
   curPortfolioInfo: null,
   updateCurPortfolioInfo: async (info: CommonUserListResponse) => {

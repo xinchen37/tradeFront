@@ -7,6 +7,7 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
 import { orderTabs, useOpenOrder } from '@/hooks/useOpenOrder';
+import { useTradeData } from '@/hooks/useTradeData';
 import { theme } from '@/theme/mui-theme';
 
 import AccountSummary from './src/AccountSummary';
@@ -64,6 +65,8 @@ export default function TradeFormPanel() {
     setTpslTriggerType,
     setTimeInForce,
   } = useOpenOrder();
+
+  const { markPrice } = useTradeData();
 
   const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof orderTabs>>(orderTabs['Limit']);
   // const [stopIndex, setStopIndex] = useState(2);
@@ -137,17 +140,16 @@ export default function TradeFormPanel() {
           isLogin={isLogin}
           price={price}
           tpslTriggerType={tpslTriggerType}
+          perpSymbolInfo={perpSymbolInfo}
           size={size}
+          markPrice={markPrice}
           quantity={quantity}
           symbolCoins={symbolCoins}
           slTriggerPrice={slTriggerPrice}
           tpTriggerPrice={tpTriggerPrice}
           isTPSLChecked={isTPSLChecked}
           timeInForce={timeInForce}
-          priceDecimals={priceDecimal}
-          quantityDecimals={quantityDecimal}
           accountAvbAmount={accountAvbAmount}
-          amountDecimals={amountDecimal}
           sizeType={sizeType}
           marginAmount={marginAmount}
           orderLiqPrice={orderLiqPrice}
