@@ -136,7 +136,7 @@ function TooltipSelect({
             open={open}
           >
             {children && isValidElement(children) ? (
-              children
+              <Box onClick={handleTooltipOpen}>{children}</Box>
             ) : (
               <Box
                 className="flex min-w-2.5 cursor-pointer items-center gap-x-1"

@@ -1,12 +1,16 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { parallel } from 'radash';
 
 import { useCommon, usePerpSymbol, useUserData } from '@/stores';
 import { useChainCoinList } from '@/stores/useChainCoinList';
+import { useGlobalData } from '@/stores/useGlobalData';
+
+import { useTradePerpSymbol } from './usePerpSymbol';
 
 export const useInitialize = () => {
   const [initLoading, setInitLoading] = useState(false);
+  const { perpSymbolInfo } = useTradePerpSymbol();
 
   const initPublData = useCallback(async () => {
     return [
@@ -52,5 +56,13 @@ export const useInitialize = () => {
       usePerpSymbol.getState().updatePositionTierConfigs({ symbol }),
     ]);
   }, []);
+
+  useEffect(() => {
+    if (perpSymbolInfo) {
+      // symbol updated => update tick
+      useGlobalData.getState().curTickToggle(perpSymbolInfo.ticks.split(',').at(0)!);
+    }
+  }, [perpSymbolInfo]);
+
   return { initialize, initLoading, switchSymbolData };
 };

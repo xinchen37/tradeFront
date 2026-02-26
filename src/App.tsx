@@ -11,13 +11,9 @@ import { WagmiProvider } from 'wagmi';
 import { config } from '@/common';
 import { useInitialize } from '@/hooks/useInitialize';
 import { useMarketPubDataSync } from '@/hooks/useMarketPubDataSync';
-import AuthProvider from '@/providers/AuthProvider';
-// import { wsManager } from '@/lib/ws/webSocketManager';
+import { useWsUserDataSync } from '@/hooks/useWsUserDataSync';
 import { router } from '@/router.tsx';
 import { theme } from '@/theme/mui-theme';
-
-// wsManager.sendMessage({ type: 'contract_account', token: 'token' });
-// wsManager.sendMessage({ type: 'ping', content: 'Hello World' });
 
 const queryClient = new QueryClient();
 
@@ -32,6 +28,7 @@ export default function App() {
   const { initialize, switchSymbolData } = useInitialize();
 
   useMarketPubDataSync();
+  useWsUserDataSync();
 
   useEffect(() => {
     initialize();
@@ -48,9 +45,7 @@ export default function App() {
         <ThemeProvider theme={theme} defaultMode="dark">
           <StyledEngineProvider enableCssLayer>
             <GlobalStyles styles="@layer theme, base, mui, components, utilities;" />
-            <AuthProvider>
-              <RouterProvider router={router} />
-            </AuthProvider>
+            <RouterProvider router={router} />
             <Toaster />
           </StyledEngineProvider>
         </ThemeProvider>

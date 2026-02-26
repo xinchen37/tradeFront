@@ -33,17 +33,25 @@ export const topicPath = {
 
 export const topicBuilders: Record<
   TopicType,
-  (params: { symbol: string; period?: string }) => string
+  (params: { symbol: string; period?: string; tick?: string }) => string
 > = {
   kline: ({ symbol, period }) => `${topicPath.kline}/${symbol}/${period}`,
 
   tradeDeals: ({ symbol }) => `${topicPath.tradeDeals}/${symbol}`,
 
-  orderDepth: ({ symbol }) => `${topicPath.orderDepth}/${symbol}`,
+  orderDepth: ({ symbol, tick }) => `${topicPath.orderDepth}/${symbol}${tick ? '/' + tick : ''}`,
 
   ticker24h: ({ symbol }) => `${topicPath.data24HTicker}/${symbol}`,
 
   allTickers: () => `${topicPath.allTickers}`,
 
   markPrice: ({ symbol }) => `${topicPath.markPrice}/${symbol}`,
+};
+
+// ws 订阅事件
+export const socketEvent = {
+  contractNotify: 'contract_notify', // 通知
+  contractAccount: 'contract_account', // 账户
+  // contractPopup: 'contract_popup', // 弹窗
+  userMessage: 'user_message', // 用户消息
 };

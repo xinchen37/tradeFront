@@ -17,67 +17,79 @@ import type {
 } from '@/api/common/common-dto';
 import { COIN, USER_ACCOUNT_TYPE } from '@/common/config';
 import { MARGIN_TYPE } from '@/common/trade';
+import type { WsAccountAssets } from '@/lib/ws/web-socket-manager.dto';
 import type { MarginType } from '@/types/common';
 
 // import { usePerpSymbol } from '@/stores/usePerpSymbol'
 
 interface UserData {
   token: string | null;
+  setToken: (token: string | null) => void;
 
   /**
    * accountType: 1-资金账户, coin: 'USD1' 用户的资产列表
    */
 
   accountAssetList: BizAssetBalancesResponse[];
+  updateAccountAssetList: () => Promise<void>;
 
   /**
    *   用户主帐记 和 子帐集合列表
    */
   userList: CommonUserListResponse[];
+  updateUserList: () => Promise<void>;
 
   /**
    * 当前用户 1-资金账户, coin: 'USD1' 用户的资产
    */
   accountInfo: BizAssetBalancesResponse | null;
+  setAccountInfo: (accountInfo: BizAssetBalancesResponse | null) => void;
 
   /**
    * 当前用户名称
    */
   userName: string | null;
+  setUserName: (userName: string | null) => void;
   /**
    * 当前用户币种设置状态
    */
   userSymbolSettings: CommonSymbolSettingsResponse | null;
+  updateUserSymbolSettings: (params: CommonPerpSymbolSettingRequest) => Promise<void>;
+
+  /**
+   * 当前用户币种设置状态
+   */
+  modifyUserSymbolSettings: (params: CommonSettingModifyRequest) => Promise<void>;
 
   /**
    * 当前用户所有币种资产
    */
   subAccountBalanceList: BizOwnerAllBalancesResponse[];
+  updateSubAccountBalanceList: () => Promise<void>;
 
   /**
    * 当前用户币种资产
    */
   curAccountAsset: BizBalanceDetails | null;
+  setCurAccountAsset: (curAccountAsset: BizBalanceDetails | null) => void;
 
   /**
    * 当前用户杠杆
    */
   lever: number;
+  setLever: (lever: number) => void;
   /**
    * 当前用户保证金类型
    */
   marginType: MarginType;
-  setToken: (token: string | null) => void;
-  setUserName: (userName: string | null) => void;
-  setAccountInfo: (accountInfo: BizAssetBalancesResponse | null) => void;
-  setCurAccountAsset: (curAccountAsset: BizBalanceDetails | null) => void;
-  updateAccountAssetList: () => Promise<void>;
-  updateSubAccountBalanceList: () => Promise<void>;
-  updateUserList: () => Promise<void>;
-  updateUserSymbolSettings: (params: CommonPerpSymbolSettingRequest) => Promise<void>;
-  modifyUserSymbolSettings: (params: CommonSettingModifyRequest) => Promise<void>;
   setMarginType: (marginType: MarginType) => void;
-  setLever: (lever: number) => void;
+
+  /**
+   * ws 推送用户资产信息
+   */
+  wsCurAccountAsset: WsAccountAssets | null;
+  setWsCurAccountAsset: (wsAccountInfo: WsAccountAssets | null) => void;
+
   reset: () => void;
 }
 export const useUserData = create<UserData>()(
@@ -87,12 +99,14 @@ export const useUserData = create<UserData>()(
       userName: null,
       accountInfo: null,
       curAccountAsset: null,
+      wsCurAccountAsset: null,
       userSymbolSettings: null,
       marginType: MARGIN_TYPE.iso as MarginType,
       lever: 10,
       accountAssetList: [],
       userList: [],
       subAccountBalanceList: [],
+      setWsCurAccountAsset: (wsAccountInfo) => set({ wsCurAccountAsset: wsAccountInfo }),
       setUserName: (userName) => set({ userName }),
       setToken: (token) => set({ token }),
       setMarginType: (marginType) => set({ marginType }),

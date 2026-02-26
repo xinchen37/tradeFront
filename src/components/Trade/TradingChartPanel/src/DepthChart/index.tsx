@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Circle, Group, type KonvaNodeEvents, Layer, Path, Stage, Text } from 'react-konva';
-import { useParams } from 'react-router';
 
 import Box from '@mui/material/Box';
 
 import { throttle } from 'radash';
 
-import { type IDepthItem, useOrderBooks } from '@/hooks/useOrderBooks';
+import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
 import { marketDataService } from '@/lib/ws/market-data';
-import { usePerpSymbol } from '@/stores';
+import { type IDepthItem, useDepthData } from '@/stores/useDepthData';
+import { useGlobalData } from '@/stores/useGlobalData';
 import { theme } from '@/theme/mui-theme';
+import { Decimal, formatNumber } from '@/utils';
 
 import ChartFloatTip from './ChartFloatTip';
 import { ResizableContainer, type Size } from './ResizableContainer';
@@ -48,33 +49,30 @@ export default function DepthChart(props: DepthChartProps) {
     },
   } = { ...props };
 
-  const { symbol: symbolName } = useParams();
+  const { perpSymbolInfo } = useTradePerpSymbol();
 
-  const { symbolMap } = usePerpSymbol();
+  const { isPricedByUSD } = useGlobalData();
 
   const [curPrice, setCurPrice] = useState(0);
 
-  // const [depthData, setDepthData] = useState<{
-  //   bids: IDepthItem[];
-  //   asks: IDepthItem[];
-  // }>({ bids: [], asks: [] });
-
-  const { orderBooks: depthData } = useOrderBooks();
+  const { depthData } = useDepthData();
 
   const halfScaleSize = 4;
   const minVisibleCount = 10;
   const maxVisibleCount = Math.max(depthData.asks.length, depthData.bids.length);
 
   const { fractionDigits = 2, qtyFractionDigits = 4 } = useMemo(() => {
-    if (symbolName && symbolMap.has(symbolName)) {
+    if (perpSymbolInfo) {
       return {
-        fractionDigits: symbolMap.get(symbolName)?.priceDecimal,
-        qtyFractionDigits: symbolMap.get(symbolName)?.quantityDecimal,
+        fractionDigits: perpSymbolInfo.priceDecimal,
+        qtyFractionDigits: isPricedByUSD
+          ? perpSymbolInfo.priceDecimal
+          : perpSymbolInfo.quantityDecimal,
       };
     } else {
       return {};
     }
-  }, [symbolName, symbolMap]);
+  }, [perpSymbolInfo, isPricedByUSD]);
 
   const [wrapSize, setWrapSize] = useState<Size>({ width: 0, height: 0 });
 
@@ -90,21 +88,23 @@ export default function DepthChart(props: DepthChartProps) {
    * 图中可见数据
    */
   const visibleBids = useMemo(() => {
-    return depthData.bids.slice(0, visibleCount);
-  }, [depthData, visibleCount]);
+    return depthData.bids.filter((item) => item.price < curPrice).slice(0, visibleCount);
+  }, [depthData, visibleCount, curPrice]);
 
   const visibleAsks = useMemo(() => {
-    return depthData.asks.slice(-visibleCount);
-  }, [depthData, visibleCount]);
+    return depthData.asks.filter((item) => item.price > curPrice).slice(-visibleCount);
+  }, [depthData, visibleCount, curPrice]);
 
   /**
    * y轴 最大值
    */
   const maxY = useMemo(() => {
-    return (
-      Math.max(visibleBids.at(-1)?.totalQuantity ?? 0, visibleAsks.at(0)?.totalQuantity ?? 0) * 1.6
-    );
-  }, [visibleBids, visibleAsks]);
+    const max = isPricedByUSD
+      ? Decimal.max(visibleBids.at(-1)?.totalPrice ?? 0, visibleAsks.at(0)?.totalPrice ?? 0)
+      : Decimal.max(visibleBids.at(-1)?.totalQuantity ?? 0, visibleAsks.at(0)?.totalQuantity ?? 0);
+
+    return Decimal.mul(max, 1.5);
+  }, [visibleBids, visibleAsks, isPricedByUSD]);
 
   const xScaleHalfRange = useMemo(() => {
     let halfRange = 0;
@@ -132,11 +132,11 @@ export default function DepthChart(props: DepthChartProps) {
 
   const yScale = useMemo(() => {
     const size = 10;
-    const interval = maxY / size;
+    const interval = Decimal.div(maxY, size);
     const singleScaleHeight = chartHeight / size;
     return Array.from({ length: size })
       .map((_, i) => {
-        const curYScale = i * interval;
+        const curYScale = Decimal.mul(interval, i);
         const scaleHeight = singleScaleHeight * i;
         const y = Number((chartHeight - scaleHeight).toFixed(qtyFractionDigits));
         return {
@@ -144,7 +144,7 @@ export default function DepthChart(props: DepthChartProps) {
           curYScale,
         };
       })
-      .filter((i) => i.curYScale > 0);
+      .filter((i) => i.curYScale.gt(0));
   }, [maxY, chartHeight, qtyFractionDigits]);
 
   const calculatedData = useMemo(() => {
@@ -153,14 +153,31 @@ export default function DepthChart(props: DepthChartProps) {
 
       let path = '';
       const data = (!reverse ? list.toReversed() : list).map((p, i) => {
+        // const x = Number(
+        //   (((p.price - curPrice) / xScaleHalfRange) * chartHalfWidth + chartHalfWidth).toFixed(2),
+        // );
         const x = Number(
-          (((p.price - curPrice) / xScaleHalfRange) * chartHalfWidth + chartHalfWidth).toFixed(2),
+          Decimal.sub(p.price, curPrice)
+            .div(xScaleHalfRange)
+            .mul(chartHalfWidth)
+            .add(chartHalfWidth)
+            .toFixed(2),
         );
-        const y = Math.max(
-          Number((((maxY - p.totalQuantity) / maxY) * chartHeight).toFixed(2)),
-          marginY,
+        const y = Number(
+          Decimal.max(
+            maxY
+              .sub(isPricedByUSD ? p.totalPrice : p.totalQuantity)
+              .div(maxY)
+              .mul(chartHeight)
+              .toFixed(2),
+
+            marginY,
+          ).toFixed(2),
         );
-        const relativePrice = curPrice - (p.price - curPrice);
+        // const relativePrice = curPrice - (p.price - curPrice);
+        const relativePrice = Decimal.sub(curPrice, Decimal.sub(p.price, curPrice)).toFixed(
+          fractionDigits,
+        );
 
         if (i === 0) {
           path += `M${x} ${chartHeight} V${y} `;
@@ -189,6 +206,8 @@ export default function DepthChart(props: DepthChartProps) {
     marginY,
     maxY,
     xScaleHalfRange,
+    isPricedByUSD,
+    fractionDigits,
   ]);
 
   const mousePath = useMemo(() => {
@@ -251,51 +270,17 @@ export default function DepthChart(props: DepthChartProps) {
   }, [maxVisibleCount]);
 
   const calcRange = useCallback(
-    (p: number) => {
-      const result = (p - curPrice) / curPrice;
-      return result > 0 ? '+' + result.toPercent(2) : result.toPercent(2);
+    (p: Decimal.Value) => {
+      const result = Decimal.sub(p, curPrice).div(curPrice);
+      return result.gt(0)
+        ? '+' + Number(result.toFixed(4)).toPercent(2)
+        : Number(result.toFixed(4)).toPercent(2);
     },
     [curPrice],
   );
 
   useEffect(() => {
-    const subs = [
-      marketDataService.latestTradeDeal$.subscribe(() => setCurPrice(95000 /** data.price */)),
-      // marketDataService.orderDepth$
-      //   .pipe(
-      //     map((data) => ({
-      //       bids: data.bids.sort((a, b) => b.price - a.price),
-      //       asks: data.asks.sort((a, b) => a.price - b.price),
-      //     })),
-      //   )
-      //   .subscribe((data) => {
-      //     setDepthData({
-      //       bids: data.bids.reduce<IDepthItem[]>((pre, cur) => {
-      //         pre.push({
-      //           quantity: cur.quantity,
-      //           price: cur.price,
-      //           totalQuantity: pre.at(-1)?.totalQuantity
-      //             ? pre.at(-1)!.totalQuantity + cur.quantity
-      //             : cur.quantity,
-      //         });
-      //         return pre;
-      //       }, []),
-      //       asks: data.asks
-      //         .reduce<IDepthItem[]>((pre, cur) => {
-      //           pre.push({
-      //             quantity: cur.quantity,
-      //             price: cur.price,
-      //             totalQuantity: pre.at(-1)?.totalQuantity
-      //               ? pre.at(-1)!.totalQuantity + cur.quantity
-      //               : cur.quantity,
-      //           });
-      //           return pre;
-      //         }, [])
-      //         .toReversed(),
-      //     });
-      //     setVisibleCount((v) => (v ? v : Math.max(data.asks.length, data.bids.length)));
-      //   }),
-    ];
+    const subs = [marketDataService.latestTradeDeal$.subscribe((data) => setCurPrice(data.price))];
     return () => subs.forEach((sub) => sub.unsubscribe());
   }, []);
 
@@ -429,7 +414,7 @@ export default function DepthChart(props: DepthChartProps) {
                   strokeWidth={1}
                 />
                 <Text
-                  text={v.curYScale.toFixed(qtyFractionDigits)}
+                  text={formatNumber(v.curYScale, { decimals: qtyFractionDigits })}
                   fill={theme.palette.text.secondary}
                   fontSize={12}
                   x={chartWidth + 4 + 2}
@@ -451,8 +436,8 @@ export default function DepthChart(props: DepthChartProps) {
                 : `-translate-x-[calc(100%+10px)]`
             }
             range={calcRange(mousePath.left.price)}
-            price={mousePath.left.price.toFixed(fractionDigits)}
-            amount={mousePath.left.totalQuantity.toFixed(qtyFractionDigits)}
+            price={formatNumber(mousePath.left.price, { decimals: fractionDigits })}
+            amount={formatNumber(mousePath.left.totalQuantity, { decimals: qtyFractionDigits })}
           />
         )}
         {mousePath?.right && (
@@ -464,8 +449,8 @@ export default function DepthChart(props: DepthChartProps) {
                 : `-translate-x-[calc(100%+10px)]`
             }
             range={calcRange(mousePath.right.price)}
-            price={mousePath.right.price.toFixed(fractionDigits)}
-            amount={mousePath.right.totalQuantity.toFixed(qtyFractionDigits)}
+            price={formatNumber(mousePath.right.price, { decimals: fractionDigits })}
+            amount={formatNumber(mousePath.right.totalQuantity, { decimals: qtyFractionDigits })}
           />
         )}
       </Box>

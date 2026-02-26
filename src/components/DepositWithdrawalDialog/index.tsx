@@ -160,7 +160,10 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
   const { getTokenBalance } = useBalance();
   const [curTabIndex, setCurTabIndex] = useState(TabList['Deposit']);
   const [curCoin, setCurCoin] = useState({} as chainCoinListInfo);
-  const [curChain, setChain] = useState({} as CommonChainCoinResponse);
+  const [curChain, setChain] = useState(() => {
+    if (type === 'Deposit') return depositFirstChain;
+    return withdrawFirstChain;
+  });
   const [chainId, setChainId] = useState(() => {
     if (type === 'Deposit') return depositFirstChain.chainId;
     return withdrawFirstChain.chainId;
@@ -236,7 +239,7 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
     [curTabIndex, balance, withdrawLimitInfo, perpBalance],
   );
 
-  // 获取余额
+  // 获取链上余额
   const updateBalance = useCallback(
     async ({ chainId }: { chainId: number }) => {
       setBalanceLoading(true);
@@ -288,6 +291,10 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
         };
         await handlerWithdraw(params);
       }
+      setValue('amount', '');
+      updateBalance({ chainId });
+      updatePerpBalance();
+      openToast('Success', 'success');
     } catch (error) {
       const err = error as ServerError;
       const msg = err?.message || err.msg;
@@ -296,6 +303,9 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
       setBtnLoading(false);
     }
   }, [
+    updateBalance,
+    updatePerpBalance,
+    setValue,
     accountAddress,
     amount,
     chainId,
@@ -391,7 +401,7 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
 
           <Box className="flex gap-x-1">
             <Typography variant="body3" className="font-medium" color="textSecondary">
-              Wallet Balance:
+              {curTabIndex === 0 ? 'Wallet Balance:' : 'Perp Balance:'}
             </Typography>
 
             {balanceLoading ? (

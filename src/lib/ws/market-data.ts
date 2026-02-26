@@ -32,21 +32,38 @@ class MarketDataService {
   private allTickersSub$ = new Subject<AllTickersData[]>();
   private markPriceSub$ = new Subject<MarkPriceData>();
 
-  // 暴露 Observable 进行订阅
+  // 暴露 Observable 进行订阅 //
+  /**
+   * @description 订单簿深度数据
+   */
   public orderDepth$ = this.orderDepthSub$.asObservable();
+  /**
+   * @description K线实时数据
+   */
   public kline$ = this.klineSub$.asObservable();
+  /**
+   * @description 24小时行情数据
+   */
   public ticker24h$ = this.ticker24hSub$.asObservable();
+  /**
+   * @description 最新成交数据
+   */
   public tradeDeal$ = this.tradeDealSub$.asObservable();
 
+  /**
+   * @description 行情摘要汇总数据
+   */
   public allTickers$ = this.allTickersSub$
     .asObservable()
     .pipe(map((data) => new Map(data.map((item) => [item.symbol, item]))));
   public markPrice$ = this.markPriceSub$.asObservable();
-  // 通过管道取第一个
+  /**
+   * @description 最新成交数据中第一条
+   */
   public latestTradeDeal$ = this.tradeDealSub$.asObservable().pipe(map((data) => data[0]));
 
   private mqttClient: MqttClient;
-  private latestTopics: string[] = [];
+  private latestTopics: Partial<Record<TopicType, string>> = {};
 
   constructor() {
     this.mqttClient = mqtt.connect(MarketDataService.brokerUrl, {
@@ -86,7 +103,6 @@ class MarketDataService {
             this.klineSub$.next(data);
             break;
           case topicUrls.tradeDeals:
-            // console.log('data:', data);
             this.tradeDealSub$.next(data);
             break;
           case topicUrls.markPrice:
@@ -104,35 +120,39 @@ class MarketDataService {
     symbol,
     period,
     topics,
+    tick,
   }: {
     symbol: string;
     period?: string;
+    tick?: string;
     topics: TopicType[];
   }) {
-    const mqttTopics = topics.map((type) => {
+    // 取消之前的订阅
+    this.unsubscribe(topics);
+
+    topics.forEach((type) => {
       const builder = topicBuilders[type];
       if (!builder) {
         throw new Error(`未知 topic 类型: ${type}`);
       }
-
-      return builder({ symbol, period });
+      this.latestTopics[type] = builder({ symbol, period, tick });
     });
-    this.unsubscribe();
-    this.latestTopics = mqttTopics;
-    this.mqttClient.subscribe(mqttTopics, (message) => {
+
+    this.mqttClient.subscribe(Object.values(this.latestTopics), (message) => {
       console.log('connect mqtt message:', message);
     });
   }
 
-  public unsubscribe() {
-    if (this.latestTopics.length) {
-      this.mqttClient.unsubscribe(this.latestTopics);
-      this.latestTopics = [];
+  public unsubscribe(topics: TopicType[]) {
+    // 查询上一次订阅 topic内容
+    const unsubscribeTopics = topics.map((topic) => this.latestTopics[topic]).filter((i) => !!i);
+    if (unsubscribeTopics.length) {
+      this.mqttClient.unsubscribe(unsubscribeTopics as string[]);
     }
   }
 
   public disconnect(): void {
-    this.unsubscribe();
+    this.unsubscribe(Object.keys(this.latestTopics) as TopicType[]);
   }
 }
 

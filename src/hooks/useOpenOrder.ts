@@ -11,7 +11,7 @@ import {
   calcIsolatedLiquidationPrice,
   getMarginBySize,
 } from '@/common/trade';
-import { usePositionsLiqPrice } from '@/hooks/usePositionsLiqPrice';
+import { useOpenOrderLiqPrice } from '@/hooks/useOpenOrderLiqPrice';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import { useUserData } from '@/stores/useUserData';
 import type { TpslTriggerType } from '@/types/common';
@@ -50,7 +50,7 @@ export const useOpenOrder = () => {
   const { symbol, amountDecimal, priceDecimal, quantityDecimal, perpSymbolInfo, holdMarginRate } =
     useTradePerpSymbol();
 
-  const { getCrossMarginEquityExclPosition } = usePositionsLiqPrice();
+  const { getCrossMarginEquityExclPosition } = useOpenOrderLiqPrice();
 
   /**
    * marginType: Position type (Cross/Isolated)
@@ -227,9 +227,9 @@ export const useOpenOrder = () => {
   }, [userSymbolSettings, perpSymbolInfo, isLogin]);
 
   const handleOpenOrder = useCallback(
-    async ({ isLong }: { isLong: boolean }) => {
+    async ({ isLong, quantity = getQuantity() }: { isLong: boolean; quantity?: string }) => {
       const limitPrice = isMarket ? undefined : price;
-      const quantity = getQuantity();
+      // const quantity = getQuantity();
       const checkParams = {
         symbol,
         isMarket,

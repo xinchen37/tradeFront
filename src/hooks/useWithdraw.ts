@@ -113,7 +113,7 @@ export const useWithdraw = () => {
         originMsg,
         assetAddr: coinInfo.contractAddr,
         chainId: `${chainId}`,
-        extra: '',
+        // extra: undefined,
       });
 
       const rList = [] as Array<string>;

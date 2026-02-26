@@ -51,7 +51,7 @@ export default function MarketTables({ ths, data, onRequestSort }: MarketTablesP
 
   useEffect(() => {
     onRequestSort?.(order, orderBy);
-  }, [order, orderBy]);
+  }, [order, orderBy, onRequestSort]);
 
   return (
     <TableContainer>

@@ -163,6 +163,31 @@ export const theme = createTheme({
         },
       },
     },
+    MuiMenu: {
+      styleOverrides: {
+        list: {
+          backgroundColor: palette.layer.dark,
+          padding: 0,
+          borderRadius: 8,
+          overflow: 'hidden',
+        },
+      },
+    },
+    MuiMenuItem: {
+      styleOverrides: {
+        root: {
+          fontSize: 12,
+          fontWeight: 500,
+          lineHeight: 1.28,
+          color: palette.text.secondary,
+          padding: '8px 16px',
+          '&.Mui-selected,&.Mui-selected:hover': {
+            backgroundColor: `var(--mui-palette-action-hover)`,
+            color: palette.text.primary,
+          },
+        },
+      },
+    },
     MuiDivider: {
       styleOverrides: {
         root: {
