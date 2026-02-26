@@ -5,6 +5,7 @@ import { styled } from '@mui/material/styles';
 const StyledPaper = styled(Paper)({
   backgroundImage: 'none',
   overflow: 'hidden',
+  boxShadow: 'none',
 });
 
 const StyleThCell = styled(TableCell)((t) => ({
