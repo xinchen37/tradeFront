@@ -10,10 +10,12 @@ import TableRow from '@mui/material/TableRow';
 // BizChainHistoryResponse,
 import type { chainHistoryRecords } from '@/api/biz/biz-dto';
 import { bizChainHistory } from '@/api/biz/index';
-// import Typography from '@mui/material/Typography';
-
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
+// import { useAccount } from '@/hooks/useAccount';
 import { formatNumber } from '@/utils';
+
+// import Typography from '@mui/material/Typography';
+// const { isLogin } = useAccount();
 
 // Decimal,
 export default function DepositWithdrawTable() {

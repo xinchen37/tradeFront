@@ -67,6 +67,7 @@ export default function TransferDialog({ ...props }: Props) {
     setValue,
     clearErrors,
     trigger,
+    reset,
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
@@ -160,6 +161,7 @@ export default function TransferDialog({ ...props }: Props) {
       onClose={() => {
         props.onClose?.(); // 调用父组件的 onClose
         setIsSwapped(false); // 重置 isSwapped
+        reset({ amount: '' });
       }}
     >
       <Box
@@ -226,13 +228,15 @@ export default function TransferDialog({ ...props }: Props) {
             ))}
           </Box>
         </Popover>
-        <Typography className="item-center mt-4 flex gap-x-1 text-[14px] text-[#999999]">
-          Available:{' '}
-          <Typography className="text-[#fff]">
+        <Box className="mt-4 flex items-center gap-x-1">
+          <Typography className="item-center flex text-[14px] text-[#999999]">
+            Available:{' '}
+          </Typography>
+          <Typography className="text-[14px] text-[#ffffff]">
             {' '}
             {formatNumber(availableAmount, { decimals: 0 })} USD1
           </Typography>
-        </Typography>
+        </Box>
 
         <Box className="flex flex-col gap-y-2">
           <Controller
