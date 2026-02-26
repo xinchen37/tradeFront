@@ -276,7 +276,7 @@ function OrderBookLayout({
       <>
         <Box className="flex flex-col gap-y-2 p-4">
           <OrderBookHeader />
-          <Box className="h-58">
+          <Box className="flex h-58 items-end">
             <OrderBookList
               orderBookGridType={OrderBookGrid.long}
               records={depthData.bids
