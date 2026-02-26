@@ -13,8 +13,14 @@ import { orderPositionTpSl } from '@/api/order';
 import type { PosPositionResponse } from '@/api/position/position-dto';
 // import IconEditPencil from '@/assets/icons/icon-edit-pencil.svg?react';
 import IconPlus from '@/assets/icons/icon-plus.svg?react';
-import { MARGIN_TYPE } from '@/common/trade';
-import { TpSlTriggerGainMenus, TpSlTriggerMenus } from '@/common/trade';
+import type { TpSlType } from '@/common/trade';
+import {
+  MARGIN_TYPE,
+  TpSlTriggerGainMenus,
+  TpSlTriggerMenus,
+  percentToTpSlPrice,
+  tpSlPriceToPercent,
+} from '@/common/trade';
 // import { orderCancelAll } from '@/api/order';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 // import LeverageSlider from '@/components/LeverageSlider';
@@ -22,6 +28,7 @@ import TradeInput from '@/components/Trade/TradeInput';
 import { useToast } from '@/hooks/useToast';
 import type { TpslTriggerType } from '@/types/common';
 import {
+  Decimal,
   // Decimal,
   formatNumber,
 } from '@/utils/number';
@@ -66,7 +73,7 @@ export function PositionTpSlDialog({
   const {
     control,
     // trigger,
-    // setValue,
+    setValue,
     getValues,
     // clearErrors,
     // reset,
@@ -145,6 +152,87 @@ export function PositionTpSlDialog({
   //   },
   //   [quantityDecimal, setValue, position],
   // );
+
+  /**
+   *  止盈止损平仓价格计算盈亏率/盈亏金额
+   */
+
+  const calcPositionPnlByTpSlPrice = useCallback(
+    ({ price, type, gainType }: { price: string; type: TpSlType; gainType: number }) => {
+      const { entryPrice, leverage, side } = position;
+
+      if (!price || Decimal(price).lte(0)) {
+        if (type === 'tp') setTpGain('');
+        if (type === 'sl') setSlGain('');
+        return;
+      }
+
+      // 止盈平仓价格算盈亏率
+      const pct = tpSlPriceToPercent({
+        entryPrice,
+        side,
+        leverage,
+        price,
+        type,
+      });
+
+      const amt = Decimal.div(pct, 100)
+        .mul(entryPrice)
+        .div(leverage)
+        .toFixed(amountDecimal, type === 'tp' ? Decimal.ROUND_UP : Decimal.ROUND_DOWN);
+
+      if (type === 'tp') {
+        if (gainType === 1) {
+          setTpGain(amt);
+        } else {
+          setTpGain(pct);
+        }
+      }
+
+      if (type === 'sl') {
+        if (gainType === 1) {
+          setSlGain(amt);
+        } else {
+          setSlGain(pct);
+        }
+      }
+    },
+    [amountDecimal, position],
+  );
+
+  /**
+   * 盈亏计算止盈止损价格
+   */
+
+  const calcTpSlPriceByPositionPnl = useCallback(
+    ({ pnl, type, gainType }: { pnl: string; type: TpSlType; gainType: number }) => {
+      if (!pnl || Decimal(pnl).lte(0)) {
+        if (type === 'tp') setValue('tpTriggerPrice', '');
+        if (type === 'sl') setValue('slTriggerPrice', '');
+        return;
+      }
+      const { entryPrice, leverage, side } = position;
+      let percent = pnl;
+      if (gainType === 1) {
+        percent = Decimal.div(pnl, Decimal.div(entryPrice, leverage)).mul(100).toFixed(2);
+      }
+
+      const _percent = Number(percent);
+      const closePrice = percentToTpSlPrice({
+        entryPrice,
+        side,
+        leverage,
+        percent: _percent,
+        type,
+        priceDecimal,
+      });
+
+      if (type === 'tp') setValue('tpTriggerPrice', closePrice);
+      if (type === 'sl') setValue('slTriggerPrice', closePrice);
+    },
+
+    [position, priceDecimal, setValue],
+  );
 
   /**
    * Submit Close Position
@@ -261,6 +349,11 @@ export function PositionTpSlDialog({
                       value={field.value}
                       onChange={(v) => {
                         field.onChange(Number(v));
+                        calcPositionPnlByTpSlPrice({
+                          price: v,
+                          type: 'tp',
+                          gainType: tpslTriggerType,
+                        });
                       }}
                       label="TP Trigger Price"
                       numberOpts={{
@@ -271,6 +364,11 @@ export function PositionTpSlDialog({
                         menus: TpSlTriggerMenus,
                         onChange: (v) => {
                           setTpslTriggerType?.(v as TpslTriggerType);
+                          calcPositionPnlByTpSlPrice({
+                            price: getValues('tpTriggerPrice'),
+                            type: 'tp',
+                            gainType: v as TpslTriggerType,
+                          });
                         },
                       }}
                     />
@@ -278,11 +376,16 @@ export function PositionTpSlDialog({
                 />
               </Box>
 
-              <Box className={`} w-[36%] flex-none`}>
+              <Box className={`w-[36%] flex-none`}>
                 <TradeInput
                   value={tpGain}
                   onChange={(v) => {
                     setTpGain(v);
+                    calcTpSlPriceByPositionPnl({
+                      pnl: v,
+                      type: 'tp',
+                      gainType: gainType,
+                    });
                   }}
                   numberOpts={{
                     decimals: gainDecimal,
@@ -292,6 +395,11 @@ export function PositionTpSlDialog({
                     menus: TpSlTriggerGainMenus,
                     onChange: (v) => {
                       setGainType?.(v as number);
+                      calcTpSlPriceByPositionPnl({
+                        pnl: tpGain,
+                        type: 'tp',
+                        gainType: v as number,
+                      });
                     },
                   }}
                   label="Gain"
@@ -312,6 +420,11 @@ export function PositionTpSlDialog({
                       value={field.value}
                       onChange={(v) => {
                         field.onChange(v);
+                        calcPositionPnlByTpSlPrice({
+                          price: v,
+                          type: 'sl',
+                          gainType: tpslTriggerType,
+                        });
                       }}
                       numberOpts={{
                         decimals: priceDecimal,
@@ -321,6 +434,11 @@ export function PositionTpSlDialog({
                         menus: TpSlTriggerMenus,
                         onChange: (v) => {
                           setTpslTriggerType?.(v as TpslTriggerType);
+                          calcPositionPnlByTpSlPrice({
+                            price: getValues('slTriggerPrice'),
+                            type: 'sl',
+                            gainType: v as TpslTriggerType,
+                          });
                         },
                       }}
                       label="SL Trigger Price"
@@ -333,6 +451,11 @@ export function PositionTpSlDialog({
                   value={slGain}
                   onChange={(v) => {
                     setSlGain(v);
+                    calcTpSlPriceByPositionPnl({
+                      pnl: v,
+                      type: 'sl',
+                      gainType: gainType,
+                    });
                   }}
                   numberOpts={{
                     decimals: gainDecimal,
@@ -342,6 +465,11 @@ export function PositionTpSlDialog({
                     menus: TpSlTriggerGainMenus,
                     onChange: (v) => {
                       setGainType?.(v as TpslTriggerType);
+                      calcTpSlPriceByPositionPnl({
+                        pnl: slGain,
+                        type: 'sl',
+                        gainType: v as number,
+                      });
                     },
                   }}
                   label="Gain"

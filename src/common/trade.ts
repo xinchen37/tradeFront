@@ -138,7 +138,7 @@ export const getSizeByMargin = ({
  */
 
 type PercentToTpSlPriceParams = {
-  entryPrice: number;
+  entryPrice: string;
   leverage: number;
   side: SideType;
   type: TpSlType;
@@ -169,11 +169,11 @@ export function percentToTpSlPrice({
  */
 
 type TpSlPriceToPercentParams = {
-  entryPrice: number;
+  entryPrice: string;
   leverage: number;
   side: SideType;
   type: TpSlType;
-  price: number;
+  price: string;
 };
 export function tpSlPriceToPercent({
   entryPrice,
@@ -184,9 +184,9 @@ export function tpSlPriceToPercent({
 }: TpSlPriceToPercentParams): string {
   const isUp =
     (side === SIDE_TYPE.long && type === 'tp') || (side === SIDE_TYPE.short && type === 'sl');
-  const priceDiff = isUp ? price - entryPrice : entryPrice - price;
+  const priceDiff = isUp ? Decimal.sub(price, entryPrice) : Decimal.sub(entryPrice, price);
   const round = isUp ? Decimal.ROUND_UP : Decimal.ROUND_DOWN;
-  const percent = Decimal.div(priceDiff, entryPrice).mul(leverage).mul(100).toFixed(2, round); // (priceDiff / entryPrice) * leverage * 100;
+  const percent = Decimal.div(priceDiff, entryPrice).mul(leverage).toFixed(2, round); // (priceDiff / entryPrice) * leverage * 100;
   return percent;
 }
 

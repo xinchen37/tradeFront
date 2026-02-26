@@ -369,7 +369,7 @@ export default function LimitMarket({
         };
       });
       try {
-        await handleOpenOrder({ isLong: true });
+        await handleOpenOrder({ isLong: side === 'long' });
       } catch (error) {
         const err = error as ServerError;
         const msg = err?.message || err.msg;
