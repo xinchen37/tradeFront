@@ -1,4 +1,12 @@
-import { type MouseEventHandler, useCallback, useMemo, useState } from 'react';
+import {
+  type MouseEventHandler,
+  type PropsWithChildren,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 
 import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
@@ -42,7 +50,7 @@ function ToggleDisplayTypeMenu<T>({
       <IconButton className="ml-2" onClick={handleOpen}>
         <IconStreamLineSetting />
       </IconButton>
-      <Menu open={open} onClose={handleClose}>
+      <Menu open={open} onClose={handleClose} anchorEl={anchorEl}>
         {Object.entries(menus).map(([k, v]) => (
           <MenuItem
             key={k}
@@ -191,6 +199,50 @@ function PopularPerp() {
   );
 }
 
+function SliderWrap({ children }: PropsWithChildren) {
+  const [duration, setDuration] = useState(0);
+  const sliderRawWidth = useRef(0);
+  const sliderRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const wrapWidth = sliderRef.current?.parentElement?.clientWidth ?? 0;
+      const sliderWidth = sliderRawWidth.current || (sliderRef.current?.clientWidth ?? 0);
+      sliderRawWidth.current = sliderWidth;
+      if (sliderWidth > wrapWidth) {
+        setDuration(Math.floor(sliderWidth / 80));
+      } else {
+        setDuration(0);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    handleResize();
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  return (
+    <Box className="h-full flex-1 overflow-hidden">
+      <Box
+        ref={sliderRef}
+        className={`inline-flex items-center`}
+        sx={{
+          animation: `slide ${duration}s linear infinite`,
+          '@keyframes slide': {
+            from: { transform: 'translateX(0%)' },
+            to: { transform: 'translateX(-50%)' },
+          },
+          '& > *': {
+            marginRight: '32px',
+          },
+        }}
+      >
+        {children}
+        {duration ? children : null}
+      </Box>
+    </Box>
+  );
+}
+
 export default function Header() {
   const DisplayTypeMap = {
     'Hold Positions': 0,
@@ -209,11 +261,12 @@ export default function Header() {
         menus={DisplayTypeMap}
         onChange={displayTypeToggle}
       />
-      <Box className="flex h-full flex-1 items-center gap-x-8 overflow-hidden">
+
+      <SliderWrap>
         {displayType === DisplayTypeMap['Hold Positions'] ? <HoldPositions /> : null}
         {displayType === DisplayTypeMap['Favorites'] ? <Favorites /> : null}
         {displayType === DisplayTypeMap['Popular Perp'] ? <PopularPerp /> : null}
-      </Box>
+      </SliderWrap>
       <Box className="flex h-full items-center gap-x-2 px-4">
         <Box component={'span'} className="text-text-secondary cursor-pointer">
           Help&Support
