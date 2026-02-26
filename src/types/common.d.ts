@@ -1,3 +1,4 @@
+import { CommonPerpSymbolResponse } from '@/api/common/common-dto';
 import { MARGIN_TYPE, SIDE_TYPE } from '@/common/trade';
 
 export interface InputNumberFormat {
@@ -30,21 +31,20 @@ export interface OpenOrderProps {
   isLogin: boolean;
   price: string;
   size: string;
+  perpSymbolInfo?: CommonPerpSymbolResponse; // 当前交易对信息
   tpslTriggerType?: TpslTriggerType;
   timeInForce?: TimeInForceType;
   tpTriggerPrice?: string;
   slTriggerPrice?: string;
-  priceDecimals: number; // Price decimals
-  quantityDecimals: number; // Quantity decimals
-  amountDecimals: number; // Amount decimals
-  accountAvbAmount?: string | null; // Available balance
+  accountAvbAmount?: string | null; // 可用余额
   quantity: string; // Quantity
-  isTPSLChecked: boolean; // Is TP/SL checked
-  marginAmount: string; // Margin amount
+  isTPSLChecked: boolean; // 是否勾选止盈止损
+  marginAmount: string; // 保证金
   symbolCoins: TooltipSelectMenu[];
-  sizeType: string;
+  sizeType: string; // 金额/数量
   lever: number;
   tradeFeeRate: string;
+  markPrice: string;
   orderLiqPrice: {
     longLiqPrice: string | null;
     shortLiqPrice: string | null;

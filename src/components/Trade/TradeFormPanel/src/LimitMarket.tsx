@@ -26,7 +26,7 @@ import { useTradeData } from '@/hooks/useTradeData';
 import { marketDataService } from '@/lib/ws/market-data';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { OpenOrderProps, TimeInForceType, TpslTriggerType } from '@/types/common';
-import { Decimal } from '@/utils/number';
+import { Decimal, formatNumber } from '@/utils/number';
 
 // import { useMarketPubData } from '@/stores/useMarketPubData'
 
@@ -64,14 +64,13 @@ export default function LimitMarket({
   tpslTriggerType,
   isTPSLChecked,
   sizeType,
-  quantityDecimals,
-  amountDecimals,
-  priceDecimals,
   accountAvbAmount,
   marginAmount,
   quantity,
   lever,
   orderLiqPrice,
+  perpSymbolInfo,
+  markPrice,
   setSizeType,
   setTimeInForce,
   setSlTriggerPrice,
@@ -113,6 +112,18 @@ export default function LimitMarket({
     control,
     name: ['tpTriggerPrice', 'slTriggerPrice'],
   });
+
+  const quantityDecimals = useMemo(() => {
+    return perpSymbolInfo?.quantityDecimal || 2;
+  }, [perpSymbolInfo]);
+
+  const amountDecimals = useMemo(() => {
+    return perpSymbolInfo?.amountDecimal || 2;
+  }, [perpSymbolInfo]);
+
+  const priceDecimals = useMemo(() => {
+    return perpSymbolInfo?.priceDecimal || 4;
+  }, [perpSymbolInfo]);
 
   // TP/SL 触发价格和size
   const tpSlInputTooltip = useMemo(() => {
@@ -317,16 +328,56 @@ export default function LimitMarket({
   );
 
   // Validate Price
-  const validatePrice = useCallback((v: string) => {
-    if (!v) return 'Price is required.';
-    return true;
-  }, []);
+  const validatePrice = useCallback(
+    (v: string) => {
+      if (type === 'market') return true;
+
+      if (!v) return 'Price is required.';
+
+      if (!perpSymbolInfo) return true;
+
+      const { maxPrice, minPrice, priceLimitRate } = perpSymbolInfo;
+
+      if (Decimal(v).gt(maxPrice)) return `The maximum order price is ${formatNumber(maxPrice)}`;
+
+      if (Decimal(v).lt(minPrice)) return `The minimum order price is ${formatNumber(minPrice)}`;
+
+      // priceLimitRate 下单价格限制率(高于或低于这个rate就不能下单)
+      const priceLimit = Decimal(markPrice).mul(priceLimitRate);
+      const highPrice = Decimal(markPrice).add(priceLimit).toFixed();
+      const lowPrice = Decimal(markPrice).sub(priceLimit).toFixed();
+      if (Decimal(v).gt(highPrice) || Decimal(v).lt(lowPrice))
+        return `The order price fluctuation cannot exceed ${Number(priceLimitRate) * 100}% of the current mark price.`;
+
+      return true;
+    },
+    [type, perpSymbolInfo, markPrice],
+  );
 
   // Validate Size
-  const validateSize = useCallback((v: string) => {
-    if (!v) return 'Size is required.';
-    return true;
-  }, []);
+  const validateSize = useCallback(
+    (v: string) => {
+      if (!v) return 'Size is required.';
+      if (!perpSymbolInfo) return true;
+
+      const { quantityMin, quantityMax, amountMax, amountMin } = perpSymbolInfo;
+
+      if (sizeType === SYMBOL_COINS.coin1) {
+        if (Decimal(v).lt(quantityMin))
+          return `The minimum order quantity is ${formatNumber(quantityMin)}`;
+        if (Decimal(v).gt(quantityMax))
+          return `The maximum order quantity is ${formatNumber(quantityMax)}`;
+      } else {
+        if (Decimal(v).lt(amountMin))
+          return `The minimum order amount is ${formatNumber(amountMin)}`;
+        if (Decimal(v).gt(amountMax))
+          return `The maximum order amount is ${formatNumber(amountMax)}`;
+      }
+
+      return true;
+    },
+    [perpSymbolInfo, sizeType],
+  );
 
   // Validate Take Profit Trigger Price
   const validateTpTriggerPrice = useCallback(() => {
