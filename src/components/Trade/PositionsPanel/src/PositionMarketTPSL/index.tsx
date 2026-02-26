@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 
-import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
+// import { Checkbox, FormControlLabel, FormGroup } from '@mui/material';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 // import IconButton from '@mui/material/IconButton';
@@ -17,11 +17,14 @@ import { MARGIN_TYPE } from '@/common/trade';
 import { TpSlTriggerGainMenus, TpSlTriggerMenus } from '@/common/trade';
 // import { orderCancelAll } from '@/api/order';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
-import LeverageSlider from '@/components/LeverageSlider';
+// import LeverageSlider from '@/components/LeverageSlider';
 import TradeInput from '@/components/Trade/TradeInput';
 import { useToast } from '@/hooks/useToast';
 import type { TpslTriggerType } from '@/types/common';
-import { Decimal, formatNumber } from '@/utils/number';
+import {
+  // Decimal,
+  formatNumber,
+} from '@/utils/number';
 import { signExpire } from '@/utils/serverTime';
 
 // import { useTradeOrder } from '@/stores/useTradeOrder';
@@ -50,7 +53,7 @@ type FormValues = {
 
 export function PositionTpSlDialog({
   onCancel,
-  quantityDecimal = 3,
+  // quantityDecimal = 3,
   priceDecimal = 4,
   amountDecimal = 2,
   position,
@@ -58,16 +61,16 @@ export function PositionTpSlDialog({
   onFinish,
   ...props
 }: Props) {
-  const [sizePct, setSizePct] = useState(100);
+  // const [sizePct, setSizePct] = useState(100);
 
   const {
     control,
-    trigger,
-    setValue,
+    // trigger,
+    // setValue,
     getValues,
-    clearErrors,
+    // clearErrors,
     // reset,
-    formState: { errors },
+    // formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
       tpTriggerPrice: '',
@@ -80,7 +83,7 @@ export function PositionTpSlDialog({
 
   const [tpslTriggerType, setTpslTriggerType] = useState(1);
 
-  const [checked, setChecked] = useState(false);
+  // const [checked, setChecked] = useState(false);
 
   const { openToast } = useToast();
 
@@ -88,18 +91,18 @@ export function PositionTpSlDialog({
   const [slGain, setSlGain] = useState('');
   const [gainType, setGainType] = useState(1);
 
-  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setChecked(event.target.checked);
-  };
+  // const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  //   setChecked(event.target.checked);
+  // };
 
   const gainDecimal = useMemo(() => {
     return gainType === 1 ? amountDecimal : 2;
   }, [amountDecimal, gainType]);
   // 验证size
-  const validateSize = useCallback((v: string) => {
-    if (!v) return 'Size is required.';
-    return true;
-  }, []);
+  // const validateSize = useCallback((v: string) => {
+  //   if (!v) return 'Size is required.';
+  //   return true;
+  // }, []);
 
   const [loading, setLoading] = useState(false);
 
@@ -107,47 +110,47 @@ export function PositionTpSlDialog({
    *  输入当前的size 计算总size 的占比
    */
 
-  const handleInputSize = useCallback(
-    (v: string) => {
-      const size = position.aviQty;
-      if (!v || Decimal(v).lte(0)) return 0;
-      if (!size || Decimal(size).lte(0)) return 100;
+  // const handleInputSize = useCallback(
+  //   (v: string) => {
+  //     const size = position.aviQty;
+  //     if (!v || Decimal(v).lte(0)) return 0;
+  //     if (!size || Decimal(size).lte(0)) return 100;
 
-      if (Decimal(v).gte(size)) {
-        setSizePct(100);
-      } else {
-        const pct = Decimal(v).div(size).mul(100).toNumber();
-        setSizePct(pct);
-      }
-    },
-    [position],
-  );
+  //     if (Decimal(v).gte(size)) {
+  //       setSizePct(100);
+  //     } else {
+  //       const pct = Decimal(v).div(size).mul(100).toNumber();
+  //       setSizePct(pct);
+  //     }
+  //   },
+  //   [position],
+  // );
 
   /***
    * 滑动比例计算当前size的值
    */
 
-  const handleSliderChange = useCallback(
-    (v: number) => {
-      const size = position.aviQty;
-      if (!size || Decimal(size).lte(0)) return;
-      if (v <= 0) {
-        setValue('size', '');
-      } else if (v >= 100) {
-        setValue('size', size);
-      } else {
-        const sizeVal = Decimal(size).mul(v).div(100).toFixed(quantityDecimal);
-        setValue('size', sizeVal);
-      }
-    },
-    [quantityDecimal, setValue, position],
-  );
+  // const handleSliderChange = useCallback(
+  //   (v: number) => {
+  //     const size = position.aviQty;
+  //     if (!size || Decimal(size).lte(0)) return;
+  //     if (v <= 0) {
+  //       setValue('size', '');
+  //     } else if (v >= 100) {
+  //       setValue('size', size);
+  //     } else {
+  //       const sizeVal = Decimal(size).mul(v).div(100).toFixed(quantityDecimal);
+  //       setValue('size', sizeVal);
+  //     }
+  //   },
+  //   [quantityDecimal, setValue, position],
+  // );
 
   /**
    * Submit Close Position
    */
   const submitClosePosition = useCallback(async () => {
-    if (!(await trigger('size', { shouldFocus: true }))) return;
+    // if (!(await trigger('size', { shouldFocus: true }))) return;
 
     setLoading(true);
     try {
@@ -180,7 +183,7 @@ export function PositionTpSlDialog({
     } finally {
       setLoading(false);
     }
-  }, [trigger, signMessage, position.posId, getValues, tpslTriggerType, onFinish, openToast]);
+  }, [signMessage, position.posId, getValues, tpslTriggerType, onFinish, openToast]);
   return (
     <Dialog
       {...props}
@@ -348,7 +351,8 @@ export function PositionTpSlDialog({
           </Box>
         </Box>
 
-        <Box>
+        {/** 暂时不支持部分平仓  */}
+        {/* <Box>
           <FormGroup>
             <FormControlLabel
               sx={(t) => {
@@ -459,7 +463,7 @@ export function PositionTpSlDialog({
               />
             </Box>
           </>
-        )}
+        )} */}
       </Box>
     </Dialog>
   );
