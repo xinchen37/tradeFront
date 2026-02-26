@@ -4,45 +4,35 @@ import type {
   ResolutionString,
   SubscribeBarsCallback,
 } from 'charting_library';
+
 // import { BehaviorSubject, Subject, interval } from 'rxjs';
-import { retry } from 'rxjs/operators';
-import { webSocket } from 'rxjs/webSocket';
+
+import { marketDataService } from '@/lib/ws/market-data';
+import { toggleResolution } from '@/utils';
 
 const listenerMap = new Map<
   string,
   { symbolInfo: LibrarySymbolInfo; resolution: ResolutionString; onTick: SubscribeBarsCallback }
 >();
 
-const socket$ = webSocket<unknown>(``);
-
-socket$
-  .pipe(
-    retry({
-      count: 5,
-      delay: 10 * 1000,
-      resetOnSuccess: true,
-    }),
-  )
-  .subscribe({
-    next(e) {
-      // listenerMap.forEach(({listener}) => ;
-      listenerMap.forEach(({ symbolInfo, resolution, onTick }) => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        if (symbolInfo.base_name === (e as any) && resolution === (e as any)) {
-          onTick({
-            time: 0,
-            open: 0,
-            high: 0,
-            low: 0,
-            close: 0,
-          });
-        }
-      });
-    },
-    error(error) {
-      console.log('error:', error);
-    },
-  });
+marketDataService.kline$.subscribe({
+  next(e) {
+    listenerMap.forEach(({ symbolInfo, resolution, onTick }) => {
+      if (symbolInfo.name === e.symbol && toggleResolution(resolution) === e.period) {
+        onTick({
+          time: e.time,
+          open: e.open,
+          high: e.high,
+          low: e.low,
+          close: e.close,
+        });
+      }
+    });
+  },
+  error(error) {
+    console.log('error:', error);
+  },
+});
 
 const subscribeBars: IDatafeedChartApi['subscribeBars'] = (
   symbolInfo,
