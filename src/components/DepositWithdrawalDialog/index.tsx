@@ -247,7 +247,7 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
         chainId,
         accountAddress: accountAddress as Address,
         tokenAddress: curCoin.contractAddr as Address,
-        tokenDecimals: curCoin.coinSettleShowDecimal,
+        tokenDecimals: curCoin.chainDecimal,
       });
       if (err) setChainCoinBalance(null);
       else setChainCoinBalance(res);
