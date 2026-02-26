@@ -59,64 +59,65 @@ export default function MarketsPanel(props: Props) {
   }, [userFavoriteSymbolList]);
 
   const combinedList = useMemo(() => {
-    return list
-      .filter((symbol) => {
-        if (curTabIndex === 'all') {
-          return true;
-        } else if (curTabIndex === 'favorite') {
-          return userFavoriteSymbolMap.has(symbol.symbol);
-        } else {
-          return symbol.categoryIds.includes(curTabIndex);
-        }
-      })
-      .map((symbol) => {
-        return {
-          ...symbol,
-          sort: userFavoriteSymbolMap.has(symbol.symbol) ? symbol.sort - 10 : symbol.sort,
-          isFavorite: userFavoriteSymbolMap.has(symbol.symbol),
-          icon: coinMap.get(symbol.tradeCoin)?.icon,
-          lastPrice: allTickersMap.get(symbol.symbol)?.lastPrice,
-          volume: allTickersMap.get(symbol.symbol)?.volume24h,
-          change24h: allTickersMap.get(symbol.symbol)?.change24h,
-        };
-      })
-      .sort((a, b) => {
-        if (orderParams.order) {
-          switch (orderParams.orderBy) {
-            case 0:
-              // order by  Markets
-              return orderParams.order === 'asc'
-                ? a.showSymbol.localeCompare(b.showSymbol)
-                : b.showSymbol.localeCompare(a.showSymbol);
-            case 1:
-              // order by Last Price
-              return orderParams.order === 'asc'
-                ? (a.lastPrice ?? 0) - (b.lastPrice ?? 0)
-                : (b.lastPrice ?? 0) - (a.lastPrice ?? 0);
-            case 2:
-              // order by 24H %
-              return orderParams.order === 'asc'
-                ? (a.change24h ?? 0) - (b.change24h ?? 0)
-                : (b.change24h ?? 0) - (a.change24h ?? 0);
-            case 3:
-              // order by Volume
-              return orderParams.order === 'asc'
-                ? (a.volume ?? 0) - (b.volume ?? 0)
-                : (b.volume ?? 0) - (a.volume ?? 0);
-
-            default:
-              return 0;
+    return (
+      list
+        .filter((symbol) => {
+          if (curTabIndex === 'all') {
+            return true;
+          } else if (curTabIndex === 'favorite') {
+            return userFavoriteSymbolMap.has(symbol.symbol);
+          } else {
+            return symbol.categoryIds.includes(curTabIndex);
           }
-        } else {
-          return 0;
-        }
-      })
-      .sort((a, b) => a.sort - b.sort)
-      .map((item) => ({
-        ...item,
-        lastPrice: item.lastPrice ? formatNumber(item.lastPrice) : '-',
-        volume: item.volume ? formatNumber(item.volume) : '-',
-      }));
+        })
+        .map((symbol) => {
+          return {
+            ...symbol,
+            // sort: userFavoriteSymbolMap.has(symbol.symbol) ? symbol.sort - 10 : symbol.sort,
+            isFavorite: userFavoriteSymbolMap.has(symbol.symbol),
+            icon: coinMap.get(symbol.tradeCoin)?.icon,
+            lastPrice: allTickersMap.get(symbol.symbol)?.lastPrice,
+            volume: allTickersMap.get(symbol.symbol)?.volume24h,
+            change24h: allTickersMap.get(symbol.symbol)?.change24h,
+          };
+        })
+        .sort((a, b) => {
+          if (orderParams.order) {
+            switch (orderParams.orderBy) {
+              case 0:
+                // order by  Markets
+                return orderParams.order === 'asc'
+                  ? a.showSymbol.localeCompare(b.showSymbol)
+                  : b.showSymbol.localeCompare(a.showSymbol);
+              case 1:
+                // order by Last Price
+                return orderParams.order === 'asc'
+                  ? (a.lastPrice ?? 0) - (b.lastPrice ?? 0)
+                  : (b.lastPrice ?? 0) - (a.lastPrice ?? 0);
+              case 2:
+                // order by 24H %
+                return orderParams.order === 'asc'
+                  ? (a.change24h ?? 0) - (b.change24h ?? 0)
+                  : (b.change24h ?? 0) - (a.change24h ?? 0);
+              case 3:
+                // order by Volume
+                return orderParams.order === 'asc'
+                  ? (a.volume ?? 0) - (b.volume ?? 0)
+                  : (b.volume ?? 0) - (a.volume ?? 0);
+              default:
+                return a.sort - b.sort;
+            }
+          } else {
+            return a.sort - b.sort;
+          }
+        })
+        // .sort((a, b) => a.sort - b.sort)
+        .map((item) => ({
+          ...item,
+          lastPrice: item.lastPrice ? formatNumber(item.lastPrice) : '-',
+          volume: item.volume ? formatNumber(item.volume) : '-',
+        }))
+    );
   }, [list, coinMap, userFavoriteSymbolMap, allTickersMap, orderParams, curTabIndex]);
 
   useEffect(() => {
