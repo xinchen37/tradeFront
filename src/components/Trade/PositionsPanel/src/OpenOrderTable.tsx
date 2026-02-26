@@ -74,7 +74,7 @@ export default function PositionsTable() {
           {activeOrders.length > 0 ? (
             <TableBody>
               {activeOrders.map((item) => (
-                <TableRow>
+                <TableRow key={item.orderId}>
                   <StyleTbCell key={item.orderId}>
                     <Box className="flex flex-col gap-y-1">
                       <Typography variant="subtitle1">

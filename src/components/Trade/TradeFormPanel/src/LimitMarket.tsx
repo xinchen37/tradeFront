@@ -26,7 +26,7 @@ import { useTradeData } from '@/hooks/useTradeData';
 import { marketDataService } from '@/lib/ws/market-data';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { OpenOrderProps, TimeInForceType, TpslTriggerType } from '@/types/common';
-import { Decimal } from '@/utils/number';
+import { Decimal, formatNumber } from '@/utils/number';
 
 // import { useMarketPubData } from '@/stores/useMarketPubData'
 
@@ -64,14 +64,13 @@ export default function LimitMarket({
   tpslTriggerType,
   isTPSLChecked,
   sizeType,
-  quantityDecimals,
-  amountDecimals,
-  priceDecimals,
   accountAvbAmount,
   marginAmount,
   quantity,
   lever,
   orderLiqPrice,
+  perpSymbolInfo,
+  markPrice,
   setSizeType,
   setTimeInForce,
   setSlTriggerPrice,
@@ -114,7 +113,19 @@ export default function LimitMarket({
     name: ['tpTriggerPrice', 'slTriggerPrice'],
   });
 
-  // TP/SL trigger requires price and size
+  const quantityDecimals = useMemo(() => {
+    return perpSymbolInfo?.quantityDecimal || 2;
+  }, [perpSymbolInfo]);
+
+  const amountDecimals = useMemo(() => {
+    return perpSymbolInfo?.amountDecimal || 2;
+  }, [perpSymbolInfo]);
+
+  const priceDecimals = useMemo(() => {
+    return perpSymbolInfo?.priceDecimal || 4;
+  }, [perpSymbolInfo]);
+
+  // TP/SL 触发价格和size
   const tpSlInputTooltip = useMemo(() => {
     const priceText = 'Must specify order size and entry price.';
     const sizeText = 'Must specify order size.';
@@ -171,7 +182,7 @@ export default function LimitMarket({
     [accountAvbAmount, quantityDecimals, price, sizeType, setValue, setSize, lever, amountDecimals],
   );
 
-  // Calculate slider value based on margin amount
+  // 根据保证金金额计算可用资产站比
   const calculateSliderValue = useCallback(
     (marginAmt: string) => {
       const avbAmt = accountAvbAmount ?? '0';
@@ -182,7 +193,7 @@ export default function LimitMarket({
     [accountAvbAmount],
   );
 
-  // Calculate slider value when size input changes
+  // 当size改变时计算可用资产站比
   const inputSizeCalcAvbSlider = useCallback(
     (v: string) => {
       const marginAmt = getMarginBySize({
@@ -197,7 +208,7 @@ export default function LimitMarket({
     [price, sizeType, lever, amountDecimals, calculateSliderValue],
   );
 
-  // Calculate slider value when price input changes
+  // 价格变化计算可用资产站比
   const inputPriceCalcAvbSlider = useCallback(
     (v: string) => {
       if (!v || Decimal(v).lte(0)) return;
@@ -214,7 +225,7 @@ export default function LimitMarket({
     [amountDecimals, lever, size, sizeType, calculateSliderValue],
   );
 
-  // Handle size type change and convert size
+  // size 类型变化 size 更新
   const handleSizeChange = useCallback(
     (sizeType: string) => {
       if (!price || Decimal(price).lte(0) || !size || Decimal(size).lte(0)) {
@@ -235,7 +246,7 @@ export default function LimitMarket({
     [price, size, amountDecimals, quantityDecimals, setSize, setValue],
   );
 
-  // Calculate PNL when Take Profit price changes
+  // 止盈价格 展示盈亏
   const [stopPnl, setStopPnl] = useState('');
   const StopSidePnlElem = useMemo(() => {
     const side = Decimal(stopPrice || '0').gt(price || '0') ? SIDE_TYPE.long : SIDE_TYPE.short;
@@ -276,7 +287,7 @@ export default function LimitMarket({
     [price, quantity, size],
   );
 
-  // Calculate PNL when Stop Loss price changes
+  // 止损价格 展示盈亏
   const [lossPnl, setLossPnl] = useState('');
   const LossSidePnlElem = useMemo(() => {
     const side = Decimal(lossPrice || '0').gt(price || '0') ? SIDE_TYPE.long : SIDE_TYPE.short;
@@ -317,16 +328,56 @@ export default function LimitMarket({
   );
 
   // Validate Price
-  const validatePrice = useCallback((v: string) => {
-    if (!v) return 'Price is required.';
-    return true;
-  }, []);
+  const validatePrice = useCallback(
+    (v: string) => {
+      if (type === 'market') return true;
+
+      if (!v) return 'Price is required.';
+
+      if (!perpSymbolInfo) return true;
+
+      const { maxPrice, minPrice, priceLimitRate } = perpSymbolInfo;
+
+      if (Decimal(v).gt(maxPrice)) return `The maximum order price is ${formatNumber(maxPrice)}`;
+
+      if (Decimal(v).lt(minPrice)) return `The minimum order price is ${formatNumber(minPrice)}`;
+
+      // priceLimitRate 下单价格限制率(高于或低于这个rate就不能下单)
+      const priceLimit = Decimal(markPrice).mul(priceLimitRate);
+      const highPrice = Decimal(markPrice).add(priceLimit).toFixed();
+      const lowPrice = Decimal(markPrice).sub(priceLimit).toFixed();
+      if (Decimal(v).gt(highPrice) || Decimal(v).lt(lowPrice))
+        return `The order price fluctuation cannot exceed ${Number(priceLimitRate) * 100}% of the current mark price.`;
+
+      return true;
+    },
+    [type, perpSymbolInfo, markPrice],
+  );
 
   // Validate Size
-  const validateSize = useCallback((v: string) => {
-    if (!v) return 'Size is required.';
-    return true;
-  }, []);
+  const validateSize = useCallback(
+    (v: string) => {
+      if (!v) return 'Size is required.';
+      if (!perpSymbolInfo) return true;
+
+      const { quantityMin, quantityMax, amountMax, amountMin } = perpSymbolInfo;
+
+      if (sizeType === SYMBOL_COINS.coin1) {
+        if (Decimal(v).lt(quantityMin))
+          return `The minimum order quantity is ${formatNumber(quantityMin)}`;
+        if (Decimal(v).gt(quantityMax))
+          return `The maximum order quantity is ${formatNumber(quantityMax)}`;
+      } else {
+        if (Decimal(v).lt(amountMin))
+          return `The minimum order amount is ${formatNumber(amountMin)}`;
+        if (Decimal(v).gt(amountMax))
+          return `The maximum order amount is ${formatNumber(amountMax)}`;
+      }
+
+      return true;
+    },
+    [perpSymbolInfo, sizeType],
+  );
 
   // Validate Take Profit Trigger Price
   const validateTpTriggerPrice = useCallback(() => {
@@ -369,7 +420,7 @@ export default function LimitMarket({
         };
       });
       try {
-        await handleOpenOrder({ isLong: true });
+        await handleOpenOrder({ isLong: side === 'long' });
       } catch (error) {
         const err = error as ServerError;
         const msg = err?.message || err.msg;
