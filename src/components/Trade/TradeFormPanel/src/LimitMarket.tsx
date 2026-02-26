@@ -114,7 +114,7 @@ export default function LimitMarket({
     name: ['tpTriggerPrice', 'slTriggerPrice'],
   });
 
-  // TP/SL trigger requires price and size
+  // TP/SL 触发价格和size
   const tpSlInputTooltip = useMemo(() => {
     const priceText = 'Must specify order size and entry price.';
     const sizeText = 'Must specify order size.';
@@ -171,7 +171,7 @@ export default function LimitMarket({
     [accountAvbAmount, quantityDecimals, price, sizeType, setValue, setSize, lever, amountDecimals],
   );
 
-  // Calculate slider value based on margin amount
+  // 根据保证金金额计算可用资产站比
   const calculateSliderValue = useCallback(
     (marginAmt: string) => {
       const avbAmt = accountAvbAmount ?? '0';
@@ -182,7 +182,7 @@ export default function LimitMarket({
     [accountAvbAmount],
   );
 
-  // Calculate slider value when size input changes
+  // 当size改变时计算可用资产站比
   const inputSizeCalcAvbSlider = useCallback(
     (v: string) => {
       const marginAmt = getMarginBySize({
@@ -197,7 +197,7 @@ export default function LimitMarket({
     [price, sizeType, lever, amountDecimals, calculateSliderValue],
   );
 
-  // Calculate slider value when price input changes
+  // 价格变化计算可用资产站比
   const inputPriceCalcAvbSlider = useCallback(
     (v: string) => {
       if (!v || Decimal(v).lte(0)) return;
@@ -214,7 +214,7 @@ export default function LimitMarket({
     [amountDecimals, lever, size, sizeType, calculateSliderValue],
   );
 
-  // Handle size type change and convert size
+  // size 类型变化 size 更新
   const handleSizeChange = useCallback(
     (sizeType: string) => {
       if (!price || Decimal(price).lte(0) || !size || Decimal(size).lte(0)) {
@@ -235,7 +235,7 @@ export default function LimitMarket({
     [price, size, amountDecimals, quantityDecimals, setSize, setValue],
   );
 
-  // Calculate PNL when Take Profit price changes
+  // 止盈价格 展示盈亏
   const [stopPnl, setStopPnl] = useState('');
   const StopSidePnlElem = useMemo(() => {
     const side = Decimal(stopPrice || '0').gt(price || '0') ? SIDE_TYPE.long : SIDE_TYPE.short;
@@ -276,7 +276,7 @@ export default function LimitMarket({
     [price, quantity, size],
   );
 
-  // Calculate PNL when Stop Loss price changes
+  // 止损价格 展示盈亏
   const [lossPnl, setLossPnl] = useState('');
   const LossSidePnlElem = useMemo(() => {
     const side = Decimal(lossPrice || '0').gt(price || '0') ? SIDE_TYPE.long : SIDE_TYPE.short;
