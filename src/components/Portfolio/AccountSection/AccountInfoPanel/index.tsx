@@ -16,7 +16,7 @@ import { limitWords } from '@/utils';
 import { Decimal, formatNumber } from '@/utils';
 
 export default function AccountInfoPanel() {
-  const { accountAddress } = useAccount();
+  const { accountAddress, isLogin } = useAccount();
   const { hasNonMainUser, userListData, updateCurPortfolioInfo } = useCommon();
   const { userOwnPortfolioInfo, updateUserOwnPortfolioInfo } = usePortfolio();
 
@@ -67,26 +67,42 @@ export default function AccountInfoPanel() {
         <Box className="flex flex-col gap-y-2">
           <Typography variant="subtitle2">Account Balance</Typography>
           <Box className="flex gap-x-1">
-            <Typography variant="h4" className="font-bold" color="primary">
-              {formatNumber(userOwnPortfolioInfo?.accountBalance ?? '0', {
-                decimals: 2,
-              })}
-            </Typography>
+            {isLogin ? (
+              <Typography variant="h4" className="font-bold" color="primary">
+                {formatNumber(userOwnPortfolioInfo?.accountBalance ?? '0', {
+                  decimals: 2,
+                })}
+              </Typography>
+            ) : (
+              <Typography variant="h4" className="font-bold">
+                -
+              </Typography>
+            )}
             <Typography variant="h4" className="font-bold">
               USD1
             </Typography>
           </Box>
-          <Typography color="long" variant="subtitle1">
-            +
-            {formatNumber(userOwnPortfolioInfo?.dayStartBalance ?? '0', {
-              decimals: 2,
-            })}{' '}
-            (+{' '}
-            {formatNumber(Decimal.mul(userOwnPortfolioInfo?.accBalChangeRate || '0', 100) ?? '0', {
-              decimals: 2,
-            })}
-            %)
-          </Typography>
+          {isLogin ? (
+            <Typography
+              color={Number(userOwnPortfolioInfo?.dayStartBalance) < 0 ? 'short' : 'long'}
+              variant="subtitle1"
+            >
+              +
+              {formatNumber(userOwnPortfolioInfo?.dayStartBalance ?? '0', {
+                decimals: 2,
+              })}{' '}
+              (+{' '}
+              {formatNumber(
+                Decimal.mul(userOwnPortfolioInfo?.accBalChangeRate || '0', 100) ?? '0',
+                {
+                  decimals: 2,
+                },
+              )}
+              %)
+            </Typography>
+          ) : (
+            <Typography variant="subtitle2">-</Typography>
+          )}
         </Box>
         {hasNonMainUser ? (
           <Button size="small" color="tertiary" onClick={(event) => handleClick(event)}>
@@ -97,7 +113,7 @@ export default function AccountInfoPanel() {
             </Box>
           </Button>
         ) : (
-          <Button size="small" color="tertiary" onClick={() => changeRouter()}>
+          <Button disabled={!isLogin} size="small" color="tertiary" onClick={() => changeRouter()}>
             <Box className="ml-1 flex h-4 items-center justify-center">Create Sub Account</Box>
           </Button>
         )}
@@ -125,20 +141,28 @@ export default function AccountInfoPanel() {
             Fee (Maker / Taker)
           </Typography>
 
-          <Typography variant="tag" color="primary" className="font-medium">
-            VIP{activeAccount?.userLevel}
-          </Typography>
+          {isLogin ? (
+            <Typography variant="tag" color="primary" className="font-medium">
+              VIP{activeAccount?.userLevel}
+            </Typography>
+          ) : null}
         </Box>
-        <Typography variant="h5" className="font-medium">
-          {formatNumber(Decimal.mul(userOwnPortfolioInfo?.makerFee || '0', 100) ?? '0', {
-            decimals: 2,
-          })}
-          % /{' '}
-          {formatNumber(Decimal.mul(userOwnPortfolioInfo?.takerFee || '0', 100) ?? '0', {
-            decimals: 2,
-          })}
-          %
-        </Typography>
+        {isLogin ? (
+          <Typography variant="h5" className="font-medium">
+            {formatNumber(Decimal.mul(userOwnPortfolioInfo?.makerFee || '0', 100) ?? '0', {
+              decimals: 2,
+            })}
+            % /{' '}
+            {formatNumber(Decimal.mul(userOwnPortfolioInfo?.takerFee || '0', 100) ?? '0', {
+              decimals: 2,
+            })}
+            %
+          </Typography>
+        ) : (
+          <Typography variant="h5" className="font-medium">
+            - / -
+          </Typography>
+        )}
       </Box>
 
       <Divider className="border-[#6666664D]" />
@@ -148,26 +172,32 @@ export default function AccountInfoPanel() {
             <Typography variant="subtitle2" color="textSecondary">
               PnL(7D)
             </Typography>
-            <Typography variant="subtitle2">
-              +
-              {formatNumber(userOwnPortfolioInfo?.pnl7Day ?? '0', {
-                decimals: 2,
-              })}{' '}
-              (+
-              {formatNumber(userOwnPortfolioInfo?.pnlChangeRate ?? '0', {
-                decimals: 2,
-              })}
-              %)
-            </Typography>
+            {isLogin ? (
+              <Typography variant="subtitle2">
+                +
+                {formatNumber(userOwnPortfolioInfo?.pnl7Day ?? '0', {
+                  decimals: 2,
+                })}{' '}
+                (+
+                {formatNumber(userOwnPortfolioInfo?.pnlChangeRate ?? '0', {
+                  decimals: 2,
+                })}
+                %)
+              </Typography>
+            ) : (
+              <Typography variant="subtitle2">-</Typography>
+            )}
           </Box>
           <Box className="flex justify-between">
             <Typography variant="subtitle2" color="textSecondary">
               Volume(7D)
             </Typography>
             <Typography variant="subtitle2">
-              {formatNumber(userOwnPortfolioInfo?.volume7Day ?? '0', {
-                decimals: 2,
-              })}{' '}
+              {isLogin
+                ? formatNumber(userOwnPortfolioInfo?.volume7Day ?? '0', {
+                    decimals: 2,
+                  })
+                : '-'}{' '}
               USD1
             </Typography>
           </Box>
@@ -177,9 +207,11 @@ export default function AccountInfoPanel() {
             </Typography>
             <Typography variant="subtitle2">
               {' '}
-              {formatNumber(userOwnPortfolioInfo?.volume14Day ?? '0', {
-                decimals: 2,
-              })}{' '}
+              {isLogin
+                ? formatNumber(userOwnPortfolioInfo?.volume14Day ?? '0', {
+                    decimals: 2,
+                  })
+                : '-'}{' '}
               USD1
             </Typography>
           </Box>
@@ -190,9 +222,11 @@ export default function AccountInfoPanel() {
             </Typography>
             <Typography variant="subtitle2">
               {' '}
-              {formatNumber(userOwnPortfolioInfo?.totalVolume ?? '0', {
-                decimals: 2,
-              })}{' '}
+              {isLogin
+                ? formatNumber(userOwnPortfolioInfo?.totalVolume ?? '0', {
+                    decimals: 2,
+                  })
+                : '-'}{' '}
               USD1
             </Typography>
           </Box>
@@ -201,9 +235,11 @@ export default function AccountInfoPanel() {
               Total Deposit
             </Typography>
             <Typography variant="subtitle2">
-              {formatNumber(userOwnPortfolioInfo?.totalDeposit ?? '0', {
-                decimals: 2,
-              })}{' '}
+              {isLogin
+                ? formatNumber(userOwnPortfolioInfo?.totalDeposit ?? '0', {
+                    decimals: 2,
+                  })
+                : '-'}{' '}
               USD1
             </Typography>
           </Box>
@@ -212,9 +248,11 @@ export default function AccountInfoPanel() {
               Total Withdraw
             </Typography>
             <Typography variant="subtitle2">
-              {formatNumber(userOwnPortfolioInfo?.totalWithdraw ?? '0', {
-                decimals: 2,
-              })}{' '}
+              {isLogin
+                ? formatNumber(userOwnPortfolioInfo?.totalWithdraw ?? '0', {
+                    decimals: 2,
+                  })
+                : '-'}{' '}
               USD1
             </Typography>
           </Box>

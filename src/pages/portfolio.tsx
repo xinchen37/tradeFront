@@ -35,7 +35,7 @@ export default function Portfolio() {
     <Box className="mx-auto flex h-full max-w-7xl flex-col gap-y-2 py-2">
       <Header />
 
-      {hasNonMainUser ? (
+      {hasNonMainUser && isLogin ? (
         <Box className="border-layer flex items-end justify-between gap-y-2 rounded-2xl border p-6">
           <Statistics />
         </Box>
