@@ -13,10 +13,10 @@ import IconOrderBookGridLong from '@/assets/icons/icon-order-book-grid-long.svg?
 import IconOrderBookGridShort from '@/assets/icons/icon-order-book-grid-short.svg?react';
 import skew from '@/assets/images/skew.png';
 import { useDecimalFormat } from '@/hooks/useDecimalFormate';
+import { useDepthData } from '@/hooks/useDepthData';
 import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
 import { marketDataService } from '@/lib/ws/market-data';
 import type { MarkPriceData, TradeDealData } from '@/lib/ws/market-data-dto';
-import { useDepthData } from '@/stores/useDepthData';
 import { useGlobalData } from '@/stores/useGlobalData';
 import { Decimal } from '@/utils';
 

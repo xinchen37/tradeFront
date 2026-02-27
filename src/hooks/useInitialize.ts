@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useParams } from 'react-router';
 
 import { parallel } from 'radash';
 
@@ -9,6 +10,8 @@ import { useGlobalData } from '@/stores/useGlobalData';
 import { useTradePerpSymbol } from './usePerpSymbol';
 
 export const useInitialize = () => {
+  const { symbol } = useParams();
+
   const [initLoading, setInitLoading] = useState(false);
   const { perpSymbolInfo } = useTradePerpSymbol();
 
@@ -48,14 +51,16 @@ export const useInitialize = () => {
    * @description 切换交易对需要更新的数据
    */
 
-  const switchSymbolData = useCallback(({ symbol }: { symbol: string }) => {
+  useEffect(() => {
     const token = useUserData.getState().token;
-    const userList = token ? [useUserData.getState().updateUserSymbolSettings({ symbol })] : [];
+    const userList = token
+      ? [useUserData.getState().updateUserSymbolSettings({ symbol: symbol! })]
+      : [];
     Promise.allSettled([
       ...userList,
-      usePerpSymbol.getState().updatePositionTierConfigs({ symbol }),
+      usePerpSymbol.getState().updatePositionTierConfigs({ symbol: symbol! }),
     ]);
-  }, []);
+  }, [symbol]);
 
   useEffect(() => {
     if (perpSymbolInfo) {
@@ -64,5 +69,9 @@ export const useInitialize = () => {
     }
   }, [perpSymbolInfo]);
 
-  return { initialize, initLoading, switchSymbolData };
+  useEffect(() => {
+    initialize();
+  }, [initialize]);
+
+  return { initLoading };
 };

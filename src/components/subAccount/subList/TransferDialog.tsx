@@ -29,6 +29,9 @@ export default function TransferDialog({ ...props }: Props) {
 
   const nonPrimaryUsers = subAccountBalanceList.filter((item) => item.userType !== 1); // 接口数据,要打开
   const [toAccount, setToAccount] = useState(props.data?.userName || nonPrimaryUsers[0]?.userName);
+  const [currentIndex, setCurrentIndex] = useState<number>(() => {
+    return nonPrimaryUsers.findIndex((user) => user.userName === toAccount);
+  });
   useEffect(() => {
     if (props.data?.userName) {
       setToAccount(props.data.userName);
@@ -39,6 +42,8 @@ export default function TransferDialog({ ...props }: Props) {
     if (!toAccount && nonPrimaryUsers.length > 0) {
       setToAccount(nonPrimaryUsers[0].userName);
     }
+    const index = nonPrimaryUsers.findIndex((user) => user.userName === toAccount);
+    setCurrentIndex(index);
   }, [nonPrimaryUsers, toAccount]);
 
   const [isSwapped, setIsSwapped] = useState(false); // 控制是否交换
@@ -75,6 +80,7 @@ export default function TransferDialog({ ...props }: Props) {
     },
   });
   const amount = useWatch({ control, name: 'amount' });
+
   // 计算 available 值
   const availableAmount = isSwapped
     ? nonPrimaryUsers
@@ -198,7 +204,9 @@ export default function TransferDialog({ ...props }: Props) {
             </Typography>
             <Box className="flex items-center gap-x-2">
               <Box className="border-layer flex w-[32px] items-center justify-center rounded-sm border">
-                <Typography className="text-[10px] text-[#999999]">Sub1</Typography>
+                <Typography className="text-[10px] text-[#999999]">
+                  Sub{currentIndex + 1}
+                </Typography>
               </Box>
               <Typography className="text-[14px]">{toAccount}</Typography>
 

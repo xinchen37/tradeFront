@@ -5,9 +5,9 @@ import Box from '@mui/material/Box';
 
 import { throttle } from 'radash';
 
+import { type IDepthItem, useDepthData } from '@/hooks/useDepthData';
 import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
 import { marketDataService } from '@/lib/ws/market-data';
-import { type IDepthItem, useDepthData } from '@/stores/useDepthData';
 import { useGlobalData } from '@/stores/useGlobalData';
 import { theme } from '@/theme/mui-theme';
 import { Decimal, formatNumber } from '@/utils';
