@@ -129,7 +129,11 @@ export default function AccountInfoPanel() {
                 handleClose(); // 关闭 Popover
               }}
             >
-              {isAddress(account.name ?? '') ? limitWords(account.name ?? '', 6, -4) : account.name}
+              <Typography className="text-[12px]">
+                {isAddress(account.name ?? '')
+                  ? limitWords(account.name ?? '', 6, -4)
+                  : account.name}
+              </Typography>
             </Box>
           ))}
         </Box>
