@@ -3,12 +3,12 @@ import { useState } from 'react';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
+import DepositWithdrawTable from '@/components/Trade/PositionsPanel/src/DepositWithdrawTable';
 import OpenOrdersTable from '@/components/Trade/PositionsPanel/src/OpenOrderTable.tsx';
 import PositionTable from '@/components/Trade/PositionsPanel/src/PositionsTable.tsx';
 import TradeHistoryTable from '@/components/Trade/PositionsPanel/src/TradeHistoryTable.tsx';
 
 import BalanceTable from './src/BalanceTable';
-import DepositWithdrawTable from './src/DepositWithdrawTable';
 
 const TAB_CONFIG = {
   Balance: { index: 0, component: <BalanceTable /> },
