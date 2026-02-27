@@ -45,14 +45,14 @@ export interface BizChainHistoryResponse {
 export interface chainHistoryRecords {
   address: string; //		地址
   amount: string; //		金额
-  createTime: string; //		创建时间(毫秒时间戳)
+  createTime: number; //		创建时间(毫秒时间戳)
   transHash: string; //		交易哈希
   status: number; //		状态：0-已签名 1-成功 2-失败
   type: number; //	1-充值 2-提现
   network: string; //		网络
   chainCoinId: string; //		链上币种id
   coin: string; //		币种名称
-  chainId: string; //		链id
+  chainId: number; //		链id
 }
 
 export interface BizAssetHistoryRequest {
@@ -73,7 +73,7 @@ export interface BizAssetHistoryResponse {
 }
 export interface assetsRecords {
   id: string; //	记录id
-  createTime: string; //	创建时间(时间戳)
+  createTime: number; //	创建时间(时间戳)
   logType: string; //日志类型
   operateAmount: string; //	操作金额
   positive: boolean; //是否是+
@@ -81,8 +81,8 @@ export interface assetsRecords {
   settleDecimal: string; //结算精度
   symbol: string; //	交易对
   accountAmount: string; //	账户金额
-  chainId: string; //	链id		充提有值
-  chainCoinId: string; //	网络币种id
+  chainId: number; //	链id		充提有值
+  chainCoinId: number; //	网络币种id
   txHash: string; //	交易哈希		充提有值
 }
 

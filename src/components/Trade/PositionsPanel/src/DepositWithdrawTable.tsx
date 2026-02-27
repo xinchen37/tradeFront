@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Table from '@mui/material/Table';
@@ -9,6 +11,7 @@ import Typography from '@mui/material/Typography';
 
 import NoTableData from '@/components/NoTableData';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
+import { useChainCoinList } from '@/stores/useChainCoinList';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { formatDate } from '@/utils/date';
 import { formatNumber } from '@/utils/number';
@@ -22,6 +25,11 @@ const status = new Map([
 
 export default function TransactionHistoryTable() {
   const { chainHistory } = useTradeRecord();
+  const { chainCoinList } = useChainCoinList();
+
+  const chainCoinMap = useMemo(() => {
+    return new Map(chainCoinList.map((item) => [item.chainId, item]));
+  }, [chainCoinList]);
 
   return (
     <StyledPaper>
@@ -60,11 +68,11 @@ export default function TransactionHistoryTable() {
 
                   <StyleTbCell>{status.get(item.status) || '-'}</StyleTbCell>
 
-                  <StyleTbCell>{item.chainId}</StyleTbCell>
+                  <StyleTbCell>{chainCoinMap.get(item.chainId)?.chainShowName || '-'} </StyleTbCell>
 
                   <StyleTbCell>
                     <Link
-                      href={`https://etherscan.io/tx/${item.transHash}`}
+                      href={`${chainCoinMap.get(item.chainId)?.explorerUrl}/tx/${item.transHash}`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
