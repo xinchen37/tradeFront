@@ -11,10 +11,14 @@ import TablesSection from '@/components/Portfolio/TablesSection';
 import { useAccount } from '@/hooks';
 import { useCommon } from '@/stores/common';
 import { usePortfolio } from '@/stores/usePortfolio';
+import { useUserData } from '@/stores/useUserData';
 
 export default function Portfolio() {
   const { isLogin } = useAccount();
-
+  const { updateSubAccountBalanceList } = useUserData();
+  useEffect(() => {
+    updateSubAccountBalanceList();
+  }, [isLogin]);
   const { updateUserList, userName, hasNonMainUser } = useCommon();
   const { updatePortfolioTotal, updateUserOwnPortfolioInfo } = usePortfolio();
   // 只在组件挂载时执行一次
