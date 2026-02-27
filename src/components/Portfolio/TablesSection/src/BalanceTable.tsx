@@ -10,8 +10,7 @@ import IconUSD1 from '@/assets/icons/icon-usd1.png';
 import { DepositBtn, WithdrawalBtn } from '@/components/DepositWithdrawalDialog/Button';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
 import { useUserData } from '@/stores/useUserData';
-
-// import { Decimal, formatNumber } from '@/utils';
+import { formatNumber } from '@/utils/number';
 
 export default function BalanceTable() {
   const { accountAssetList } = useUserData();
@@ -51,8 +50,8 @@ export default function BalanceTable() {
                       {item.coin}
                     </Box>
                   </StyleTbCell>
-                  <StyleTbCell>{totalBalance.toLocaleString()}</StyleTbCell>
-                  <StyleTbCell>{availableBalance.toLocaleString()}</StyleTbCell>
+                  <StyleTbCell>{formatNumber(totalBalance)}</StyleTbCell>
+                  <StyleTbCell>{formatNumber(availableBalance)}</StyleTbCell>
 
                   <StyleTbCell>
                     <Box className="flex justify-end gap-x-2">
