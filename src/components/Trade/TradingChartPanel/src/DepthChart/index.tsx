@@ -163,13 +163,12 @@ export default function DepthChart(props: DepthChartProps) {
             .toFixed(2),
         );
         const y = Number(
-          Decimal.max(
+          Decimal.add(
             maxY
               .sub(isPricedByUSD ? p.totalPrice : p.totalQuantity)
               .div(maxY)
               .mul(chartHeight)
               .toFixed(2),
-
             marginY,
           ).toFixed(2),
         );
