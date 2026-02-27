@@ -7,6 +7,9 @@ interface GlobalData {
    */
   isPricedByUSD: boolean;
   isPricedByUSDToggle(v?: boolean): void;
+  /**
+   * 订单簿展示精度
+   */
   curTick: string;
   curTickToggle(v: string): void;
 }
