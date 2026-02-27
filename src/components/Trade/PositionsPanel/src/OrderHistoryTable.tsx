@@ -27,7 +27,7 @@ export default function OrderHistoryTable() {
               <StyleThCell>Side</StyleThCell>
               <StyleThCell>Filled/Size</StyleThCell>
               <StyleThCell>Avg/Price</StyleThCell>
-              <StyleThCell>Trgger Conditions</StyleThCell>
+              <StyleThCell>Tagger Conditions</StyleThCell>
               <StyleThCell>Reduce Only</StyleThCell>
               <StyleThCell>Post Only</StyleThCell>
               <StyleThCell>Status</StyleThCell>
