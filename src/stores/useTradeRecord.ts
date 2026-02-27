@@ -1,8 +1,8 @@
 import { tryit } from 'radash';
 import { create } from 'zustand';
 
-import { bizTransferList } from '@/api/biz';
-import type { BizTransferListRequest, BizTransferListResponse } from '@/api/biz/biz-dto';
+import { bizAssetHistory } from '@/api/biz';
+import type { BizAssetHistoryRequest, BizAssetHistoryResponse } from '@/api/biz/biz-dto';
 // 假设 tryit 是一个工具函数
 
 import { orderActiveOrderList, orderOrderHistory, orderTradeHistory } from '@/api/order';
@@ -87,9 +87,9 @@ type TradeRecord = {
    * @description 资金划转记录
    */
 
-  transactionHistory: BizTransferListResponse['records'];
+  transactionHistory: BizAssetHistoryResponse['records'];
 
-  updateTransactionHistory: (params: BizTransferListRequest) => Promise<void>;
+  updateTransactionHistory: (params: BizAssetHistoryRequest) => Promise<void>;
 
   /**
    * @description 资费记录列
@@ -116,8 +116,8 @@ export const useTradeRecord = create<TradeRecord>((set) => ({
   updatePositions: async (params: PosPositionRequest) => {
     const [err, res] = await tryit(getPosition)(params);
     if (err) return;
-    const len = res.data.length;
-    set({ activePositions: res.data, totalPost: len });
+    const { records, total } = res.data;
+    set({ activePositions: records, totalPost: total });
   },
 
   // 设置仓位总数
@@ -150,8 +150,8 @@ export const useTradeRecord = create<TradeRecord>((set) => ({
     set({ realizedPnlList: res.data.records });
   },
 
-  updateTransactionHistory: async (params: BizTransferListRequest) => {
-    const [err, res] = await tryit(bizTransferList)(params);
+  updateTransactionHistory: async (params: BizAssetHistoryRequest) => {
+    const [err, res] = await tryit(bizAssetHistory)(params);
     if (err) return;
     set({ transactionHistory: res.data.records });
   },

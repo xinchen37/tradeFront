@@ -60,8 +60,12 @@ export interface OpenOrderProps {
   setSlTriggerPrice?: (v: string) => void;
 }
 
-export type PageCommon = {
+export type PageResponse<T> = {
   total: number;
+  hasNext: boolean;
+  hasPrevious: boolean;
+  isFirst: boolean;
+  isLast: boolean;
   pageSize: number;
   pageNo: number;
   records: T[];

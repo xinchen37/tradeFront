@@ -10,6 +10,7 @@ import NoTableData from '@/components/NoTableData';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { formatDate } from '@/utils/date';
+import { formatNumber } from '@/utils/number';
 
 export default function FundingHistoryTable() {
   const { fundingHistory } = useTradeRecord();
@@ -21,11 +22,7 @@ export default function FundingHistoryTable() {
           <TableHead>
             <TableRow>
               <StyleThCell>Time</StyleThCell>
-
-              <StyleThCell>Symbol</StyleThCell>
-              <StyleThCell>Side</StyleThCell>
-              <StyleThCell>Position Size</StyleThCell>
-              <StyleThCell>Oracle Price</StyleThCell>
+              <StyleThCell>Coin</StyleThCell>
               <StyleThCell>Funding Rate</StyleThCell>
               <StyleThCell>Funding Fee</StyleThCell>
             </TableRow>
@@ -103,15 +100,24 @@ export default function FundingHistoryTable() {
                       </Typography>
                     </Box>
                   </StyleTbCell>
-                  <StyleTbCell>{item.symbol}</StyleTbCell>
+                  <StyleTbCell>{item.symbol.split('-')[0]}</StyleTbCell>
 
-                  <StyleTbCell>{'side'}</StyleTbCell>
-
-                  <StyleTbCell>{/* {item.quantity} */}</StyleTbCell>
-                  <StyleTbCell>{/* {item.oraclePrice} */}</StyleTbCell>
-
-                  <StyleTbCell>{item.fundingRate}</StyleTbCell>
-                  <StyleTbCell>{item.fundingFee}</StyleTbCell>
+                  <StyleTbCell>
+                    <Typography
+                      variant="subtitle1"
+                      color={Number(item.fundingFee) > 0 ? 'long' : 'short'}
+                    >
+                      {Number(item.fundingRate) * 100}%
+                    </Typography>
+                  </StyleTbCell>
+                  <StyleTbCell>
+                    <Typography
+                      variant="subtitle1"
+                      color={Number(item.fundingFee) > 0 ? 'long' : 'short'}
+                    >
+                      {formatNumber(item.fundingFee, { showPlus: true })}
+                    </Typography>
+                  </StyleTbCell>
                 </TableRow>
               ))}
             </TableBody>

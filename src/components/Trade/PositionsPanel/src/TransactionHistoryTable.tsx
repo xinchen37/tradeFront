@@ -1,4 +1,5 @@
 import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableContainer from '@mui/material/TableContainer';
@@ -9,6 +10,9 @@ import Typography from '@mui/material/Typography';
 import NoTableData from '@/components/NoTableData';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
 import { useTradeRecord } from '@/stores/useTradeRecord';
+import { formatDate } from '@/utils/date';
+import { formatNumber } from '@/utils/number';
+import { limitWords } from '@/utils/string';
 
 export default function TransactionHistoryTable() {
   const { transactionHistory } = useTradeRecord();
@@ -29,79 +33,38 @@ export default function TransactionHistoryTable() {
           </TableHead>
           {transactionHistory.length > 0 ? (
             <TableBody>
-              <TableRow>
-                <StyleTbCell>
-                  <Box className="flex flex-col gap-y-1">
-                    <Box className="flex items-center gap-x-1">
-                      <Typography variant="subtitle1">{'BTC'}</Typography>
-                      <Typography variant="tag" color="textDisabled">
-                        Cro.
-                      </Typography>
-                    </Box>
-                    <Typography variant="body2" color={'long'}>
-                      long 10x
-                    </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>2</StyleTbCell>
-
-                <StyleTbCell>116,625.5</StyleTbCell>
-                <StyleTbCell>
-                  <Box className="flex flex-col">
-                    <Typography variant="body2" color={'long'} className="font-medium">
-                      {'1214.00'}
-                    </Typography>
-                    <Typography variant="body2" color={'long'} className="font-medium">
-                      {'0.52%'}
-                    </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>115,320.3</StyleTbCell>
-              </TableRow>
-              <TableRow>
-                <StyleTbCell>
-                  <Box className="flex flex-col gap-y-1">
-                    <Box className="flex items-center gap-x-1">
-                      <Typography variant="subtitle1">{'BTC'}</Typography>
-                      <Typography variant="tag" color="textDisabled">
-                        Cro.
-                      </Typography>
-                    </Box>
-                    <Typography variant="body2" color={'long'}>
-                      long 10x
-                    </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>2</StyleTbCell>
-
-                <StyleTbCell>116,625.5</StyleTbCell>
-                <StyleTbCell>
-                  <Box className="flex flex-col">
-                    <Typography variant="body2" color={'long'} className="font-medium">
-                      {'1214.00'}
-                    </Typography>
-                    <Typography variant="body2" color={'long'} className="font-medium">
-                      {'0.52%'}
-                    </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>115,320.3</StyleTbCell>
-              </TableRow>
               {transactionHistory.map((item) => (
                 <TableRow>
-                  <StyleTbCell key={item.transferSide}>
+                  <StyleTbCell key={item.id}>
                     <Box className="flex flex-col gap-y-1">
                       <Typography variant="subtitle1">
-                        {/* {formatDate(Number(item.fundingTime), 'YYYY-MM-DD HH:mm:ss')} */}
+                        {formatDate(Number(item.createTime), 'YYYY-MM-DD HH:mm:ss')}
                       </Typography>
                     </Box>
                   </StyleTbCell>
-                  <StyleTbCell>{item.fromAccountType}</StyleTbCell>
+                  <StyleTbCell>{item.logType}</StyleTbCell>
 
-                  <StyleTbCell>{item.transferAmt}</StyleTbCell>
+                  <StyleTbCell>
+                    <Typography variant="subtitle1" color={item.positive ? 'long' : 'short'}>
+                      {formatNumber(item.operateAmount, { showPlus: true })} {item.coin}
+                    </Typography>
+                  </StyleTbCell>
 
-                  <StyleTbCell>{'Balance'}</StyleTbCell>
-                  <StyleTbCell>{'note'}</StyleTbCell>
+                  <StyleTbCell>{formatNumber(item.accountAmount)}</StyleTbCell>
+
+                  <StyleTbCell>
+                    {item.txHash ? (
+                      <Link
+                        href={`https://etherscan.io/tx/${item.txHash}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {limitWords(item.txHash)}
+                      </Link>
+                    ) : (
+                      <Typography variant="subtitle1">{item.symbol}</Typography>
+                    )}
+                  </StyleTbCell>
                 </TableRow>
               ))}
             </TableBody>

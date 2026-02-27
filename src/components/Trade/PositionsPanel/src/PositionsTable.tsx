@@ -15,6 +15,7 @@ import { getPositionUnrealized } from '@/common/trade';
 // import IconEditPencil from '@/assets/icons/icon-edit-pencil.svg?react';
 import NoTableData from '@/components/NoTableData';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
+import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
 import { useTradeData } from '@/hooks/useTradeData';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { formatNumber } from '@/utils/number';
@@ -26,6 +27,7 @@ import { PositionTpSlBtn } from './PositionMarketTPSL';
 export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?: number }) {
   const { activePositions } = useTradeRecord();
   const { allTickers } = useTradeData();
+  const { getSymbolInfo } = useTradePerpSymbol();
 
   /**
    * 获取持仓的标记价格
@@ -36,6 +38,41 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
       return `${ticker?.markPrice || 0}`;
     },
     [allTickers],
+  );
+
+  /**
+   * 获取持仓的最新价格
+   */
+  const positionsLastPrice = useCallback(
+    (symbol: string) => {
+      const ticker = allTickers.get(symbol);
+      return `${ticker?.lastPrice || 0}`;
+    },
+    [allTickers],
+  );
+
+  const quantityDecimal = useCallback(
+    (symbol: string) => {
+      const symbolInfo = getSymbolInfo(symbol);
+      return symbolInfo?.quantityDecimal || -1;
+    },
+    [getSymbolInfo],
+  );
+
+  const priceDecimal = useCallback(
+    (symbol: string) => {
+      const symbolInfo = getSymbolInfo(symbol);
+      return symbolInfo?.priceDecimal || -1;
+    },
+    [getSymbolInfo],
+  );
+
+  const amountDecimal = useCallback(
+    (symbol: string) => {
+      const symbolInfo = getSymbolInfo(symbol);
+      return symbolInfo?.amountDecimal || -1;
+    },
+    [getSymbolInfo],
   );
 
   // 爆仓价展示
@@ -115,7 +152,7 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
                   <StyleTbCell key={item.posId}>
                     <Box className="flex flex-col gap-y-1">
                       <Box className="flex items-center gap-x-1">
-                        <Typography variant="subtitle1">{item.symbol}</Typography>
+                        <Typography variant="subtitle1">{item.symbol.split('-')[0]}</Typography>
                         <Typography variant="tag" color="textDisabled">
                           {item.marginType === MARGIN_TYPE.iso ? 'Iso.' : 'Cro.'}
                         </Typography>
@@ -125,7 +162,9 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
                       </Typography>
                     </Box>
                   </StyleTbCell>
-                  <StyleTbCell>{formatNumber(item.aviQty)}</StyleTbCell>
+                  <StyleTbCell>
+                    {formatNumber(item.aviQty)} {item.symbol.split('-')[0]}
+                  </StyleTbCell>
                   <StyleTbCell>{formatNumber(item.entryPrice)}</StyleTbCell>
 
                   <StyleTbCell>{formatNumber(positionsMarkPrice(item.symbol))}</StyleTbCell>
@@ -139,30 +178,32 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
                       </Typography>
                     )}
                   </StyleTbCell>
-                  <StyleTbCell>{formatNumber(item.margin)}</StyleTbCell>
+                  <StyleTbCell>
+                    {formatNumber(item.margin)} {item.symbol.split('-')[1]}
+                  </StyleTbCell>
                   <StyleTbCell>
                     <PnlElem position={item} />
                   </StyleTbCell>
 
                   <StyleTbCell>
                     <PositionTpSlBtn
-                      price="3850"
-                      markPrice="45454"
-                      quantityDecimal={3}
-                      priceDecimal={4}
-                      amountDecimal={3}
-                      lastPrice="4444"
+                      price={item.entryPrice}
+                      markPrice={positionsMarkPrice(item.symbol)}
+                      quantityDecimal={quantityDecimal(item.symbol)}
+                      priceDecimal={priceDecimal(item.symbol)}
+                      amountDecimal={amountDecimal(item.symbol)}
+                      lastPrice={positionsLastPrice(item.symbol)}
                       position={item}
                     />
                   </StyleTbCell>
                   <StyleTbCell align="right">
                     <ClosePositionBtn
-                      price="3850"
-                      markPrice="45454"
-                      quantityDecimal={3}
-                      priceDecimal={4}
-                      amountDecimal={3}
-                      lastPrice="4444"
+                      price={item.entryPrice}
+                      markPrice={positionsMarkPrice(item.symbol)}
+                      quantityDecimal={quantityDecimal(item.symbol)}
+                      priceDecimal={priceDecimal(item.symbol)}
+                      amountDecimal={amountDecimal(item.symbol)}
+                      lastPrice={positionsLastPrice(item.symbol)}
                       position={item}
                     />
                   </StyleTbCell>

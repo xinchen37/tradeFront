@@ -1,3 +1,5 @@
+import type { PageResponse } from '@/types/common';
+
 export interface PosPositionRequest {
   symbol?: string; //	否	合约交易对标识
   pageSize?: number; //	否	每页数量，默认 10
@@ -46,12 +48,7 @@ export interface PositionFundingsRequest {
   pageSize?: number; //	每页记录数，默认 10
 }
 
-export interface PositionFundingsResponse {
-  total: number;
-  pageSize: number;
-  pageNo: number;
-  records: fundingsRecords[];
-}
+export type PositionFundingsResponse = PageResponse<fundingsRecords>;
 
 export interface fundingsRecords {
   id: string; //资费记录 ID
@@ -81,12 +78,7 @@ export interface PositionSelectProfitRecordRequest {
   pageSize?: number; //	每页条数，默认 10
 }
 
-export interface PositionSelectProfitRecordResponse {
-  total: number;
-  pageSize: number;
-  pageNo: number;
-  records: ProfitRecords[];
-}
+export type PositionSelectProfitRecordResponse = PageResponse<ProfitRecords>;
 
 export interface ProfitRecords {
   id: string; //	盈亏记录 ID

@@ -22,6 +22,30 @@ export const toFixed = (
 };
 
 /**
+ * 验证输入值是否为有效的十进制数
+ * @param val - 需要验证的未知类型值
+ * @returns 如果值是有效的十进制数则返回 true，否则返回 false
+ */
+const isValidDecimal = (val: unknown) => {
+  try {
+    // 检查值是否为 null 或 undefined
+    if (val === null || val === undefined) return false;
+    // 检查值是否为 string 或 number 类型
+    if (typeof val !== 'string' && typeof val !== 'number') return false; // 显式类型检查
+    // 检查值是否为空字符串（去除空格后）
+    if (String(val).trim() === '') return false;
+
+    // 尝试将值转换为 Decimal 对象，如果失败则抛出异常
+    new Decimal(val); // 此时 val 已确保为 string 或 number
+    // 如果成功创建 Decimal 对象，则返回 true
+    return true;
+  } catch {
+    // 捕获任何异常并返回 false
+    return false;
+  }
+};
+
+/**
  * 输入的必须为整数或者小数，小数在指定精度
  * @param value
  * @param precision
@@ -418,7 +442,7 @@ function formatNumberDecimal(
  * 参数 value 支持 number|string|Decimal
  */
 export function formatNumber(value: Decimal.Value, opts: FormatOptions = {}): string {
-  if (value === null || value === undefined) return '';
+  if (!isValidDecimal(value)) return '';
 
   const {
     decimals: optDecimals,

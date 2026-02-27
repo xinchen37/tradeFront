@@ -11,6 +11,8 @@ import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableC
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { formatDate } from '@/utils/date';
 
+// import { formatNumber } from '@/utils/number';
+
 export default function ClosePLTable() {
   const { realizedPnlList } = useTradeRecord();
 
@@ -110,7 +112,7 @@ export default function ClosePLTable() {
                       </Typography>
                     </Box>
                   </StyleTbCell>
-                  <StyleTbCell>{item.symbol}</StyleTbCell>
+                  <StyleTbCell>{item.symbol.split('-')[0]}</StyleTbCell>
                   <StyleTbCell></StyleTbCell>
 
                   <StyleTbCell>{item.quantity}</StyleTbCell>

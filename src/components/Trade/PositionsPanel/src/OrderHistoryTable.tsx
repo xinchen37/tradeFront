@@ -10,6 +10,7 @@ import NoTableData from '@/components/NoTableData';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { formatDate } from '@/utils/date';
+import { formatNumber } from '@/utils/number';
 
 export default function OrderHistoryTable() {
   const { orderHistory } = useTradeRecord();
@@ -23,6 +24,7 @@ export default function OrderHistoryTable() {
               <StyleThCell>Time</StyleThCell>
               <StyleThCell>Coin</StyleThCell>
               <StyleThCell>Type</StyleThCell>
+              <StyleThCell>Side</StyleThCell>
               <StyleThCell>Filled/Size</StyleThCell>
               <StyleThCell>Avg/Price</StyleThCell>
               <StyleThCell>Trgger Conditions</StyleThCell>
@@ -33,70 +35,6 @@ export default function OrderHistoryTable() {
           </TableHead>
           {orderHistory.length > 0 ? (
             <TableBody>
-              <TableRow>
-                <StyleTbCell>
-                  <Box className="flex flex-col gap-y-1">
-                    <Box className="flex items-center gap-x-1">
-                      <Typography variant="subtitle1">{'BTC'}</Typography>
-                      <Typography variant="tag" color="textDisabled">
-                        Cro.
-                      </Typography>
-                    </Box>
-                    <Typography variant="body2" color={'long'}>
-                      long 10x
-                    </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>2</StyleTbCell>
-                <StyleTbCell>233,251.00</StyleTbCell>
-                <StyleTbCell>116,018.0</StyleTbCell>
-                <StyleTbCell>116,625.5</StyleTbCell>
-                <StyleTbCell>
-                  <Box className="flex flex-col">
-                    <Typography variant="body2" color={'long'} className="font-medium">
-                      {'1214.00'}
-                    </Typography>
-                    <Typography variant="body2" color={'long'} className="font-medium">
-                      {'0.52%'}
-                    </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>115,320.3</StyleTbCell>
-                <StyleTbCell>23,325.1</StyleTbCell>
-                <StyleTbCell>0</StyleTbCell>
-              </TableRow>
-              <TableRow>
-                <StyleTbCell>
-                  <Box className="flex flex-col gap-y-1">
-                    <Box className="flex items-center gap-x-1">
-                      <Typography variant="subtitle1">{'BTC'}</Typography>
-                      <Typography variant="tag" color="textDisabled">
-                        Cro.
-                      </Typography>
-                    </Box>
-                    <Typography variant="body2" color={'long'}>
-                      long 10x
-                    </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>2</StyleTbCell>
-                <StyleTbCell>233,251.00</StyleTbCell>
-                <StyleTbCell>116,018.0</StyleTbCell>
-                <StyleTbCell>116,625.5</StyleTbCell>
-                <StyleTbCell>
-                  <Box className="flex flex-col">
-                    <Typography variant="body2" color={'long'} className="font-medium">
-                      {'1214.00'}
-                    </Typography>
-                    <Typography variant="body2" color={'long'} className="font-medium">
-                      {'0.52%'}
-                    </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>115,320.3</StyleTbCell>
-                <StyleTbCell>23,325.1</StyleTbCell>
-                <StyleTbCell>0</StyleTbCell>
-              </TableRow>
               {orderHistory.map((item) => (
                 <TableRow>
                   <StyleTbCell key={item.orderId}>
@@ -106,24 +44,30 @@ export default function OrderHistoryTable() {
                       </Typography>
                     </Box>
                   </StyleTbCell>
-                  <StyleTbCell>{item.symbol}</StyleTbCell>
+                  <StyleTbCell>{item.symbol.split('-')[0]}</StyleTbCell>
                   <StyleTbCell>{item.isMarket ? 'Market' : 'Limit'}</StyleTbCell>
                   <StyleTbCell>
-                    {'0'}/{'0'}
+                    <Typography variant="subtitle1" color={item.isLong ? 'long' : 'short'}>
+                      {item.isLong ? 'Long' : 'Short'}
+                    </Typography>
                   </StyleTbCell>
-                  <StyleTbCell>116,625.5</StyleTbCell>
+                  <StyleTbCell>
+                    {formatNumber(item.dealQuantity)}/{formatNumber(item.quantity)}
+                  </StyleTbCell>
+                  <StyleTbCell>-/{item.isMarket ? 'Market' : formatNumber(item.price)}</StyleTbCell>
+
                   <StyleTbCell>
                     <Box className="flex flex-col">
                       <Typography variant="body2" color={'long'} className="font-medium">
-                        {'1214.00'}
+                        {formatNumber(item.tpTriggerPrice) || '-'}
                       </Typography>
-                      <Typography variant="body2" color={'long'} className="font-medium">
-                        {'0.52%'}
+                      <Typography variant="body2" color={'short'} className="font-medium">
+                        {formatNumber(item.slTriggerPrice) || '-'}
                       </Typography>
                     </Box>
                   </StyleTbCell>
-                  <StyleTbCell>115,320.3</StyleTbCell>
-                  <StyleTbCell>23,325.1</StyleTbCell>
+                  <StyleTbCell>-</StyleTbCell>
+                  <StyleTbCell>-</StyleTbCell>
                   <StyleTbCell>
                     {item.status}
                     {/*  21-完全成交、30-已取消*/}

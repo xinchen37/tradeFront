@@ -57,12 +57,12 @@ export interface chainHistoryRecords {
 
 export interface BizAssetHistoryRequest {
   symbol?: string; //			交易对
-  fromDate: string; //			开始时间(时间戳)
-  toDate: string; //			截止时间(时间戳)
+  fromDate?: number | null; //			开始时间(时间戳)
+  toDate?: number | null; //			截止时间(时间戳)
   recordType: number; //			记录类型 0.不限; 1.充值 2.提币 3.手续费 4.强平结算 5.自动减仓结算 6.平仓结算
-  coin: string; //			币种
-  pageSize?: string; //页大小;
-  pageNo?: string; //页编号
+  coin?: string; //			币种
+  pageSize?: number; //页大小;
+  pageNo?: number; //页编号
 }
 
 export interface BizAssetHistoryResponse {

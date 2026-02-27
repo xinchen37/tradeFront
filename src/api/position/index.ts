@@ -1,4 +1,5 @@
 import { http } from '@/lib/http';
+import type { PageResponse } from '@/types/common';
 
 import type {
   PosPositionRequest,
@@ -15,12 +16,12 @@ const prefix = '/api/position';
 
 /**
  * @接口地址  /api/position/pri/positions/list
- * @method GET
+ * @method POST
  * @description 查询合约持仓列表接口
  */
-export const getPosition = (params: PosPositionRequest) => {
-  return http.get<PosPositionResponse[]>(`${prefix}/pri/positions/list`, {
-    params,
+export const getPosition = (data: PosPositionRequest) => {
+  return http.post<PageResponse<PosPositionResponse>>(`${prefix}/pri/positions/list`, {
+    data,
   });
 };
 
@@ -49,7 +50,7 @@ export const positionFundings = (params: PositionFundingsRequest) => {
  * @description 查询已实现盈亏记录列表接口
  */
 export const positionSelectProfitRecordList = (params: PositionSelectProfitRecordRequest) => {
-  return http.get<PositionSelectProfitRecordResponse>(`${prefix}/pnl/realized/records`, {
+  return http.get<PositionSelectProfitRecordResponse>(`${prefix}/pri/pnl/realized/records`, {
     params,
   });
 };

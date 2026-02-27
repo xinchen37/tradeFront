@@ -19,6 +19,7 @@ import NoTableData from '@/components/NoTableData';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { formatDate } from '@/utils/date';
+import { formatNumber } from '@/utils/number';
 
 import { CancelAllOrdersBtn } from './CloseCancelAll/CancelAllOrders';
 
@@ -47,8 +48,8 @@ export default function PositionsTable() {
           <TableHead>
             <TableRow>
               <StyleThCell>Time</StyleThCell>
+              <StyleThCell>Coin</StyleThCell>
               <StyleThCell>Type</StyleThCell>
-              <StyleThCell>Symbol</StyleThCell>
               <StyleThCell>Side</StyleThCell>
               <StyleThCell>Filled/Size</StyleThCell>
               <StyleThCell className="underline decoration-dotted underline-offset-[3px]">
@@ -82,18 +83,20 @@ export default function PositionsTable() {
                       </Typography>
                     </Box>
                   </StyleTbCell>
+                  <StyleTbCell>{item.symbol.split('-')[0]}</StyleTbCell>
                   <StyleTbCell>{item.isMarket ? 'Market' : 'Limit'}</StyleTbCell>
-                  <StyleTbCell>{item.symbol}</StyleTbCell>
                   <StyleTbCell>
                     <Typography variant="subtitle1" color={item.isLong ? 'long' : 'short'}>
                       {item.isLong ? 'Long' : 'Short'}
                     </Typography>
                   </StyleTbCell>
                   <StyleTbCell>
-                    {item.dealQuantity}/{item.quantity}
+                    {formatNumber(item.dealQuantity)}/{formatNumber(item.quantity)}
                   </StyleTbCell>
                   <StyleTbCell>
-                    <Box className="flex flex-col">{item.isMarket ? 'Market' : item.price}</Box>
+                    <Box className="flex flex-col">
+                      {item.isMarket ? 'Market' : formatNumber(item.price)}
+                    </Box>
                   </StyleTbCell>
                   {/* <StyleTbCell>
                   {item.tpslTriggerType === 1 ? 'Last Price≥' : 'Mark Price≥'}
@@ -105,10 +108,10 @@ export default function PositionsTable() {
                       <Box className="flex flex-col">
                         <Box className="flex flex-col">
                           <Typography variant="body2" color={'long'} className="font-medium">
-                            {item.tpTriggerPrice ?? '-'}
+                            {formatNumber(item.tpTriggerPrice) || '-'}
                           </Typography>
                           <Typography variant="body2" color={'short'} className="font-medium">
-                            {item.slTriggerPrice ?? '-'}
+                            {formatNumber(item.slTriggerPrice) || '-'}
                           </Typography>
                         </Box>
                       </Box>

@@ -40,6 +40,15 @@ export const useTradePerpSymbol = () => {
     return positionTierConfigs?.holdMarginRate ?? MMR;
   }, [positionTierConfigs?.holdMarginRate]);
 
+  /**
+   * description 获取合约信息
+   * @param symbolName
+   * @returns
+   */
+  const getSymbolInfo = (symbolName: string) => {
+    return symbolMap.get(symbolName);
+  };
+
   return {
     perpSymbolInfo,
     symbol,
@@ -47,5 +56,6 @@ export const useTradePerpSymbol = () => {
     priceDecimal,
     quantityDecimal,
     holdMarginRate,
+    getSymbolInfo,
   };
 };
