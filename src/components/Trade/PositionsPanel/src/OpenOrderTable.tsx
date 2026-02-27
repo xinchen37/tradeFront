@@ -73,7 +73,13 @@ export default function PositionsTable() {
             </TableRow>
           </TableHead>
           {activeOrders.length > 0 ? (
-            <TableBody>
+            <TableBody
+              sx={{
+                '& .MuiTableRow-root:last-child .MuiTableCell-root': {
+                  borderBottom: 'none',
+                },
+              }}
+            >
               {activeOrders.map((item) => (
                 <TableRow key={item.orderId}>
                   <StyleTbCell key={item.orderId}>

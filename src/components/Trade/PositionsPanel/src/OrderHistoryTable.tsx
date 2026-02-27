@@ -34,7 +34,13 @@ export default function OrderHistoryTable() {
             </TableRow>
           </TableHead>
           {orderHistory.length > 0 ? (
-            <TableBody>
+            <TableBody
+              sx={{
+                '& .MuiTableRow-root:last-child .MuiTableCell-root': {
+                  borderBottom: 'none',
+                },
+              }}
+            >
               {orderHistory.map((item) => (
                 <TableRow>
                   <StyleTbCell key={item.orderId}>

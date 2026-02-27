@@ -47,7 +47,13 @@ export default function TransactionHistoryTable() {
             </TableRow>
           </TableHead>
           {chainHistory.length > 0 ? (
-            <TableBody>
+            <TableBody
+              sx={{
+                '& .MuiTableRow-root:last-child .MuiTableCell-root': {
+                  borderBottom: 'none',
+                },
+              }}
+            >
               {chainHistory.map((item) => (
                 <TableRow>
                   <StyleTbCell key={item.transHash}>

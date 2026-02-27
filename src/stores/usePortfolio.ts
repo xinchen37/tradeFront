@@ -21,7 +21,7 @@ export const usePortfolio = create<userPortfolio>((set) => ({
   updatePortfolioTotal: async () => {
     try {
       const res = await bizPriTotal();
-      console.log(res);
+      // console.log(res);
       set({ portfolioTotal: res.data });
     } catch (error) {
       console.log(error);
@@ -30,7 +30,7 @@ export const usePortfolio = create<userPortfolio>((set) => ({
   updateUserOwnPortfolioInfo: async (info: BizPriStatisticsRequest) => {
     try {
       const res = await bizPriStatistics(info);
-      console.log(res);
+      // console.log(res);
       set({ userOwnPortfolioInfo: res.data });
     } catch (error) {
       console.log(error);

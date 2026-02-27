@@ -146,7 +146,13 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
             </TableRow>
           </TableHead>
           {activePositions.length > 0 ? (
-            <TableBody>
+            <TableBody
+              sx={{
+                '& .MuiTableRow-root:last-child .MuiTableCell-root': {
+                  borderBottom: 'none',
+                },
+              }}
+            >
               {activePositions.map((item) => (
                 <TableRow>
                   <StyleTbCell key={item.posId}>

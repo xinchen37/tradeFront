@@ -54,7 +54,7 @@ export default function Portfolio() {
         <AccountChartPanel />
       </Box>
       <Box className="border-layer flex min-h-63.25 flex-1 flex-col rounded-2xl border">
-        <TablesSection />
+        <TablesSection isLogin={isLogin} />
       </Box>
     </Box>
   );

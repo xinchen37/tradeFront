@@ -41,7 +41,13 @@ export default function TransactionHistoryTable() {
             </TableRow>
           </TableHead>
           {transactionHistory.length > 0 ? (
-            <TableBody>
+            <TableBody
+              sx={{
+                '& .MuiTableRow-root:last-child .MuiTableCell-root': {
+                  borderBottom: 'none',
+                },
+              }}
+            >
               {transactionHistory.map((item) => (
                 <TableRow>
                   <StyleTbCell key={item.id}>

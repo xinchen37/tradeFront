@@ -29,7 +29,13 @@ export default function BalanceTable() {
               </StyleThCell>
             </TableRow>
           </TableHead>
-          <TableBody>
+          <TableBody
+            sx={{
+              '& .MuiTableRow-root:last-child .MuiTableCell-root': {
+                borderBottom: 'none',
+              },
+            }}
+          >
             {accountAssetList.map((item) => {
               // 计算总余额：avbAmount + frozenAmount
               const totalBalance = item.balanceDetails.reduce(

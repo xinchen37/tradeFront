@@ -28,7 +28,13 @@ export default function FundingHistoryTable() {
             </TableRow>
           </TableHead>
           {fundingHistory.length > 0 ? (
-            <TableBody>
+            <TableBody
+              sx={{
+                '& .MuiTableRow-root:last-child .MuiTableCell-root': {
+                  borderBottom: 'none',
+                },
+              }}
+            >
               <TableRow>
                 <StyleTbCell>
                   <Box className="flex flex-col gap-y-1">
