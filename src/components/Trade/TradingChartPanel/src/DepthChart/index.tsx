@@ -7,7 +7,6 @@ import { throttle } from 'radash';
 
 import { type IDepthItem, useDepthData } from '@/hooks/useDepthData';
 import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
-import { marketDataService } from '@/lib/ws/market-data';
 import { useGlobalData } from '@/stores/useGlobalData';
 import { theme } from '@/theme/mui-theme';
 import { Decimal, formatNumber } from '@/utils';
@@ -53,9 +52,9 @@ export default function DepthChart(props: DepthChartProps) {
 
   const { isPricedByUSD } = useGlobalData();
 
-  const [curPrice, setCurPrice] = useState(0);
+  // const [curPrice] = useState(0);
 
-  const { depthData } = useDepthData();
+  const { depthData, midPrice: curPrice } = useDepthData();
 
   const halfScaleSize = 4;
   const minVisibleCount = 10;
@@ -88,12 +87,12 @@ export default function DepthChart(props: DepthChartProps) {
    * 图中可见数据
    */
   const visibleBids = useMemo(() => {
-    return depthData.bids.filter((item) => item.price < curPrice).slice(0, visibleCount);
-  }, [depthData, visibleCount, curPrice]);
+    return depthData.bids.slice(0, visibleCount);
+  }, [depthData, visibleCount]);
 
   const visibleAsks = useMemo(() => {
-    return depthData.asks.filter((item) => item.price > curPrice).slice(-visibleCount);
-  }, [depthData, visibleCount, curPrice]);
+    return depthData.asks.slice(-visibleCount);
+  }, [depthData, visibleCount]);
 
   /**
    * y轴 最大值
@@ -278,11 +277,6 @@ export default function DepthChart(props: DepthChartProps) {
     },
     [curPrice],
   );
-
-  useEffect(() => {
-    const subs = [marketDataService.latestTradeDeal$.subscribe((data) => setCurPrice(data.price))];
-    return () => subs.forEach((sub) => sub.unsubscribe());
-  }, []);
 
   useEffect(() => {
     setVisibleCount((v) => (v ? v : Math.max(depthData.asks.length, depthData.bids.length)));
