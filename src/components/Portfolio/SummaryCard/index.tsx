@@ -3,18 +3,15 @@ import { useMemo } from 'react';
 import { Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 
+import { COIN, COIN_DECIMAL } from '@/common/config';
+import { useAccount } from '@/hooks/useAccount';
 import { usePortfolio } from '@/stores/usePortfolio';
+import { formatNumber } from '@/utils/number';
 
 export default function Statistics() {
   const { portfolioTotal } = usePortfolio();
-  // 使用 useMemo 缓存计算逻辑
-  const totalAssets = useMemo(() => {
-    return typeof portfolioTotal?.totalUserAsset === 'number' ? portfolioTotal.totalUserAsset : 0;
-  }, [portfolioTotal]);
 
-  const totalPnL = useMemo(() => {
-    return portfolioTotal?.totalPnl ?? 0;
-  }, [portfolioTotal]);
+  const { totalEquity, unrealizedPnl } = useAccount();
 
   const volume14D = useMemo(() => {
     return portfolioTotal?.days14Volume ?? 0;
@@ -29,15 +26,19 @@ export default function Statistics() {
       <Box className="flex flex-col gap-y-2">
         <Typography variant="subtitle2">Total Account Assets</Typography>
         <Typography variant="h4" className="font-bold">
-          {Number(totalAssets).toFixed(2)} USD1
+          {formatNumber(totalEquity, { decimals: COIN_DECIMAL, fixedDecimals: true })} {COIN}
         </Typography>
       </Box>
       <Box className="flex flex-col gap-y-2">
         <Typography variant="subtitle2" color="textSecondary">
           Total PnL
         </Typography>
-        <Typography variant="h6" className="font-medium">
-          ${Number(totalPnL) > 0 ? `+${Number(totalPnL).toFixed(2)}` : Number(totalPnL).toFixed(2)}
+        <Typography
+          variant="h6"
+          className="font-medium"
+          color={Number(unrealizedPnl) < 0 ? 'short' : Number(unrealizedPnl) === 0 ? '' : 'long'}
+        >
+          {formatNumber(unrealizedPnl, { decimals: COIN_DECIMAL, fixedDecimals: true })}
         </Typography>
       </Box>
       <Box className="flex flex-col gap-y-2">
@@ -45,7 +46,11 @@ export default function Statistics() {
           14D Volume
         </Typography>
         <Typography variant="h6" className="font-medium">
-          ${Number(volume14D).toFixed(2)}
+          {formatNumber(volume14D, {
+            decimals: COIN_DECIMAL,
+            fixedDecimals: true,
+            currency: 'USD',
+          })}
         </Typography>
       </Box>
       <Box className="flex flex-col gap-y-2">
@@ -53,7 +58,11 @@ export default function Statistics() {
           Total Volume
         </Typography>
         <Typography variant="h6" className="font-medium">
-          ${Number(totalVolume).toFixed(2)}
+          {formatNumber(totalVolume, {
+            decimals: COIN_DECIMAL,
+            fixedDecimals: true,
+            currency: 'USD',
+          })}
         </Typography>
       </Box>
     </>

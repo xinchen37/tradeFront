@@ -59,3 +59,5 @@ export const USER_ACCOUNT_TYPE = 2;
 
 // 帐户币种 USD1 资产
 export const COIN = 'USD1';
+
+export const COIN_DECIMAL = 2;

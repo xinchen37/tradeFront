@@ -9,6 +9,7 @@ import Typography from '@mui/material/Typography';
 
 import type { CommonUserListResponse } from '@/api/common/common-dto';
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
+import { COIN, COIN_DECIMAL } from '@/common/config';
 import { useAccount } from '@/hooks/useAccount';
 import { useCommon } from '@/stores/common';
 import { usePortfolio } from '@/stores/usePortfolio';
@@ -62,7 +63,7 @@ export default function AccountInfoPanel() {
   const isAddress = (str: string) => /^0x[a-fA-F0-9]{40}$/.test(str);
 
   return (
-    <Box className="flex w-[480px] flex-col gap-y-6 p-6">
+    <Box className="flex w-120 flex-col gap-y-6 p-6">
       <Box className="flex justify-between">
         <Box className="flex flex-col gap-y-2">
           <Typography variant="subtitle2">Account Balance</Typography>
@@ -70,7 +71,7 @@ export default function AccountInfoPanel() {
             {isLogin ? (
               <Typography variant="h4" className="font-bold" color="primary">
                 {formatNumber(userOwnPortfolioInfo?.accountBalance ?? '0', {
-                  decimals: 2,
+                  decimals: COIN_DECIMAL,
                 })}
               </Typography>
             ) : (
@@ -79,7 +80,7 @@ export default function AccountInfoPanel() {
               </Typography>
             )}
             <Typography variant="h4" className="font-bold">
-              USD1
+              {COIN}
             </Typography>
           </Box>
           {isLogin ? (
@@ -89,13 +90,13 @@ export default function AccountInfoPanel() {
             >
               +
               {formatNumber(userOwnPortfolioInfo?.dayStartBalance ?? '0', {
-                decimals: 2,
+                decimals: COIN_DECIMAL,
               })}{' '}
               (+{' '}
               {formatNumber(
                 Decimal.mul(userOwnPortfolioInfo?.accBalChangeRate || '0', 100) ?? '0',
                 {
-                  decimals: 2,
+                  decimals: COIN_DECIMAL,
                 },
               )}
               %)
@@ -145,7 +146,7 @@ export default function AccountInfoPanel() {
             Fee (Maker / Taker)
           </Typography>
 
-          {isLogin ? (
+          {isLogin && activeAccount?.userLevel ? (
             <Typography variant="tag" color="primary" className="font-medium">
               VIP{activeAccount?.userLevel}
             </Typography>
@@ -153,14 +154,8 @@ export default function AccountInfoPanel() {
         </Box>
         {isLogin ? (
           <Typography variant="h5" className="font-medium">
-            {formatNumber(Decimal.mul(userOwnPortfolioInfo?.makerFee || '0', 100) ?? '0', {
-              decimals: 2,
-            })}
-            % /{' '}
-            {formatNumber(Decimal.mul(userOwnPortfolioInfo?.takerFee || '0', 100) ?? '0', {
-              decimals: 2,
-            })}
-            %
+            {Decimal.mul(userOwnPortfolioInfo?.makerFee || '0', 100).toFixed()}% /{' '}
+            {Decimal.mul(userOwnPortfolioInfo?.takerFee || '0', 100).toFixed()}%
           </Typography>
         ) : (
           <Typography variant="h5" className="font-medium">
@@ -180,11 +175,11 @@ export default function AccountInfoPanel() {
               <Typography variant="subtitle2">
                 +
                 {formatNumber(userOwnPortfolioInfo?.pnl7Day ?? '0', {
-                  decimals: 2,
+                  decimals: COIN_DECIMAL,
                 })}{' '}
                 (+
                 {formatNumber(userOwnPortfolioInfo?.pnlChangeRate ?? '0', {
-                  decimals: 2,
+                  decimals: COIN_DECIMAL,
                 })}
                 %)
               </Typography>
@@ -198,11 +193,10 @@ export default function AccountInfoPanel() {
             </Typography>
             <Typography variant="subtitle2">
               {isLogin
-                ? formatNumber(userOwnPortfolioInfo?.volume7Day ?? '0', {
-                    decimals: 2,
-                  })
-                : '-'}{' '}
-              USD1
+                ? `${formatNumber(userOwnPortfolioInfo?.volume7Day ?? '0', {
+                    decimals: COIN_DECIMAL,
+                  })} ${COIN}`
+                : '-'}
             </Typography>
           </Box>
           <Box className="flex justify-between">
@@ -212,11 +206,10 @@ export default function AccountInfoPanel() {
             <Typography variant="subtitle2">
               {' '}
               {isLogin
-                ? formatNumber(userOwnPortfolioInfo?.volume14Day ?? '0', {
-                    decimals: 2,
-                  })
-                : '-'}{' '}
-              USD1
+                ? `${formatNumber(userOwnPortfolioInfo?.volume14Day ?? '0', {
+                    decimals: COIN_DECIMAL,
+                  })} ${COIN}`
+                : '-'}
             </Typography>
           </Box>
           <Divider className="border-[#6666664D]" />
@@ -227,11 +220,10 @@ export default function AccountInfoPanel() {
             <Typography variant="subtitle2">
               {' '}
               {isLogin
-                ? formatNumber(userOwnPortfolioInfo?.totalVolume ?? '0', {
-                    decimals: 2,
-                  })
+                ? `${formatNumber(userOwnPortfolioInfo?.totalVolume ?? '0', {
+                    decimals: COIN_DECIMAL,
+                  })} ${COIN}`
                 : '-'}{' '}
-              USD1
             </Typography>
           </Box>
           <Box className="flex justify-between">
@@ -240,11 +232,10 @@ export default function AccountInfoPanel() {
             </Typography>
             <Typography variant="subtitle2">
               {isLogin
-                ? formatNumber(userOwnPortfolioInfo?.totalDeposit ?? '0', {
-                    decimals: 2,
-                  })
-                : '-'}{' '}
-              USD1
+                ? `${formatNumber(userOwnPortfolioInfo?.totalDeposit ?? '0', {
+                    decimals: COIN_DECIMAL,
+                  })} ${COIN}`
+                : '-'}
             </Typography>
           </Box>
           <Box className="flex justify-between">
@@ -253,11 +244,10 @@ export default function AccountInfoPanel() {
             </Typography>
             <Typography variant="subtitle2">
               {isLogin
-                ? formatNumber(userOwnPortfolioInfo?.totalWithdraw ?? '0', {
-                    decimals: 2,
-                  })
-                : '-'}{' '}
-              USD1
+                ? `${formatNumber(userOwnPortfolioInfo?.totalWithdraw ?? '0', {
+                    decimals: COIN_DECIMAL,
+                  })} ${COIN}`
+                : '-'}
             </Typography>
           </Box>
         </Box>
