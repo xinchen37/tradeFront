@@ -85,20 +85,15 @@ export default function AccountInfoPanel() {
           </Box>
           {isLogin ? (
             <Typography
-              color={Number(userOwnPortfolioInfo?.dayStartBalance) < 0 ? 'short' : 'long'}
+              color={Number(userOwnPortfolioInfo?.accBalChange) < 0 ? 'short' : 'long'}
               variant="subtitle1"
             >
-              +
-              {formatNumber(userOwnPortfolioInfo?.dayStartBalance ?? '0', {
+              {Number(userOwnPortfolioInfo?.accBalChange) < 0 ? '-' : '+'}
+              {formatNumber(userOwnPortfolioInfo?.accBalChange ?? '0', {
                 decimals: COIN_DECIMAL,
               })}{' '}
-              (+{' '}
-              {formatNumber(
-                Decimal.mul(userOwnPortfolioInfo?.accBalChangeRate || '0', 100) ?? '0',
-                {
-                  decimals: COIN_DECIMAL,
-                },
-              )}
+              ({`${Number(userOwnPortfolioInfo?.accBalChange) < 0 ? '-' : '+'}`}
+              {Decimal.mul(userOwnPortfolioInfo?.accBalChangeRate || '0', 100).toFixed(2)}
               %)
             </Typography>
           ) : (

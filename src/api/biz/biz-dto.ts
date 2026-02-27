@@ -250,5 +250,6 @@ export interface BizPriStatisticsResponse {
   totalWithdraw: string; //	总提币
   accountBalance: string; //	账户余额
   dayStartBalance: string; //	0点的账户余额
+  accBalChange: string; // 账户余额变化额
   accBalChangeRate: string; //账户余额变化率(小数)
 }
