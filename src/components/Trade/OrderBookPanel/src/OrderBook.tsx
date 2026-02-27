@@ -314,16 +314,13 @@ function OrderBookLayout({
         <OrderBookHeader />
         <OrderBookList
           orderBookGridType={OrderBookGrid.long}
-          records={depthData.bids
-            .slice(0, 22)
-            .toReversed()
-            .map((order) => ({
-              price: order.price,
-              size: order.quantity,
-              total: order.totalQuantity,
-              totalPrice: order.totalPrice,
-              percentage: Decimal.div(order.totalQuantity, bidsTotal).mul(100).toString(),
-            }))}
+          records={depthData.bids.slice(0, 22).map((order) => ({
+            price: order.price,
+            size: order.quantity,
+            total: order.totalQuantity,
+            totalPrice: order.totalPrice,
+            percentage: Decimal.div(order.totalQuantity, bidsTotal).mul(100).toString(),
+          }))}
         />
       </Box>
     );
