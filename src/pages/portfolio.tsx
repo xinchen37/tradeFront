@@ -17,23 +17,27 @@ export default function Portfolio() {
   const { isLogin } = useAccount();
   const { updateSubAccountBalanceList } = useUserData();
   useEffect(() => {
-    updateSubAccountBalanceList();
-  }, [isLogin]);
+    if (isLogin) {
+      updateSubAccountBalanceList();
+    }
+  }, [isLogin, updateSubAccountBalanceList]);
   const { updateUserList, userName, hasNonMainUser } = useCommon();
   const { updatePortfolioTotal, updateUserOwnPortfolioInfo } = usePortfolio();
   // 只在组件挂载时执行一次
   useEffect(() => {
-    updateUserList();
-    updatePortfolioTotal();
-  }, [isLogin]); // 空依赖数组确保只在挂载时执行
+    if (isLogin) {
+      updateUserList();
+      updatePortfolioTotal();
+    }
+  }, [isLogin, updateUserList, updatePortfolioTotal]); // 空依赖数组确保只在挂载时执行
   useEffect(() => {
-    if (userName) {
+    if (userName && isLogin) {
       updateUserOwnPortfolioInfo({
         userName: userName || '',
         isMain: true,
       });
     }
-  }, [isLogin, userName]); // 依赖 userName，当其变化时重新执行
+  }, [isLogin, userName, updateUserOwnPortfolioInfo]); // 依赖 userName，当其变化时重新执行
 
   return (
     <Box className="mx-auto flex h-full max-w-7xl flex-col gap-y-2 py-2">
@@ -49,7 +53,7 @@ export default function Portfolio() {
         <Divider orientation="vertical" className="border-[#6666664D]" />
         <AccountChartPanel />
       </Box>
-      <Box className="border-layer flex min-h-[253px] flex-1 flex-col rounded-2xl border">
+      <Box className="border-layer flex min-h-63.25 flex-1 flex-col rounded-2xl border">
         <TablesSection />
       </Box>
     </Box>

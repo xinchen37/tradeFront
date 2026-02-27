@@ -12,7 +12,7 @@ export default function SubAccount() {
   const { updateSubAccountBalanceList } = useUserData();
   useEffect(() => {
     updateSubAccountBalanceList();
-  }, []);
+  }, [updateSubAccountBalanceList]);
   return (
     <Box className="mx-auto flex h-full max-w-7xl flex-col gap-y-2 py-2">
       <Header />
