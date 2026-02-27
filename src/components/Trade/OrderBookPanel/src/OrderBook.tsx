@@ -278,17 +278,14 @@ function OrderBookLayout({
           <OrderBookHeader />
           <Box className="flex h-58 items-end">
             <OrderBookList
-              orderBookGridType={OrderBookGrid.long}
-              records={depthData.bids
-                .slice(-10)
-                .toReversed()
-                .map((order) => ({
-                  price: order.price,
-                  size: order.quantity,
-                  total: order.totalQuantity,
-                  totalPrice: order.totalPrice,
-                  percentage: Decimal.div(order.totalQuantity, bidsTotal).mul(100).toString(),
-                }))}
+              orderBookGridType={OrderBookGrid.short}
+              records={depthData.asks.slice(0, 10).map((order) => ({
+                price: order.price,
+                size: order.quantity,
+                total: order.totalQuantity,
+                totalPrice: order.totalPrice,
+                percentage: Decimal.div(order.totalQuantity, asksTotal).mul(100).toString(),
+              }))}
             />
           </Box>
         </Box>
@@ -296,17 +293,14 @@ function OrderBookLayout({
         <Box className="p-4">
           <Box className="h-58">
             <OrderBookList
-              orderBookGridType={OrderBookGrid.short}
-              records={depthData.asks
-                .slice(0, 10)
-                .toReversed()
-                .map((order) => ({
-                  price: order.price,
-                  size: order.quantity,
-                  total: order.totalQuantity,
-                  totalPrice: order.totalPrice,
-                  percentage: Decimal.div(order.totalQuantity, asksTotal).mul(100).toString(),
-                }))}
+              orderBookGridType={OrderBookGrid.long}
+              records={depthData.bids.slice(-10).map((order) => ({
+                price: order.price,
+                size: order.quantity,
+                total: order.totalQuantity,
+                totalPrice: order.totalPrice,
+                percentage: Decimal.div(order.totalQuantity, bidsTotal).mul(100).toString(),
+              }))}
             />
           </Box>
         </Box>
