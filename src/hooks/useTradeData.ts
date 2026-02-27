@@ -32,15 +32,17 @@ export const useTradeData = () => {
   // 卖一
   const ask = useMemo(() => {
     const asks = depthData?.asks || [];
-    const down = asks.sort((a, b) => Number(b.price) - Number(a.price));
+    const down = asks.sort((a, b) => Number(a.price) - Number(b.price));
+    // return asks.at(-1);
     return down[0];
   }, [depthData?.asks]);
 
   // 买一
   const bid = useMemo(() => {
     const bids = depthData?.bids || [];
-    const up = bids.sort((a, b) => Number(a.price) - Number(b.price));
+    const up = bids.sort((a, b) => Number(b.price) - Number(a.price));
     return up[0];
+    // return bids.at(0)
   }, [depthData?.bids]);
 
   /**
