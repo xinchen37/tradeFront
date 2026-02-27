@@ -8,6 +8,7 @@ import OrderHistoryTable from '@/components/Trade/PositionsPanel/src/OrderHistor
 import { useAccount } from '@/hooks';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 
+import DepositWithdrawTable from './src/DepositWithdrawTable';
 // import ClosePLTable from './src/ClosePLTable';
 import FundingHistoryTable from './src/FundingHistoryTable';
 import OpenOrderTable from './src/OpenOrderTable';
@@ -28,6 +29,7 @@ const TabList = {
   // 'Closed P&L': 4,
   'Funding History': 5,
   'Transaction History': 6,
+  'Deposits & Withdrawals': 7,
 } as const;
 
 export default function PositionsPanel() {
@@ -40,6 +42,7 @@ export default function PositionsPanel() {
     // updateRealizedPnlList,
     updateFundingHistory,
     updateTransactionHistory,
+    updateChainHistory,
     reset,
   } = useTradeRecord();
 
@@ -54,6 +57,7 @@ export default function PositionsPanel() {
       // updateRealizedPnlList({ ...pages }),
       updateFundingHistory({ ...pages }),
       updateTransactionHistory({ ...pages, recordType: 0, toDate: null, fromDate: null }),
+      updateChainHistory({ ...pages }),
     ]);
   }, [
     updatePositions,
@@ -63,6 +67,7 @@ export default function PositionsPanel() {
     // updateRealizedPnlList,
     updateFundingHistory,
     updateTransactionHistory,
+    updateChainHistory,
   ]);
 
   const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof TabList>>(TabList['Positions']);
@@ -99,6 +104,10 @@ export default function PositionsPanel() {
       case TabList['Transaction History']:
         updateTransactionHistory({ ...pages, recordType: 0, toDate: null, fromDate: null });
         break;
+
+      case TabList['Deposits & Withdrawals']:
+        updateChainHistory({ ...pages });
+        break;
       default:
         break;
     }
@@ -112,6 +121,7 @@ export default function PositionsPanel() {
     // updateRealizedPnlList,
     updateFundingHistory,
     updateTransactionHistory,
+    updateChainHistory,
   ]);
 
   return (
@@ -128,6 +138,7 @@ export default function PositionsPanel() {
       {/* {curTabIndex === TabList['Closed P&L'] ? <ClosePLTable /> : null} */}
       {curTabIndex === TabList['Funding History'] ? <FundingHistoryTable /> : null}
       {curTabIndex === TabList['Transaction History'] ? <TransactionHistoryTable /> : null}
+      {curTabIndex === TabList['Deposits & Withdrawals'] ? <DepositWithdrawTable /> : null}
     </Box>
   );
 }

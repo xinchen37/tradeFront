@@ -29,10 +29,10 @@ export interface BizWithdrawLimitInfoResponse {
 
 export interface BizChainHistoryRequest {
   type?: number; //	类型(1-充值 2-提现)
-  startTime?: string; //	开始时间戳(毫秒)
-  endTime?: string; //结束时间戳(毫秒)
-  pageSize?: string; //页大小;
-  pageNo?: string; //页编号
+  startTime?: number; //	开始时间戳(毫秒)
+  endTime?: number; //结束时间戳(毫秒)
+  pageSize?: number; //页大小;
+  pageNo?: number; //页编号
 }
 
 export interface BizChainHistoryResponse {

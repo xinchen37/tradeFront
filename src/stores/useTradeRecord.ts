@@ -1,8 +1,13 @@
 import { tryit } from 'radash';
 import { create } from 'zustand';
 
-import { bizAssetHistory } from '@/api/biz';
-import type { BizAssetHistoryRequest, BizAssetHistoryResponse } from '@/api/biz/biz-dto';
+import { bizAssetHistory, bizChainHistory } from '@/api/biz';
+import type {
+  BizAssetHistoryRequest,
+  BizAssetHistoryResponse,
+  BizChainHistoryRequest,
+  BizChainHistoryResponse,
+} from '@/api/biz/biz-dto';
 // 假设 tryit 是一个工具函数
 
 import { orderActiveOrderList, orderOrderHistory, orderTradeHistory } from '@/api/order';
@@ -98,6 +103,15 @@ type TradeRecord = {
 
   updateFundingHistory: (params: PositionFundingsRequest) => Promise<void>;
 
+  /**
+   *
+   * @description 链上充值记录
+   */
+
+  chainHistory: BizChainHistoryResponse['records'];
+
+  updateChainHistory: (params: BizChainHistoryRequest) => Promise<void>;
+
   reset: () => void;
 };
 
@@ -111,6 +125,7 @@ export const useTradeRecord = create<TradeRecord>((set) => ({
   realizedPnlList: [],
   transactionHistory: [],
   fundingHistory: [],
+  chainHistory: [],
 
   // 更新仓位列表
   updatePositions: async (params: PosPositionRequest) => {
@@ -161,6 +176,12 @@ export const useTradeRecord = create<TradeRecord>((set) => ({
     if (err) return;
     set({ fundingHistory: res.data.records });
   },
+
+  updateChainHistory: async (params: BizChainHistoryRequest) => {
+    const [err, res] = await tryit(bizChainHistory)(params);
+    if (err) return;
+    set({ chainHistory: res.data.records });
+  },
   reset: () => {
     set({
       orderHistory: [],
@@ -168,6 +189,7 @@ export const useTradeRecord = create<TradeRecord>((set) => ({
       realizedPnlList: [],
       transactionHistory: [],
       fundingHistory: [],
+      chainHistory: [],
     });
   },
 }));
