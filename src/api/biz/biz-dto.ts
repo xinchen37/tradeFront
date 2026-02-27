@@ -119,8 +119,8 @@ export interface BizTransferListRequest {
   transferSide?: string; //	划转方向 1-划出 2-划入
   startTime?: string; //开始时间(毫秒时间戳)
   endTime?: string; //结束时间(毫秒时间戳)
-  pageSize?: string; //页大小;
-  pageNo?: string; //页编号
+  pageSize?: number; //页大小;
+  pageNo?: number; //页编号
 }
 
 export interface BizTransferListResponse {

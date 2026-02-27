@@ -42,8 +42,8 @@ export interface PositionFundingsRequest {
   fromTime?: string; //	开始日期
   toTime?: string; //	截止日期
   symbol?: string; //	币对符号，如 BTC/USDT
-  pageNo?: string; //	页码，默认 1
-  pageSize?: string; //	每页记录数，默认 10
+  pageNo?: number; //	页码，默认 1
+  pageSize?: number; //	每页记录数，默认 10
 }
 
 export interface PositionFundingsResponse {
@@ -77,8 +77,8 @@ export interface PositionSelectProfitRecordRequest {
   symbol?: string; //	交易对符号（如 BTCUSDT）
   fromTime?: string; //	开始时间
   toTime?: string; //	结束时间
-  pageNo?: string; //	页码，默认 1
-  pageSize?: string; //	每页条数，默认 10
+  pageNo?: number; //	页码，默认 1
+  pageSize?: number; //	每页条数，默认 10
 }
 
 export interface PositionSelectProfitRecordResponse {
