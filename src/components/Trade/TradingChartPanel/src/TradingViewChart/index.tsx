@@ -113,7 +113,7 @@ function Trade() {
 
       chart.onIntervalChanged().subscribe(null, (interval) => {
         // console.log('interval:', interval);
-        subMarketData(interval);
+        subKlineData({ symbol: symbol!, interval: interval });
       });
     });
     return () => {
