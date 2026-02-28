@@ -13,11 +13,12 @@ const getBars: IDatafeedChartApi['getBars'] = (
 ) => {
   (async () => {
     const { to } = periodParams;
+    console.log(symbolInfo, 'symbolInfo symbolInfo');
 
     try {
       const { data } = await markKline({
         period: toggleResolution(resolution),
-        symbol: 2,
+        symbol: symbolInfo.name,
         limit: 1000,
         endTime: dayjs(to * 1000).toISOString(),
       });

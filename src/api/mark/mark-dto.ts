@@ -1,7 +1,7 @@
 export interface MarkKlineRequest {
-  symbol: number; //			合约交易对
+  symbol: string; //			合约交易对
   period: string; //			K线周期，可选值：1MIN, 5MIN, 15MIN, 30MIN, 1HOUR, 4HOUR, 1DAY, 1WEEK
-  endTime?: string; //		结束时间，ISO 8601格式，默认当前时间
+  endTime?: string | number; //		结束时间，ISO 8601格式，默认当前时间
   limit: number; //			查询数量，范围：1-10000
 }
 
