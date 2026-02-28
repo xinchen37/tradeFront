@@ -37,7 +37,7 @@ export type DepthChartProps = {
 export default function DepthChart(props: DepthChartProps) {
   const {
     xScaleHeight: marginY = 25,
-    yScaleWidth: marginX = 50,
+    yScaleWidth: marginX = 65,
     buyColor = {
       fill: theme.palette.long.main + '33', // 0.4透明度
       stroke: theme.palette.long.main,
@@ -410,7 +410,7 @@ export default function DepthChart(props: DepthChartProps) {
                   text={formatNumber(v.curYScale, { decimals: qtyFractionDigits })}
                   fill={theme.palette.text.secondary}
                   fontSize={12}
-                  x={chartWidth + 4 + 2}
+                  x={chartWidth + 2 + 2}
                   y={+v.y - 5}
                   verticalAlign="middle"
                 />

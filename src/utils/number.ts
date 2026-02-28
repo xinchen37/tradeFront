@@ -31,7 +31,8 @@ const isValidDecimal = (val: unknown) => {
     // 检查值是否为 null 或 undefined
     if (val === null || val === undefined) return false;
     // 检查值是否为 string 或 number 类型
-    if (typeof val !== 'string' && typeof val !== 'number') return false; // 显式类型检查
+    if (typeof val !== 'string' && typeof val !== 'number' && !(val instanceof Decimal))
+      return false; // 显式类型检查
     // 检查值是否为空字符串（去除空格后）
     if (String(val).trim() === '') return false;
 
