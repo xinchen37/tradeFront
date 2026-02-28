@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
 import Box from '@mui/material/Box';
@@ -10,10 +10,10 @@ import {
   widget,
 } from 'charting_library';
 
+import { useSubMarketData } from '@/hooks/useSubMarketData';
 import { datafeed } from '@/lib/tradingview/datafeed';
-import { marketDataService } from '@/lib/ws/market-data';
+import { useGlobalData } from '@/stores/useGlobalData';
 import { theme } from '@/theme/mui-theme';
-import { toggleResolution } from '@/utils';
 
 import genCustomCssUrl from './genCustomCss';
 
@@ -24,22 +24,15 @@ function Trade() {
   const { symbol } = useParams();
   const navigate = useNavigate();
 
+  const { subKlineData, subMarketData, subOrderDepthData } = useSubMarketData();
+
+  const { curTick } = useGlobalData();
+
   if (!symbol) {
     navigate({ pathname: '/trade/BTC-USD1' }, { replace: true });
   }
 
   const chartContainerRef = useRef<HTMLDivElement>(null);
-
-  const subMarketData = useCallback(
-    (interval: ResolutionString) => {
-      marketDataService.subscribe({
-        symbol: symbol!,
-        period: toggleResolution(interval),
-        topics: ['allTickers', 'kline', 'markPrice', 'ticker24h', 'tradeDeals'],
-      });
-    },
-    [symbol],
-  );
 
   useEffect(() => {
     const custom_css_url = genCustomCssUrl(theme);
@@ -130,8 +123,19 @@ function Trade() {
   });
 
   useEffect(() => {
-    subMarketData(DefaultInterval);
-  }, []);
+    if (!symbol) return;
+    subKlineData({ symbol: symbol!, interval: DefaultInterval });
+  }, [subKlineData, symbol]);
+
+  useEffect(() => {
+    if (!symbol) return;
+    subMarketData({ symbol: symbol! });
+  }, [subMarketData, symbol]);
+
+  useEffect(() => {
+    if (!symbol) return;
+    subOrderDepthData({ symbol: symbol!, tick: curTick });
+  }, [subOrderDepthData, symbol, curTick]);
 
   return <Box ref={chartContainerRef} className="h-full w-full" />;
 }
