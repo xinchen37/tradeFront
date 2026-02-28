@@ -1,7 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useParams } from 'react-router';
 
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
+
+import { useSubMarketData } from '@/hooks/useSubMarketData';
+import { useGlobalData } from '@/stores/useGlobalData';
 
 import OrderBook from './src/OrderBook';
 import RecentTrades from './src/RecentTrades';
@@ -12,6 +16,15 @@ export default function OrderBookPanel() {
     'Recent Trades': 1,
   } as const;
   const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof TabList>>(TabList['Order Book']);
+
+  const { curTick } = useGlobalData();
+  const { symbol } = useParams();
+  const { subOrderDepthData } = useSubMarketData();
+
+  useEffect(() => {
+    if (!symbol) return;
+    subOrderDepthData({ symbol: symbol!, tick: curTick });
+  }, [subOrderDepthData, symbol, curTick]);
   return (
     <>
       <Tabs value={curTabIndex} onChange={(_, v) => setCurTabIndex(v)}>

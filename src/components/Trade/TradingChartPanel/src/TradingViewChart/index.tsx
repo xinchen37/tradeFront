@@ -12,7 +12,6 @@ import {
 
 import { useSubMarketData } from '@/hooks/useSubMarketData';
 import { datafeed } from '@/lib/tradingview/datafeed';
-import { useGlobalData } from '@/stores/useGlobalData';
 import { theme } from '@/theme/mui-theme';
 
 import genCustomCssUrl from './genCustomCss';
@@ -24,9 +23,7 @@ function Trade() {
   const { symbol } = useParams();
   const navigate = useNavigate();
 
-  const { subKlineData, subMarketData, subOrderDepthData } = useSubMarketData();
-
-  const { curTick } = useGlobalData();
+  const { subKlineData, subMarketData } = useSubMarketData();
 
   if (!symbol) {
     navigate({ pathname: '/trade/BTC-USD1' }, { replace: true });
@@ -131,11 +128,6 @@ function Trade() {
     if (!symbol) return;
     subMarketData({ symbol: symbol! });
   }, [subMarketData, symbol]);
-
-  useEffect(() => {
-    if (!symbol) return;
-    subOrderDepthData({ symbol: symbol!, tick: curTick });
-  }, [subOrderDepthData, symbol, curTick]);
 
   return <Box ref={chartContainerRef} className="h-full w-full" />;
 }
