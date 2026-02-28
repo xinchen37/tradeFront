@@ -27,7 +27,7 @@ import { PositionTpSlBtn } from './PositionMarketTPSL';
 
 export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?: number }) {
   const { activePositions } = useTradeRecord();
-  const { allTickers } = useTradeData();
+  const { allTickers, midPrice } = useTradeData();
   const { getSymbolInfo } = useTradePerpSymbol();
 
   /**
@@ -207,7 +207,7 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
                   </StyleTbCell>
                   <StyleTbCell align="right">
                     <ClosePositionBtn
-                      price={item.entryPrice}
+                      midPrice={midPrice}
                       markPrice={positionsMarkPrice(item.symbol)}
                       quantityDecimal={quantityDecimal(item.symbol)}
                       priceDecimal={priceDecimal(item.symbol)}

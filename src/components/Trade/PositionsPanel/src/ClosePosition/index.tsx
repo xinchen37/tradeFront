@@ -23,7 +23,7 @@ import { safeSplit } from '@/utils/string';
 // import { useTradeOrder } from '@/stores/useTradeOrder';
 
 type CloseBtnProps = {
-  price: string;
+  midPrice: string;
   markPrice: string;
   quantityDecimal?: number;
   priceDecimal?: number;
@@ -68,7 +68,7 @@ type FormValues = {
 
 export function ClosePositionDialog({
   onCancel,
-  price,
+  midPrice,
   quantityDecimal = 3,
   priceDecimal = 4,
   amountDecimal = 2,
@@ -92,7 +92,7 @@ export function ClosePositionDialog({
   } = useForm<FormValues>({
     defaultValues: {
       size: position.aviQty,
-      price: price,
+      price: midPrice,
     },
   });
 
@@ -295,7 +295,7 @@ export function ClosePositionDialog({
           </Typography>
         </Box>
 
-        {isMarket && (
+        {!isMarket && (
           <Box className="flex flex-col gap-y-1">
             <Controller
               name="price"
@@ -318,7 +318,9 @@ export function ClosePositionDialog({
                   }}
                   priceMenu={{
                     midText: 'Mid',
-                    onMid: () => {},
+                    onMid: () => {
+                      setValue('price', midPrice);
+                    },
                     symbol: '',
                   }}
                 />
