@@ -61,7 +61,7 @@ function TradingPair({ isFavorite = false, label, icon, symbol }: TradingPairPro
     } catch (error) {
       console.log('error:', error);
     }
-  }, [isFavorite]);
+  }, [addFavoriteSymbol, isFavorite, removeFavoriteSymbol]);
 
   return (
     <Box className="flex items-center">
