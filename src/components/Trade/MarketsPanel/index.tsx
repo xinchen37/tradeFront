@@ -158,6 +158,8 @@ export default function MarketsPanel(props: Props) {
             `${symbol.volume}`,
           ])}
           onRequestSort={(order, orderBy) => setOrderParams({ order, orderBy })}
+          order={orderParams.order}
+          orderBy={orderParams.orderBy}
         />
       </Box>
     </Popover>

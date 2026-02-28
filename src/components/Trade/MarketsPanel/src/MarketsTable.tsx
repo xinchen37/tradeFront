@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback } from 'react';
 
 import Box from '@mui/material/Box';
 import Table from '@mui/material/Table';
@@ -18,40 +18,34 @@ type MarketTablesProps = {
   }[];
   data: ReactNode[][];
   onRequestSort?: (order: Order | null, orderBy: number | null) => void;
+  order?: Order | null;
+  orderBy?: number | null;
 };
 
-export default function MarketTables({ ths, data, onRequestSort }: MarketTablesProps) {
-  const [order, setOrder] = useState<Order | null>(null);
-
-  const [orderBy, setOrderby] = useState<number | null>(null);
-
+export default function MarketTables({
+  ths,
+  data,
+  onRequestSort,
+  order,
+  orderBy,
+}: MarketTablesProps) {
   const handleToggleOrder = useCallback(
     (i: number) => {
-      setOrderby((orderBy) => {
-        if (orderBy !== i) {
-          return i;
-        } else {
-          setOrder((order) => {
-            switch (order) {
-              case 'asc':
-                return 'desc';
-              case 'desc':
-                return null;
-              default:
-                return 'asc';
-            }
-          });
-          return orderBy;
+      if (orderBy !== i) {
+        onRequestSort?.('desc', i);
+      } else {
+        let nextOrder: Order | null = 'asc';
+        if (order === 'asc') {
+          nextOrder = 'desc';
+        } else if (order === 'desc') {
+          nextOrder = null;
         }
-      });
+        onRequestSort?.(nextOrder, i);
+      }
     },
 
-    [setOrder, setOrderby],
+    [onRequestSort, order, orderBy],
   );
-
-  useEffect(() => {
-    onRequestSort?.(order, orderBy);
-  }, [order, orderBy, onRequestSort]);
 
   return (
     <TableContainer>
@@ -65,7 +59,11 @@ export default function MarketTables({ ths, data, onRequestSort }: MarketTablesP
                   onClick={() => handleToggleOrder(i)}
                 >
                   <Box component={'span'}>{th.label}</Box>
-                  {th.sortable ? <ShortHandler order={orderBy === i ? order : null} /> : <></>}
+                  {th.sortable ? (
+                    <ShortHandler order={orderBy === i ? (order ?? null) : null} />
+                  ) : (
+                    <></>
+                  )}
                 </Box>
               </StyleThCell>
             ))}
