@@ -22,14 +22,16 @@ export default function Portfolio() {
     }
   }, [isLogin, updateSubAccountBalanceList]);
   const { updateUserList, userName, hasNonMainUser } = useCommon();
-  const { updatePortfolioTotal, updateUserOwnPortfolioInfo } = usePortfolio();
+  const { updatePortfolioTotal, updateUserOwnPortfolioInfo, reset } = usePortfolio();
   // 只在组件挂载时执行一次
   useEffect(() => {
     if (isLogin) {
       updateUserList();
       updatePortfolioTotal();
+    } else {
+      reset();
     }
-  }, [isLogin, updateUserList, updatePortfolioTotal]); // 空依赖数组确保只在挂载时执行
+  }, [isLogin, updateUserList, updatePortfolioTotal, reset]); // 空依赖数组确保只在挂载时执行
   useEffect(() => {
     if (userName && isLogin) {
       updateUserOwnPortfolioInfo({
