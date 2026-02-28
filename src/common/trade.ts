@@ -443,8 +443,8 @@ export type IUnrealized = {
 };
 export function getPositionUnrealized(params: IUnrealized) {
   // 盈利利润 =（markPrice - 开仓价）* 持仓数量 + 资金费用
-  const profit = Decimal.sub(params.markPrice || 0, params.entryPrice)
-    .mul(params.quantity)
+  const profit = Decimal.sub(params.markPrice || 0, params.entryPrice || 0)
+    .mul(params.quantity || 0)
     .toFixed();
 
   const pnlAmt = params.side === SIDE_TYPE.long ? profit : Decimal.sub(0, profit).toFixed();
