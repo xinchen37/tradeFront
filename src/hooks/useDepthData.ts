@@ -16,11 +16,11 @@ const calcTotal = (list: Pick<IDepthItem, 'price' | 'quantity'>[]) => {
       quantity: cur.quantity,
       price: cur.price,
       totalQuantity: pre.at(-1)?.totalQuantity
-        ? Decimal.add(pre.at(-1)!.totalQuantity, cur.quantity).toFixed(4)
+        ? Decimal.add(pre.at(-1)!.totalQuantity, cur.quantity).toFixed()
         : cur.quantity,
       totalPrice: pre.at(-1)?.totalPrice
-        ? Decimal.add(pre.at(-1)!.totalPrice, Decimal.mul(cur.price, cur.quantity)).toFixed(4)
-        : Decimal.mul(cur.price, cur.quantity).toFixed(4),
+        ? Decimal.add(pre.at(-1)!.totalPrice, Decimal.mul(cur.price, cur.quantity)).toFixed()
+        : Decimal.mul(cur.price, cur.quantity).toFixed(),
     });
     return pre;
   }, []);
