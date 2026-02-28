@@ -5,6 +5,7 @@ import Box from '@mui/material/Box';
 
 import {
   type ChartingLibraryWidgetOptions,
+  type IChartingLibraryWidget,
   type LanguageCode,
   type ResolutionString,
   widget,
@@ -30,6 +31,8 @@ function Trade() {
   }
 
   const chartContainerRef = useRef<HTMLDivElement>(null);
+
+  const tvWidget = useRef<IChartingLibraryWidget | null>(null);
 
   useEffect(() => {
     const custom_css_url = genCustomCssUrl(theme);
@@ -103,10 +106,12 @@ function Trade() {
       },
     };
 
-    const tvWidget = new widget(widgetOptions);
+    tvWidget.current = new widget(widgetOptions);
 
-    tvWidget.onChartReady(() => {
-      const chart = tvWidget.activeChart();
+    tvWidget.current.onChartReady(() => {
+      const chart = tvWidget.current?.activeChart();
+
+      if (!chart) return;
 
       chart.onIntervalChanged().subscribe(null, (interval) => {
         // console.log('interval:', interval);
@@ -128,6 +133,12 @@ function Trade() {
     if (!symbol) return;
     subMarketData({ symbol: symbol! });
   }, [subMarketData, symbol]);
+
+  useEffect(() => {
+    if (tvWidget.current && symbol) {
+      tvWidget.current.setSymbol(symbol, tvWidget.current.activeChart().resolution(), () => {});
+    }
+  }, [symbol, tvWidget]);
 
   return <Box ref={chartContainerRef} className="h-full w-full" />;
 }
