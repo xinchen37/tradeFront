@@ -155,8 +155,8 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
               }}
             >
               {activePositions.map((item) => (
-                <TableRow>
-                  <StyleTbCell key={item.posId}>
+                <TableRow key={item.posId}>
+                  <StyleTbCell>
                     <Box className="flex flex-col gap-y-1">
                       <Box className="flex items-center gap-x-1">
                         <Typography variant="subtitle1">
