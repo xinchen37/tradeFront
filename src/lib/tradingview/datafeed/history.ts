@@ -17,7 +17,7 @@ const getBars: IDatafeedChartApi['getBars'] = (
     try {
       const { data } = await markKline({
         period: toggleResolution(resolution),
-        symbol: 2,
+        symbol: symbolInfo.name,
         limit: 1000,
         endTime: dayjs(to * 1000).toISOString(),
       });
