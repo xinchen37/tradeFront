@@ -152,6 +152,7 @@ const MarginOverview = ({ isLogin }: Props) => {
           <TooltipSelect
             value={value}
             menus={positionsMenus}
+            trigger="click"
             onChange={(v) => {
               setValue(`${v}`);
             }}

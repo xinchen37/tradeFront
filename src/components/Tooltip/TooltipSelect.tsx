@@ -22,7 +22,7 @@ function TooltipSelect({
   menus,
   children,
   placement = 'bottom',
-  trigger = 'hover',
+  trigger = 'click',
   arrow = false,
   slotProps = {
     popper: {
@@ -139,7 +139,7 @@ function TooltipSelect({
               <Box onClick={handleTooltipOpen}>{children}</Box>
             ) : (
               <Box
-                className="flex min-w-2.5 cursor-pointer items-center gap-x-1"
+                className="flex min-w-2.5 cursor-pointer items-center gap-x-0"
                 onClick={handleTooltipOpen}
               >
                 <Typography component={'span'} className="text-[14px] font-medium">
