@@ -22,7 +22,7 @@ export interface MarkKlineResponse {
 export interface MarkTradesRequest {
   symbol: string; //		合约交易对
   limit: string; //			查询数量，范围：1-30
-  tick: string; //  聚合颗粒度
+  tick?: string; //  聚合颗粒度
 }
 export interface MarkTradesResponse {
   matchId: number; //			taker撮合记录ID
