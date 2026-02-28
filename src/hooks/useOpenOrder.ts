@@ -153,7 +153,7 @@ export const useOpenOrder = () => {
 
   // Symbol Coins info
   const symbolCoins = useMemo(() => {
-    const coins = symbol.split('-');
+    const coins = symbol?.split('-') || [];
     const coinsInfo = coins.map((coinName, index) => {
       const coin = {
         name: coinName,

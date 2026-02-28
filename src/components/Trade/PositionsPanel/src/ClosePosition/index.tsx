@@ -18,6 +18,7 @@ import TradeInput from '@/components/Trade/TradeInput';
 import { useToast } from '@/hooks/useToast';
 import { Decimal, formatNumber } from '@/utils/number';
 import { signExpire } from '@/utils/serverTime';
+import { safeSplit } from '@/utils/string';
 
 // import { useTradeOrder } from '@/stores/useTradeOrder';
 
@@ -396,7 +397,7 @@ export function ClosePositionDialog({
           <Typography variant="body2" className="font-medium">
             <ClosePosPNlEmmet />
             <Typography component="span" variant="body2" className="font-medium">
-              {position.symbol.split('-')[0]}
+              {safeSplit(position.symbol, { index: 0 })}
             </Typography>
           </Typography>
         </Box>

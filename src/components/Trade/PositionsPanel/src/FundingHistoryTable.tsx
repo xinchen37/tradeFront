@@ -11,6 +11,7 @@ import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableC
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { formatDate } from '@/utils/date';
 import { formatNumber } from '@/utils/number';
+import { safeSplit } from '@/utils/string';
 
 export default function FundingHistoryTable() {
   const { fundingHistory } = useTradeRecord();
@@ -106,7 +107,7 @@ export default function FundingHistoryTable() {
                       </Typography>
                     </Box>
                   </StyleTbCell>
-                  <StyleTbCell>{item.symbol.split('-')[0]}</StyleTbCell>
+                  <StyleTbCell>{safeSplit(item.symbol, { index: 0 })}</StyleTbCell>
 
                   <StyleTbCell>
                     <Typography

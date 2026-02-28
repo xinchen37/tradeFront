@@ -10,6 +10,7 @@ import NoTableData from '@/components/NoTableData';
 import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableComponents';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { formatDate } from '@/utils/date';
+import { safeSplit } from '@/utils/string';
 
 // import { formatNumber } from '@/utils/number';
 
@@ -112,7 +113,7 @@ export default function ClosePLTable() {
                       </Typography>
                     </Box>
                   </StyleTbCell>
-                  <StyleTbCell>{item.symbol.split('-')[0]}</StyleTbCell>
+                  <StyleTbCell>{safeSplit(item.symbol, { index: 0 })}</StyleTbCell>
                   <StyleTbCell></StyleTbCell>
 
                   <StyleTbCell>{item.quantity}</StyleTbCell>

@@ -19,6 +19,7 @@ import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
 import { useTradeData } from '@/hooks/useTradeData';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { formatNumber } from '@/utils/number';
+import { safeSplit } from '@/utils/string';
 
 import { CancelAllPositionsBtn } from './CloseCancelAll/CloseAllPositions';
 import { ClosePositionBtn } from './ClosePosition';
@@ -158,7 +159,9 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
                   <StyleTbCell key={item.posId}>
                     <Box className="flex flex-col gap-y-1">
                       <Box className="flex items-center gap-x-1">
-                        <Typography variant="subtitle1">{item.symbol.split('-')[0]}</Typography>
+                        <Typography variant="subtitle1">
+                          {safeSplit(item.symbol, { index: 0 })}
+                        </Typography>
                         <Typography variant="tag" color="textDisabled">
                           {item.marginType === MARGIN_TYPE.iso ? 'Iso.' : 'Cro.'}
                         </Typography>
@@ -169,7 +172,7 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
                     </Box>
                   </StyleTbCell>
                   <StyleTbCell>
-                    {formatNumber(item.aviQty)} {item.symbol.split('-')[0]}
+                    {formatNumber(item.aviQty)} {safeSplit(item.symbol, { index: 0 })}
                   </StyleTbCell>
                   <StyleTbCell>{formatNumber(item.entryPrice)}</StyleTbCell>
 
@@ -185,7 +188,7 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
                     )}
                   </StyleTbCell>
                   <StyleTbCell>
-                    {formatNumber(item.margin)} {item.symbol.split('-')[1]}
+                    {formatNumber(item.margin)} {safeSplit(item.symbol, { index: 1 })}
                   </StyleTbCell>
                   <StyleTbCell>
                     <PnlElem position={item} />

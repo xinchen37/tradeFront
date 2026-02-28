@@ -20,6 +20,7 @@ import { StyleTbCell, StyleThCell, StyledPaper } from '@/components/StyledTableC
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { formatDate } from '@/utils/date';
 import { formatNumber } from '@/utils/number';
+import { safeSplit } from '@/utils/string';
 
 import { CancelAllOrdersBtn } from './CloseCancelAll/CancelAllOrders';
 
@@ -89,7 +90,7 @@ export default function PositionsTable() {
                       </Typography>
                     </Box>
                   </StyleTbCell>
-                  <StyleTbCell>{item.symbol.split('-')[0]}</StyleTbCell>
+                  <StyleTbCell>{safeSplit(item.symbol, { index: 0 })}</StyleTbCell>
                   <StyleTbCell>{item.isMarket ? 'Market' : 'Limit'}</StyleTbCell>
                   <StyleTbCell>
                     <Typography variant="subtitle1" color={item.isLong ? 'long' : 'short'}>
