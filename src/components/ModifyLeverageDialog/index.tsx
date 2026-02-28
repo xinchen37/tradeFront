@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -133,6 +133,10 @@ export default function ModifyLeverageDialog({
       setLoading(false);
     }
   }, [inputValue, modifyUserSymbolSettings, onFinish, openToast, symbol]);
+
+  useEffect(() => {
+    setInputValue(lever);
+  }, [lever]);
   return (
     <Dialog
       {...props}
