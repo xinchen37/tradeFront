@@ -55,8 +55,8 @@ export default function TransactionHistoryTable() {
               }}
             >
               {chainHistory.map((item) => (
-                <TableRow>
-                  <StyleTbCell key={item.transHash}>
+                <TableRow key={item.transHash}>
+                  <StyleTbCell>
                     <Box className="flex flex-col gap-y-1">
                       <Typography variant="subtitle1">
                         {formatDate(Number(item.createTime), 'YYYY-MM-DD HH:mm:ss')}

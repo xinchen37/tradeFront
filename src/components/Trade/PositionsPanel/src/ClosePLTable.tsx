@@ -105,8 +105,8 @@ export default function ClosePLTable() {
                 <StyleTbCell>115,320.3</StyleTbCell>
               </TableRow>
               {realizedPnlList.map((item) => (
-                <TableRow>
-                  <StyleTbCell key={item.id}>
+                <TableRow key={item.id}>
+                  <StyleTbCell>
                     <Box className="flex flex-col gap-y-1">
                       <Typography variant="subtitle1">
                         {formatDate(Number(item.realizedTime), 'YYYY-MM-DD HH:mm:ss')}

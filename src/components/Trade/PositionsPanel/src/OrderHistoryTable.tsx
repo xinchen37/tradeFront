@@ -43,8 +43,8 @@ export default function OrderHistoryTable() {
               }}
             >
               {orderHistory.map((item) => (
-                <TableRow>
-                  <StyleTbCell key={item.orderId}>
+                <TableRow key={item.orderId}>
+                  <StyleTbCell>
                     <Box className="flex flex-col gap-y-1">
                       <Typography variant="subtitle1">
                         {formatDate(Number(item.createTime), 'YYYY-MM-DD HH:mm:ss')}
