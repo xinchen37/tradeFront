@@ -24,7 +24,7 @@ const getBars: IDatafeedChartApi['getBars'] = (
       });
       if (data.length) {
         onResult(
-          data.map(({ open, close, time, high, low }) => ({
+          data.reverse().map(({ open, close, time, high, low }) => ({
             time: time,
             open: Number(open),
             close: Number(close),
@@ -33,7 +33,7 @@ const getBars: IDatafeedChartApi['getBars'] = (
           })),
         );
       } else {
-        throw { msg: ' data not found.' };
+        onResult([], { noData: true });
       }
     } catch (error) {
       onError((error as ServerError).msg);

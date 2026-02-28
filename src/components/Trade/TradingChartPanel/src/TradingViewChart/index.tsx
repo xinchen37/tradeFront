@@ -5,6 +5,7 @@ import Box from '@mui/material/Box';
 
 import {
   type ChartingLibraryWidgetOptions,
+  type IChartWidgetApi,
   type IChartingLibraryWidget,
   type LanguageCode,
   type ResolutionString,
@@ -25,19 +26,29 @@ function Trade() {
   const navigate = useNavigate();
 
   const { subKlineData, subMarketData } = useSubMarketData();
+  const symbolRef = useRef(symbol);
+  const widgetSymbolRef = useRef(symbol);
 
-  if (!symbol) {
-    navigate({ pathname: '/trade/BTC-USD1' }, { replace: true });
-  }
+  useEffect(() => {
+    if (!symbol) {
+      navigate({ pathname: '/trade/BTC-USD1' }, { replace: true });
+    }
+  }, [symbol, navigate]);
+
+  useEffect(() => {
+    symbolRef.current = symbol;
+  }, [symbol]);
 
   const chartContainerRef = useRef<HTMLDivElement>(null);
 
-  const tvWidget = useRef<IChartingLibraryWidget | null>(null);
+  const tvWidgetRef = useRef<IChartingLibraryWidget | null>(null);
+
+  const activeChart = useRef<IChartWidgetApi | null>(null);
 
   useEffect(() => {
     const custom_css_url = genCustomCssUrl(theme);
     const widgetOptions: ChartingLibraryWidgetOptions = {
-      symbol: symbol ?? DefaultSymbol,
+      symbol: DefaultSymbol,
       datafeed,
       interval: DefaultInterval,
       container: chartContainerRef.current!,
@@ -106,27 +117,32 @@ function Trade() {
       },
     };
 
-    tvWidget.current = new widget(widgetOptions);
+    tvWidgetRef.current = new widget(widgetOptions);
 
-    tvWidget.current.onChartReady(() => {
-      const chart = tvWidget.current?.activeChart();
+    widgetSymbolRef.current = widgetOptions.symbol;
 
-      if (!chart) return;
+    tvWidgetRef.current.onChartReady(() => {
+      if (tvWidgetRef.current) {
+        activeChart.current = tvWidgetRef.current.activeChart();
+      }
 
-      chart.onIntervalChanged().subscribe(null, (interval) => {
+      activeChart.current?.onIntervalChanged().subscribe(null, (interval) => {
         // console.log('interval:', interval);
-        subKlineData({ symbol: symbol!, interval: interval });
+        if (symbolRef.current) {
+          subKlineData({ symbol: symbolRef.current, interval: interval });
+        }
       });
     });
     return () => {
-      tvWidget?.current?.remove();
+      tvWidgetRef?.current?.remove();
       URL.revokeObjectURL(custom_css_url);
     };
-  });
+  }, [subKlineData]);
 
   useEffect(() => {
-    if (!symbol) return;
-    subKlineData({ symbol: symbol!, interval: DefaultInterval });
+    if (!symbol && !!activeChart.current) return;
+    const resolution = activeChart.current?.resolution() ?? DefaultInterval;
+    subKlineData({ symbol: symbol!, interval: resolution });
   }, [subKlineData, symbol]);
 
   useEffect(() => {
@@ -135,10 +151,19 @@ function Trade() {
   }, [subMarketData, symbol]);
 
   useEffect(() => {
-    if (tvWidget.current && symbol) {
-      tvWidget.current.setSymbol(symbol, tvWidget.current.activeChart().resolution(), () => {});
+    if (
+      tvWidgetRef.current &&
+      activeChart.current &&
+      symbol &&
+      symbol !== widgetSymbolRef.current
+    ) {
+      const resolution = activeChart.current?.resolution() ?? DefaultInterval;
+      tvWidgetRef.current.setSymbol(symbol, resolution, () => {
+        widgetSymbolRef.current = symbol;
+        activeChart.current?.resetData();
+      });
     }
-  }, [symbol, tvWidget]);
+  }, [symbol]);
 
   return <Box ref={chartContainerRef} className="h-full w-full" />;
 }
