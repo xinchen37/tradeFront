@@ -119,7 +119,7 @@ function Trade() {
       });
     });
     return () => {
-      tvWidget?.remove();
+      tvWidget.current?.remove();
       URL.revokeObjectURL(custom_css_url);
     };
   });
