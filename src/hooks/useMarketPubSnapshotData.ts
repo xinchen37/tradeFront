@@ -8,16 +8,14 @@ import { useGlobalData } from '@/stores/useGlobalData';
 import { useMarketPubData } from '@/stores/useMarketPubData';
 
 export const useMarketPubSnapshotData = () => {
-  const {
-    allTickersData,
-    setAllTickersData,
-    depthData,
-    setDepthData,
-    ticker24hData,
-    setTicker24Data,
-    markPriceData,
-    setMarkPriceData,
-  } = useMarketPubData();
+  const allTickersData = useMarketPubData((s) => s.allTickersData);
+  const setAllTickersData = useMarketPubData((s) => s.setAllTickersData);
+  const depthData = useMarketPubData((s) => s.depthData);
+  const setDepthData = useMarketPubData((s) => s.setDepthData);
+  const ticker24hData = useMarketPubData((s) => s.ticker24hData);
+  const setTicker24Data = useMarketPubData((s) => s.setTicker24Data);
+  const markPriceData = useMarketPubData((s) => s.markPriceData);
+  const setMarkPriceData = useMarketPubData((s) => s.setMarkPriceData);
 
   const { symbol } = useParams();
 
