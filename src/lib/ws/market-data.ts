@@ -1,6 +1,6 @@
 import mqtt, { MqttClient } from 'mqtt';
 import pako from 'pako';
-import { BehaviorSubject, Subject, map } from 'rxjs';
+import { BehaviorSubject, Subject, map, share } from 'rxjs';
 
 import {
   type TopicType,
@@ -53,9 +53,10 @@ class MarketDataService {
   /**
    * @description 行情摘要汇总数据
    */
-  public allTickers$ = this.allTickersSub$
-    .asObservable()
-    .pipe(map((data) => new Map(data.map((item) => [item.symbol, item]))));
+  public allTickers$ = this.allTickersSub$.asObservable().pipe(
+    map((data) => new Map(data.map((item) => [item.symbol, item]))),
+    share(),
+  );
   public markPrice$ = this.markPriceSub$.asObservable();
   /**
    * @description 最新成交数据中第一条
@@ -64,6 +65,10 @@ class MarketDataService {
 
   private mqttClient: MqttClient;
   private latestTopics: Partial<Record<TopicType, string>> = {};
+  private lastAllTickersTime: number = 0;
+  private lastOrderDepthTime: number = 0;
+  private lastTradeDealsTime: number = 0;
+  private lastTicker24hTime: number = 0;
 
   constructor() {
     this.mqttClient = mqtt.connect(MarketDataService.brokerUrl, {
@@ -79,6 +84,32 @@ class MarketDataService {
 
   private init() {
     this.mqttClient.on('message', (topic, payload) => {
+      const now = Date.now();
+
+      // Throttle heavy parsing for allTickers topic to avoid blocking main thread
+      if (topic.includes(topicPath.allTickers)) {
+        if (now - this.lastAllTickersTime < 1000) return;
+        this.lastAllTickersTime = now;
+      }
+
+      // Throttle orderDepth (high frequency)
+      if (topic.includes(topicPath.orderDepth)) {
+        if (now - this.lastOrderDepthTime < 100) return;
+        this.lastOrderDepthTime = now;
+      }
+
+      // Throttle tradeDeals
+      if (topic.includes(topicPath.tradeDeals)) {
+        if (now - this.lastTradeDealsTime < 500) return;
+        this.lastTradeDealsTime = now;
+      }
+
+      // Throttle ticker24h
+      if (topic.includes(topicPath.data24HTicker)) {
+        if (now - this.lastTicker24hTime < 1000) return;
+        this.lastTicker24hTime = now;
+      }
+
       const result = JSON.parse(pako.inflate(payload, { to: 'string' }));
       if (result.code === 200 && result.data) {
         const data = result.data;
