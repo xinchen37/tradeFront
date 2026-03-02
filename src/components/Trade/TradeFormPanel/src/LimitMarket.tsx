@@ -87,7 +87,7 @@ function LimitMarket({
     control,
     trigger,
     setValue,
-
+    getValues,
     clearErrors,
     // reset,
     formState: { errors },
@@ -806,9 +806,9 @@ function LimitMarket({
         price={price}
         lever={lever}
         isTpSp={isTPSLChecked}
-        stopPrice={'2323'}
+        stopPrice={getValues('slTriggerPrice')}
         liqPrice={side === 'long' ? orderLiqPrice.longLiqPrice : orderLiqPrice.shortLiqPrice}
-        takeProfit={'222'}
+        takeProfit={getValues('tpTriggerPrice')}
         stopLoss={'333'}
         marginAmt={marginAmount}
         handelOpenOrder={() => submitOpenOrder({ side, isOrderConfirm: true })}

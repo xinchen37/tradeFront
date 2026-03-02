@@ -33,12 +33,12 @@ export default function PositionsTable() {
    */
   const handleCancel = async (orders: orderActiveOrderListResponse) => {
     try {
-      setCancelLoading({ ...cancelLoading, [orders.orderId]: true });
+      setCancelLoading((prev) => ({ ...prev, [orders.orderId]: true }));
       await orderCancel({ orderId: orders.orderId });
     } catch (error) {
       console.log(error);
     } finally {
-      setCancelLoading({ ...cancelLoading, [orders.orderId]: false });
+      setCancelLoading((prev) => ({ ...prev, [orders.orderId]: false }));
     }
   };
 

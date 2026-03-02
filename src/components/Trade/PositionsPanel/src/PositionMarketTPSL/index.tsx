@@ -412,7 +412,7 @@ export function PositionTpSlDialog({
             <Box className="flex gap-x-4">
               <Box className={`flex-1`}>
                 <Controller
-                  name="tpTriggerPrice"
+                  name="slTriggerPrice"
                   control={control}
                   rules={{}}
                   render={({ field }) => (

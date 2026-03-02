@@ -47,6 +47,7 @@ function Trade() {
 
   useEffect(() => {
     const custom_css_url = genCustomCssUrl(theme);
+    let clearIntervalListener: (() => void) | undefined;
     const widgetOptions: ChartingLibraryWidgetOptions = {
       symbol: DefaultSymbol,
       datafeed,
@@ -134,12 +135,12 @@ function Trade() {
       };
 
       activeChart.current?.onIntervalChanged().subscribe(null, handleIntervalChange);
-
-      return () => {
+      clearIntervalListener = () => {
         activeChart.current?.onIntervalChanged().unsubscribe(null, handleIntervalChange);
       };
     });
     return () => {
+      clearIntervalListener?.();
       tvWidgetRef?.current?.remove();
       URL.revokeObjectURL(custom_css_url);
       unSubKlineData();

@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
@@ -43,6 +43,7 @@ function PositionsPanel() {
   const updateTransactionHistory = useTradeRecord((s) => s.updateTransactionHistory);
   const updateChainHistory = useTradeRecord((s) => s.updateChainHistory);
   const reset = useTradeRecord((s) => s.reset);
+  const isBootstrappingRef = useRef(false);
 
   const handleRecord = useCallback(async () => {
     await Promise.all([
@@ -72,14 +73,18 @@ function PositionsPanel() {
 
   useEffect(() => {
     if (isLogin) {
-      handleRecord();
+      isBootstrappingRef.current = true;
+      handleRecord().finally(() => {
+        isBootstrappingRef.current = false;
+      });
     } else {
+      isBootstrappingRef.current = false;
       reset();
     }
   }, [isLogin, handleRecord, reset]);
 
   useEffect(() => {
-    if (!isLogin) return;
+    if (!isLogin || isBootstrappingRef.current) return;
     switch (curTabIndex) {
       case TabList['Positions']:
         updatePositions({ ...pages });
