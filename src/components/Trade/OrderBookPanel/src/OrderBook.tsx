@@ -127,8 +127,10 @@ function OrderBookRow({
           return {
             bgcolor: color,
             boxShadow: `0 2px 0 0 ${color}, 0 -2px 0 0 ${color}`,
-            width: `${Number(percentage)}%`,
           };
+        }}
+        style={{
+          width: `${Number(percentage)}%`,
         }}
       ></Box>
       <Typography

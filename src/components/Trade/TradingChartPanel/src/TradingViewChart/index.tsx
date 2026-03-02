@@ -25,7 +25,7 @@ function Trade() {
   const { symbol } = useParams();
   const navigate = useNavigate();
 
-  const { subKlineData, subMarketData } = useSubMarketData();
+  const { subKlineData, subMarketData, unSubKlineData, unSubMarketData } = useSubMarketData();
   const symbolRef = useRef(symbol);
   const widgetSymbolRef = useRef(symbol);
 
@@ -143,12 +143,18 @@ function Trade() {
     if (!symbol && !!activeChart.current) return;
     const resolution = activeChart.current?.resolution() ?? DefaultInterval;
     subKlineData({ symbol: symbol!, interval: resolution });
-  }, [subKlineData, symbol]);
+    return () => {
+      unSubKlineData();
+    };
+  }, [subKlineData, symbol, unSubKlineData]);
 
   useEffect(() => {
     if (!symbol) return;
     subMarketData({ symbol: symbol! });
-  }, [subMarketData, symbol]);
+    return () => {
+      unSubMarketData();
+    };
+  }, [subMarketData, symbol, unSubMarketData]);
 
   useEffect(() => {
     if (

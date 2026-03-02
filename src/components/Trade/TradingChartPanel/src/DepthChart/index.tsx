@@ -422,7 +422,7 @@ export default function DepthChart(props: DepthChartProps) {
       <Box className="pointer-events-none absolute inset-0">
         {mousePath?.left && (
           <ChartFloatTip
-            sx={{ top: mousePath.left.y, left: mousePath.left.x }}
+            style={{ top: mousePath.left.y, left: mousePath.left.x }}
             className={
               Math.abs(mousePath.left.x - chartHalfWidth) >= 160
                 ? `translate-x-2.5`
@@ -435,7 +435,7 @@ export default function DepthChart(props: DepthChartProps) {
         )}
         {mousePath?.right && (
           <ChartFloatTip
-            sx={{ top: mousePath.right.y, left: mousePath.right.x }}
+            style={{ top: mousePath.right.y, left: mousePath.right.x }}
             className={
               Math.abs(mousePath.right.x - chartHalfWidth) < 160
                 ? `translate-x-2.5`

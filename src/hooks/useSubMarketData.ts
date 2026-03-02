@@ -41,9 +41,24 @@ export const useSubMarketData = () => {
     });
   }, []);
 
+  const unSubKlineData = useCallback(() => {
+    marketDataService.unsubscribe(['allTickers', 'kline', 'markPrice', 'ticker24h', 'tradeDeals']);
+  }, []);
+
+  const unSubMarketData = useCallback(() => {
+    marketDataService.unsubscribe(['allTickers', 'markPrice', 'ticker24h', 'tradeDeals']);
+  }, []);
+
+  const unSubOrderDepthData = useCallback(() => {
+    marketDataService.unsubscribe(['orderDepth']);
+  }, []);
+
   return {
     subKlineData,
     subMarketData,
     subOrderDepthData,
+    unSubKlineData,
+    unSubMarketData,
+    unSubOrderDepthData,
   };
 };

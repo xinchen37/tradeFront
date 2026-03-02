@@ -19,12 +19,15 @@ export default function OrderBookPanel() {
 
   const { curTick } = useGlobalData();
   const { symbol } = useParams();
-  const { subOrderDepthData } = useSubMarketData();
+  const { subOrderDepthData, unSubOrderDepthData } = useSubMarketData();
 
   useEffect(() => {
     if (!symbol) return;
     subOrderDepthData({ symbol: symbol!, tick: curTick });
-  }, [subOrderDepthData, symbol, curTick]);
+    return () => {
+      unSubOrderDepthData();
+    };
+  }, [subOrderDepthData, symbol, curTick, unSubOrderDepthData]);
   return (
     <>
       <Tabs value={curTabIndex} onChange={(_, v) => setCurTabIndex(v)}>
