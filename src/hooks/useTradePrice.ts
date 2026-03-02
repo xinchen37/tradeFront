@@ -6,6 +6,36 @@ import { SIDE_TYPE } from '@/common/trade';
 import { useMarketPubData } from '@/stores/useMarketPubData';
 import type { SideType } from '@/types/common';
 
+type DepthItem = { price: string | number };
+
+const getBestAskPrice = (asks: DepthItem[] | undefined | null) => {
+  if (!asks || asks.length === 0) return '0';
+  let bestPrice = Number(asks[0].price);
+  let bestPriceStr = String(asks[0].price);
+  for (let i = 1; i < asks.length; i++) {
+    const p = Number(asks[i].price);
+    if (p < bestPrice) {
+      bestPrice = p;
+      bestPriceStr = String(asks[i].price);
+    }
+  }
+  return `${bestPriceStr || 0}`;
+};
+
+const getBestBidPrice = (bids: DepthItem[] | undefined | null) => {
+  if (!bids || bids.length === 0) return '0';
+  let bestPrice = Number(bids[0].price);
+  let bestPriceStr = String(bids[0].price);
+  for (let i = 1; i < bids.length; i++) {
+    const p = Number(bids[i].price);
+    if (p > bestPrice) {
+      bestPrice = p;
+      bestPriceStr = String(bids[i].price);
+    }
+  }
+  return `${bestPriceStr || 0}`;
+};
+
 export const useTradePrice = () => {
   const markPriceData = useMarketPubData((s) => s.markPriceData);
   const latestTradeDeal = useMarketPubData((s) => s.latestTradeDeal);
@@ -21,40 +51,23 @@ export const useTradePrice = () => {
   /**
    * @description: 最新成交价格
    */
-
   const latestPrice = useMemo(() => {
     return `${latestTradeDeal?.price || 0}`;
   }, [latestTradeDeal?.price]);
 
-  // 卖一
-  const ask = useMemo(() => {
-    const asks = depthData?.asks || [];
-    const down = asks.sort((a, b) => Number(a.price) - Number(b.price));
-    // return asks.at(-1);
-    return down[0];
-  }, [depthData?.asks]);
-
-  // 买一
-  const bid = useMemo(() => {
-    const bids = depthData?.bids || [];
-    const up = bids.sort((a, b) => Number(b.price) - Number(a.price));
-    return up[0];
-    // return bids.at(0)
-  }, [depthData?.bids]);
-
   /**
-   * @description: 卖1价格
+   * @description: 卖1价格（最优卖价）
    */
   const askPrice = useMemo(() => {
-    return `${bid?.price || 0}`;
-  }, [bid?.price]);
+    return getBestAskPrice(depthData?.asks);
+  }, [depthData?.asks]);
 
   /**
-   * @description: 买1价格
+   * @description: 买1价格（最优买价）
    */
   const bidPrice = useMemo(() => {
-    return `${ask?.price || 0}`;
-  }, [ask?.price]);
+    return getBestBidPrice(depthData?.bids);
+  }, [depthData?.bids]);
 
   /**
    * @description: Mid price
@@ -67,7 +80,6 @@ export const useTradePrice = () => {
   /**
    * @description: 市价时预估价格
    */
-
   const getEstimatePrice = useCallback(
     ({ side }: { side: SideType }) => {
       let price = '0';

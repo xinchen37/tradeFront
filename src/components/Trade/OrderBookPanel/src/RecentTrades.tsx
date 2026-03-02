@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography';
 
 import { useQuery } from '@tanstack/react-query';
 import dayjs from 'dayjs';
+import { sampleTime } from 'rxjs';
 
 import { markTrades } from '@/api/mark';
 import type { MarkTradesResponse } from '@/api/mark/mark-dto';
@@ -66,7 +67,7 @@ export default function RecentTrades() {
 
   useEffect(() => {
     const subs = [
-      marketDataService.tradeDeal$.subscribe((data) => {
+      marketDataService.tradeDeal$.pipe(sampleTime(100)).subscribe((data) => {
         setRealTimeData(
           data.map((item) => ({
             ...item,

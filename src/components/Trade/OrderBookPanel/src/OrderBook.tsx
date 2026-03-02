@@ -1,4 +1,4 @@
-import { type MouseEventHandler, memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { type MouseEventHandler, memo, useCallback, useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -15,8 +15,7 @@ import skew from '@/assets/images/skew.png';
 import { useDecimalFormat } from '@/hooks/useDecimalFormate';
 import { useDepthData } from '@/hooks/useDepthData';
 import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
-import { marketDataService } from '@/lib/ws/market-data';
-import type { MarkPriceData, TradeDealData } from '@/lib/ws/market-data-dto';
+import { useTradeData } from '@/hooks/useTradeData';
 import { useGlobalData } from '@/stores/useGlobalData';
 import { Decimal } from '@/utils';
 
@@ -166,35 +165,23 @@ function OrderBookList({
 }
 
 function OrderSpreadLine() {
-  const [latestTradeDeal, setLatestTradeDeal] = useState<TradeDealData>();
-  const [markPrice, setMarketPrice] = useState<MarkPriceData>();
   const { curTick } = useGlobalData();
 
+  const { markPrice, latestPrice } = useTradeData();
+
   const { markPriceFormatted } = useDecimalFormat({
-    markPrice: markPrice?.markPrice,
-    spreadPrice:
-      latestTradeDeal?.price && markPrice?.markPrice
-        ? latestTradeDeal?.price - markPrice?.markPrice
-        : '0',
+    markPrice,
+    spreadPrice: latestPrice && markPrice ? Number(latestPrice) - Number(markPrice) : '0',
   });
 
   const spreadPercent = useMemo(() => {
-    if (markPrice?.markPrice && latestTradeDeal?.price) {
-      return ((latestTradeDeal.price - markPrice.markPrice) / markPrice.markPrice).toPercent();
-    } else {
-      return '-';
+    const mark = Number(markPrice);
+    const latest = Number(latestPrice);
+    if (mark) {
+      return ((latest - mark) / mark).toPercent();
     }
-  }, [markPrice, latestTradeDeal]);
-
-  useEffect(() => {
-    const subs = [
-      marketDataService.latestTradeDeal$.subscribe((data) => setLatestTradeDeal(data)),
-      marketDataService.markPrice$.subscribe((data) => {
-        setMarketPrice(data);
-      }),
-    ];
-    return () => subs.forEach((sub) => sub.unsubscribe());
-  }, []);
+    return '-';
+  }, [markPrice, latestPrice]);
 
   return (
     <Box className="bg-layer-dark flex h-10 items-center justify-between px-4">
