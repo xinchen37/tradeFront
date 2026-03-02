@@ -39,7 +39,7 @@ export default function TradeHistoryTable() {
               }}
             >
               {orderTradeHistory.map((item) => (
-                <TableRow key={item.orderId}>
+                <TableRow key={`${item.orderId}_${item.fillTime}`}>
                   <StyleTbCell>
                     <Box className="flex flex-col gap-y-1">
                       <Typography variant="subtitle1">

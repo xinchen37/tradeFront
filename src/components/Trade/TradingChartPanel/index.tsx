@@ -1,10 +1,12 @@
+import { memo } from 'react';
+
 import Divider from '@mui/material/Divider';
 
 import ChartPanel from './src/ChartPanel';
 // import ChartToolbar from './src/ChartToolbar';
 import MarketInfoHeader from './src/MarketInfoHeader';
 
-export default function TradingChartPanel() {
+function TradingChartPanel() {
   return (
     <>
       <MarketInfoHeader />
@@ -13,3 +15,5 @@ export default function TradingChartPanel() {
     </>
   );
 }
+
+export default memo(TradingChartPanel);

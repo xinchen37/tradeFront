@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { memo, useCallback, useMemo } from 'react';
 
 import Box from '@mui/material/Box';
 import Table from '@mui/material/Table';
@@ -25,8 +25,121 @@ import { CancelAllPositionsBtn } from './CloseCancelAll/CloseAllPositions';
 import { ClosePositionBtn } from './ClosePosition';
 import { PositionTpSlBtn } from './PositionMarketTPSL';
 
-export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?: number }) {
-  const activePositions = useTradeRecord((s) => s.activePositions);
+const PositionRow = memo(
+  ({
+    item,
+    markPrice,
+    lastPrice,
+    midPrice,
+    quantityDecimal,
+    priceDecimal,
+    amountDecimal,
+    pnlShowDecimal,
+  }: {
+    item: PosPositionResponse;
+    markPrice: string;
+    lastPrice: string;
+    midPrice: string;
+    quantityDecimal: number;
+    priceDecimal: number;
+    amountDecimal: number;
+    pnlShowDecimal: number;
+  }) => {
+    // 爆仓价展示
+    const liqPriceShow = useCallback((liqPrice: string) => {
+      return Number(liqPrice) < 0 && Math.abs(Number(liqPrice)) < 999999999999999;
+    }, []);
+
+    const { pnlAmt, pnlRate } = useMemo(() => {
+      return getPositionUnrealized({
+        markPrice,
+        entryPrice: item.entryPrice,
+        quantity: item.posQty,
+        side: item.side,
+      });
+    }, [markPrice, item.entryPrice, item.posQty, item.side]);
+
+    const pnlAmtFormat = formatNumber(pnlAmt, { decimals: pnlShowDecimal });
+
+    return (
+      <TableRow>
+        <StyleTbCell>
+          <Box className="flex flex-col gap-y-1">
+            <Box className="flex items-center gap-x-1">
+              <Typography variant="subtitle1">{safeSplit(item.symbol, { index: 0 })}</Typography>
+              <Typography variant="tag" color="textDisabled">
+                {item.marginType === MARGIN_TYPE.iso ? 'Iso.' : 'Cro.'}
+              </Typography>
+            </Box>
+            <Typography variant="body2" color={item.side === 1 ? 'long' : 'short'}>
+              {item.side === SIDE_TYPE.long ? 'long' : 'short'} {item.leverage}x
+            </Typography>
+          </Box>
+        </StyleTbCell>
+        <StyleTbCell>
+          {formatNumber(item.aviQty)} {safeSplit(item.symbol, { index: 0 })}
+        </StyleTbCell>
+        <StyleTbCell>{formatNumber(item.entryPrice)}</StyleTbCell>
+
+        <StyleTbCell>{formatNumber(markPrice)}</StyleTbCell>
+
+        <StyleTbCell>
+          {liqPriceShow(item.liqPrice) ? (
+            <Typography variant="body2">{formatNumber(item.liqPrice)}</Typography>
+          ) : (
+            <Typography variant="body2" color="textSecondary">
+              -
+            </Typography>
+          )}
+        </StyleTbCell>
+        <StyleTbCell>
+          {formatNumber(item.margin)} {safeSplit(item.symbol, { index: 1 })}
+        </StyleTbCell>
+        <StyleTbCell>
+          <Box className="flex flex-col">
+            <Typography variant="body2" color={'long'} className="font-medium">
+              {pnlAmtFormat}
+            </Typography>
+            <Typography variant="body2" color={'long'} className="font-medium">
+              {Number(pnlRate) * 100}%
+            </Typography>
+          </Box>
+        </StyleTbCell>
+
+        <StyleTbCell>
+          <PositionTpSlBtn
+            price={item.entryPrice}
+            markPrice={markPrice}
+            quantityDecimal={quantityDecimal}
+            priceDecimal={priceDecimal}
+            amountDecimal={amountDecimal}
+            lastPrice={lastPrice}
+            position={item}
+          />
+        </StyleTbCell>
+        <StyleTbCell align="right">
+          <ClosePositionBtn
+            midPrice={midPrice}
+            markPrice={markPrice}
+            quantityDecimal={quantityDecimal}
+            priceDecimal={priceDecimal}
+            amountDecimal={amountDecimal}
+            lastPrice={lastPrice}
+            position={item}
+          />
+        </StyleTbCell>
+      </TableRow>
+    );
+  },
+);
+
+function PositionsTableContent({
+  activePositions,
+  pnlShowDecimal,
+}: {
+  activePositions: PosPositionResponse[];
+  pnlShowDecimal: number;
+}) {
   const { allTickers, midPrice } = useTradeData();
   const { getSymbolInfo } = useTradePerpSymbol();
 
@@ -76,42 +189,33 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
     [getSymbolInfo],
   );
 
-  // 爆仓价展示
-  const liqPriceShow = useCallback((liqPrice: string) => {
-    return Number(liqPrice) < 0 && Math.abs(Number(liqPrice)) < 999999999999999;
-  }, []);
-
-  /**
-   *  Pnl计算 展示
-   */
-
-  const PnlElem = useCallback(
-    ({ position }: { position: PosPositionResponse }) => {
-      const markPrice = positionsMarkPrice(position.symbol);
-      const { pnlAmt, pnlRate } = getPositionUnrealized({
-        markPrice,
-        entryPrice: position.entryPrice,
-        quantity: position.posQty,
-        side: position.side,
-      });
-
-      // const isZero = pnlAmt === '0';
-
-      const pnlAmtFormat = formatNumber(pnlAmt, { decimals: pnlShowDecimal });
-
-      return (
-        <Box className="flex flex-col">
-          <Typography variant="body2" color={'long'} className="font-medium">
-            {pnlAmtFormat}
-          </Typography>
-          <Typography variant="body2" color={'long'} className="font-medium">
-            {Number(pnlRate) * 100}%
-          </Typography>
-        </Box>
-      );
-    },
-    [positionsMarkPrice, pnlShowDecimal],
+  return (
+    <TableBody
+      sx={{
+        '& .MuiTableRow-root:last-child .MuiTableCell-root': {
+          borderBottom: 'none',
+        },
+      }}
+    >
+      {activePositions.map((item) => (
+        <PositionRow
+          key={item.posId}
+          item={item}
+          markPrice={positionsMarkPrice(item.symbol)}
+          lastPrice={positionsLastPrice(item.symbol)}
+          midPrice={midPrice}
+          quantityDecimal={quantityDecimal(item.symbol)}
+          priceDecimal={priceDecimal(item.symbol)}
+          amountDecimal={amountDecimal(item.symbol)}
+          pnlShowDecimal={pnlShowDecimal}
+        />
+      ))}
+    </TableBody>
   );
+}
+
+function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?: number }) {
+  const activePositions = useTradeRecord((s) => s.activePositions);
 
   return (
     <StyledPaper>
@@ -147,78 +251,10 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
             </TableRow>
           </TableHead>
           {activePositions.length > 0 ? (
-            <TableBody
-              sx={{
-                '& .MuiTableRow-root:last-child .MuiTableCell-root': {
-                  borderBottom: 'none',
-                },
-              }}
-            >
-              {activePositions.map((item) => (
-                <TableRow key={item.posId}>
-                  <StyleTbCell>
-                    <Box className="flex flex-col gap-y-1">
-                      <Box className="flex items-center gap-x-1">
-                        <Typography variant="subtitle1">
-                          {safeSplit(item.symbol, { index: 0 })}
-                        </Typography>
-                        <Typography variant="tag" color="textDisabled">
-                          {item.marginType === MARGIN_TYPE.iso ? 'Iso.' : 'Cro.'}
-                        </Typography>
-                      </Box>
-                      <Typography variant="body2" color={item.side === 1 ? 'long' : 'short'}>
-                        {item.side === SIDE_TYPE.long ? 'long' : 'short'} {item.leverage}x
-                      </Typography>
-                    </Box>
-                  </StyleTbCell>
-                  <StyleTbCell>
-                    {formatNumber(item.aviQty)} {safeSplit(item.symbol, { index: 0 })}
-                  </StyleTbCell>
-                  <StyleTbCell>{formatNumber(item.entryPrice)}</StyleTbCell>
-
-                  <StyleTbCell>{formatNumber(positionsMarkPrice(item.symbol))}</StyleTbCell>
-
-                  <StyleTbCell>
-                    {liqPriceShow(item.liqPrice) ? (
-                      <Typography variant="body2">{formatNumber(item.liqPrice)}</Typography>
-                    ) : (
-                      <Typography variant="body2" color="textSecondary">
-                        -
-                      </Typography>
-                    )}
-                  </StyleTbCell>
-                  <StyleTbCell>
-                    {formatNumber(item.margin)} {safeSplit(item.symbol, { index: 1 })}
-                  </StyleTbCell>
-                  <StyleTbCell>
-                    <PnlElem position={item} />
-                  </StyleTbCell>
-
-                  <StyleTbCell>
-                    <PositionTpSlBtn
-                      price={item.entryPrice}
-                      markPrice={positionsMarkPrice(item.symbol)}
-                      quantityDecimal={quantityDecimal(item.symbol)}
-                      priceDecimal={priceDecimal(item.symbol)}
-                      amountDecimal={amountDecimal(item.symbol)}
-                      lastPrice={positionsLastPrice(item.symbol)}
-                      position={item}
-                    />
-                  </StyleTbCell>
-                  <StyleTbCell align="right">
-                    <ClosePositionBtn
-                      midPrice={midPrice}
-                      markPrice={positionsMarkPrice(item.symbol)}
-                      quantityDecimal={quantityDecimal(item.symbol)}
-                      priceDecimal={priceDecimal(item.symbol)}
-                      amountDecimal={amountDecimal(item.symbol)}
-                      lastPrice={positionsLastPrice(item.symbol)}
-                      position={item}
-                    />
-                  </StyleTbCell>
-                </TableRow>
-              ))}
-            </TableBody>
+            <PositionsTableContent
+              activePositions={activePositions}
+              pnlShowDecimal={pnlShowDecimal}
+            />
           ) : (
             <caption>
               {' '}
@@ -230,3 +266,5 @@ export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?
     </StyledPaper>
   );
 }
+
+export default memo(PositionsTable);

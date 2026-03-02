@@ -1,5 +1,5 @@
 // import { useState } from 'react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { useParams } from 'react-router';
 
@@ -22,7 +22,7 @@ import OrderConfirmDialog from '@/components/Trade/TradeFormPanel/src/OrderConfi
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
 import { useToast } from '@/hooks/useToast';
-import { useTradeData } from '@/hooks/useTradeData';
+import { useTradePrice } from '@/hooks/useTradePrice';
 import { marketDataService } from '@/lib/ws/market-data';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { OpenOrderProps, TimeInForceType, TpslTriggerType } from '@/types/common';
@@ -52,7 +52,7 @@ const slotProps = {
   },
 };
 
-export default function LimitMarket({
+function LimitMarket({
   type = 'limit',
   isLogin,
   price,
@@ -81,7 +81,7 @@ export default function LimitMarket({
   setPrice,
   handleOpenOrder,
 }: LimitMarketProps) {
-  const { midPrice } = useTradeData();
+  const { midPrice } = useTradePrice();
   const { symbol } = useParams<{ symbol: string | undefined }>();
   const {
     control,
@@ -818,3 +818,5 @@ export default function LimitMarket({
     </>
   );
 }
+
+export default memo(LimitMarket);

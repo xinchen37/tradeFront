@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Tab from '@mui/material/Tab';
@@ -32,7 +32,7 @@ const TabList = {
   'Deposits & Withdrawals': 7,
 } as const;
 
-export default function PositionsPanel() {
+function PositionsPanel() {
   const { isLogin } = useAccount();
   const updatePositions = useTradeRecord((s) => s.updatePositions);
   const updateOpenOrders = useTradeRecord((s) => s.updateOpenOrders);
@@ -140,3 +140,5 @@ export default function PositionsPanel() {
     </Box>
   );
 }
+
+export default memo(PositionsPanel);

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 
 import Tab from '@mui/material/Tab';
@@ -10,7 +10,7 @@ import { useGlobalData } from '@/stores/useGlobalData';
 import OrderBook from './src/OrderBook';
 import RecentTrades from './src/RecentTrades';
 
-export default function OrderBookPanel() {
+function OrderBookPanel() {
   const TabList = {
     'Order Book': 0,
     'Recent Trades': 1,
@@ -40,3 +40,5 @@ export default function OrderBookPanel() {
     </>
   );
 }
+
+export default memo(OrderBookPanel);

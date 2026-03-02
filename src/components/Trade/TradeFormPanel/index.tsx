@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -7,7 +7,7 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
 import { orderTabs, useOpenOrder } from '@/hooks/useOpenOrder';
-import { useTradeData } from '@/hooks/useTradeData';
+import { useTradePrice } from '@/hooks/useTradePrice';
 import { theme } from '@/theme/mui-theme';
 
 import AccountSummary from './src/AccountSummary';
@@ -31,7 +31,7 @@ const tabHover = (t: ThemeType) => {
   };
 };
 
-export default function TradeFormPanel() {
+function TradeFormPanel() {
   const {
     price,
     tpTriggerPrice,
@@ -66,7 +66,7 @@ export default function TradeFormPanel() {
     setTimeInForce,
   } = useOpenOrder();
 
-  const { markPrice } = useTradeData();
+  const { markPrice } = useTradePrice();
 
   const [curTabIndex, setCurTabIndex] = useState<EnumValue<typeof orderTabs>>(orderTabs['Limit']);
   // const [stopIndex, setStopIndex] = useState(2);
@@ -199,3 +199,5 @@ export default function TradeFormPanel() {
     </Box>
   );
 }
+
+export default memo(TradeFormPanel);

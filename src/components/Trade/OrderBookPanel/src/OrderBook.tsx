@@ -1,4 +1,4 @@
-import { type MouseEventHandler, useCallback, useEffect, useMemo, useState } from 'react';
+import { type MouseEventHandler, memo, useCallback, useEffect, useMemo, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -97,7 +97,7 @@ function OrderBookHeader() {
   );
 }
 
-function OrderBookRow({
+const OrderBookRow = memo(function OrderBookRow({
   price,
   size,
   total,
@@ -148,7 +148,7 @@ function OrderBookRow({
       </Typography>
     </Box>
   );
-}
+});
 
 function OrderBookList({
   orderBookGridType,
@@ -425,7 +425,11 @@ function PrecisionPopover() {
       </Button>
       <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
         {perpSymbolInfo?.ticks.split(',').map((item) => (
-          <MenuItem onClick={() => handleTogglePrecision(item)} selected={curTick === item}>
+          <MenuItem
+            onClick={() => handleTogglePrecision(item)}
+            selected={curTick === item}
+            key={item}
+          >
             {item}
           </MenuItem>
         ))}
@@ -434,7 +438,7 @@ function PrecisionPopover() {
   );
 }
 
-export default function OrderBook() {
+function OrderBook() {
   const [orderBookGridType, setOrderBookGridType] = useState<EnumValue<typeof OrderBookGrid>>(
     OrderBookGrid.both,
   );
@@ -454,3 +458,5 @@ export default function OrderBook() {
     </>
   );
 }
+
+export default memo(OrderBook);

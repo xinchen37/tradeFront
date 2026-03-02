@@ -5,6 +5,8 @@ import Popover, { type PopoverProps } from '@mui/material/Popover';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
+import { throttleTime } from 'rxjs';
+
 import { marketDataService } from '@/lib/ws/market-data';
 import type { AllTickersData } from '@/lib/ws/market-data-dto';
 import { useChainCoinList, usePerpSymbol } from '@/stores';
@@ -121,11 +123,15 @@ export default function MarketsPanel(props: Props) {
   }, [list, coinMap, userFavoriteSymbolMap, allTickersMap, orderParams, curTabIndex]);
 
   useEffect(() => {
+    if (!props.open) return;
+
     const subscriptions = [
-      marketDataService.allTickers$.subscribe((data) => setAllTickersMap(data)),
+      marketDataService.allTickers$
+        .pipe(throttleTime(1000, undefined, { leading: true, trailing: true }))
+        .subscribe((data) => setAllTickersMap(data)),
     ];
     return () => subscriptions.forEach((sub) => sub.unsubscribe());
-  }, []);
+  }, [props.open]);
 
   return (
     <Popover {...props}>

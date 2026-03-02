@@ -8,16 +8,30 @@ import { useGlobalData } from '@/stores/useGlobalData';
 import { useMarketPubData } from '@/stores/useMarketPubData';
 
 export const useMarketPubSnapshotData = () => {
-  const allTickersData = useMarketPubData((s) => s.allTickersData);
+  // Use selectors that return booleans or stable data to prevent unnecessary re-renders
+  const isAllTickersEmpty = useMarketPubData((s) => s.allTickersData.size === 0);
   const setAllTickersData = useMarketPubData((s) => s.setAllTickersData);
-  const depthData = useMarketPubData((s) => s.depthData);
+
+  const isDepthEmpty = useMarketPubData(
+    (s) => !s.depthData?.asks.length && !s.depthData?.bids.length,
+  );
   const setDepthData = useMarketPubData((s) => s.setDepthData);
-  const ticker24hData = useMarketPubData((s) => s.ticker24hData);
+
+  const isTicker24hEmpty = useMarketPubData((s) => !s.ticker24hData);
   const setTicker24Data = useMarketPubData((s) => s.setTicker24Data);
-  const markPriceData = useMarketPubData((s) => s.markPriceData);
+
+  // const hasMarkPrice = useMarketPubData((s) => !!s.markPriceData);
   const setMarkPriceData = useMarketPubData((s) => s.setMarkPriceData);
 
   const { symbol } = useParams();
+
+  // Optimized selector for mark price fallback to avoid re-rendering on every allTickers update
+  // Only returns data if markPrice is missing and we have the symbol in allTickers
+  const markPriceFallback = useMarketPubData((s) =>
+    !s.markPriceData && symbol && s.allTickersData.has(symbol)
+      ? s.allTickersData.get(symbol)
+      : null,
+  );
 
   const { curTick } = useGlobalData();
 
@@ -30,10 +44,10 @@ export const useMarketPubSnapshotData = () => {
   });
 
   useEffect(() => {
-    if (allTickersData.size === 0 && allTickersSnapshot) {
+    if (isAllTickersEmpty && allTickersSnapshot) {
       setAllTickersData(new Map([[allTickersSnapshot.symbol, allTickersSnapshot]]));
     }
-  }, [allTickersData, allTickersSnapshot, setAllTickersData]);
+  }, [isAllTickersEmpty, allTickersSnapshot, setAllTickersData]);
 
   const { data: orderBookSnapshot } = useQuery({
     queryKey: [symbol, curTick, 'orderBookSnapshot'],
@@ -44,10 +58,10 @@ export const useMarketPubSnapshotData = () => {
   });
 
   useEffect(() => {
-    if (!depthData?.asks.length && !depthData?.bids.length && orderBookSnapshot) {
+    if (isDepthEmpty && orderBookSnapshot) {
       setDepthData(orderBookSnapshot);
     }
-  }, [depthData, orderBookSnapshot, setDepthData]);
+  }, [isDepthEmpty, orderBookSnapshot, setDepthData]);
 
   const { data: ticker24hSnapshot } = useQuery({
     queryKey: [symbol, 'ticker24hSnapshot'],
@@ -58,19 +72,18 @@ export const useMarketPubSnapshotData = () => {
   });
 
   useEffect(() => {
-    if (!ticker24hData && ticker24hSnapshot) {
+    if (isTicker24hEmpty && ticker24hSnapshot) {
       setTicker24Data(ticker24hSnapshot);
     }
-  }, [ticker24hData, ticker24hSnapshot, setTicker24Data]);
+  }, [isTicker24hEmpty, ticker24hSnapshot, setTicker24Data]);
 
   useEffect(() => {
-    if (!markPriceData && symbol && allTickersData.has(symbol)) {
-      const symbolData = allTickersData.get(symbol)!;
+    if (markPriceFallback && symbol) {
       setMarkPriceData({
-        markPrice: symbolData.markPrice,
+        markPrice: markPriceFallback.markPrice,
         symbol: symbol!,
-        timestamp: symbolData.timestamp,
+        timestamp: markPriceFallback.timestamp,
       });
     }
-  }, [markPriceData, symbol, setMarkPriceData, allTickersData]);
+  }, [markPriceFallback, symbol, setMarkPriceData]);
 };

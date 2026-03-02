@@ -12,7 +12,7 @@ import Box from '@mui/material/Box';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 
-import { interval } from 'rxjs';
+import { interval, throttleTime } from 'rxjs';
 
 import IconChevron from '@/assets/icons/icon-chevron-solid.svg?react';
 // import btcTradingPair from '@/assets/images/btcTradingPair.svg';
@@ -135,11 +135,19 @@ export default function MarketInfoHeader() {
 
   useEffect(() => {
     const subscriptions = [
-      marketDataService.markPrice$.subscribe((data) => setMarkPrice(data)),
-      marketDataService.latestTradeDeal$.subscribe((data) => setLatestTrade(data)),
-      marketDataService.ticker24h$.subscribe((data) => setTicker24h(data)),
-      marketDataService.allTickers$.subscribe((data) => setAllTickersMap(data)),
-      interval(500).subscribe(() => setTimeRemain(calcRemainingTime())),
+      marketDataService.markPrice$
+        .pipe(throttleTime(100, undefined, { leading: true, trailing: true }))
+        .subscribe((data) => setMarkPrice(data)),
+      marketDataService.latestTradeDeal$
+        .pipe(throttleTime(100, undefined, { leading: true, trailing: true }))
+        .subscribe((data) => setLatestTrade(data)),
+      marketDataService.ticker24h$
+        .pipe(throttleTime(100, undefined, { leading: true, trailing: true }))
+        .subscribe((data) => setTicker24h(data)),
+      marketDataService.allTickers$
+        .pipe(throttleTime(1000, undefined, { leading: true, trailing: true }))
+        .subscribe((data) => setAllTickersMap(data)),
+      interval(1000).subscribe(() => setTimeRemain(calcRemainingTime())),
     ];
     return () => subscriptions.forEach((sub) => sub.unsubscribe());
   }, []);

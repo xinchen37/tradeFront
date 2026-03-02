@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { throttleTime } from 'rxjs';
+
 import { marketDataService } from '@/lib/ws/market-data';
 import { useMarketPubData } from '@/stores/useMarketPubData';
 
@@ -10,11 +12,21 @@ export const useMarketPubDataSync = () => {
   const setLatestTradeDeal = useMarketPubData((s) => s.setLatestTradeDeal);
 
   useEffect(() => {
-    const subAllTickers = marketDataService.allTickers$.subscribe(setAllTickersData);
-    const subMarkPrice = marketDataService.markPrice$.subscribe(setMarkPriceData);
+    // Throttle high-frequency updates to prevent "Maximum update depth exceeded" during heavy load (e.g. Memory Snapshot)
+    // allTickers data is large, so we use a longer throttle time to reduce main thread blocking
+    const subAllTickers = marketDataService.allTickers$
+      .pipe(throttleTime(1000, undefined, { leading: true, trailing: true }))
+      .subscribe(setAllTickersData);
+    const subMarkPrice = marketDataService.markPrice$
+      .pipe(throttleTime(100, undefined, { leading: true, trailing: true }))
+      .subscribe(setMarkPriceData);
 
-    const subLatestTradeDeal = marketDataService.latestTradeDeal$.subscribe(setLatestTradeDeal);
-    const subOrderDepth = marketDataService.orderDepth$.subscribe(setDepthData);
+    const subLatestTradeDeal = marketDataService.latestTradeDeal$
+      .pipe(throttleTime(100, undefined, { leading: true, trailing: true }))
+      .subscribe(setLatestTradeDeal);
+    const subOrderDepth = marketDataService.orderDepth$
+      .pipe(throttleTime(100, undefined, { leading: true, trailing: true }))
+      .subscribe(setDepthData);
     return () => {
       subAllTickers.unsubscribe();
       subMarkPrice.unsubscribe();
