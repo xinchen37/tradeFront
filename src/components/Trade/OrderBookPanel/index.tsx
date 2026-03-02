@@ -27,7 +27,7 @@ export default function OrderBookPanel() {
     return () => {
       unSubOrderDepthData();
     };
-  }, [subOrderDepthData, symbol, curTick, unSubOrderDepthData]);
+  }, [subOrderDepthData, symbol, unSubOrderDepthData]);
   return (
     <>
       <Tabs value={curTabIndex} onChange={(_, v) => setCurTabIndex(v)}>

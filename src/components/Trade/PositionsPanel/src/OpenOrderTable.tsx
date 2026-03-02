@@ -25,7 +25,7 @@ import { safeSplit } from '@/utils/string';
 import { CancelAllOrdersBtn } from './CloseCancelAll/CancelAllOrders';
 
 export default function PositionsTable() {
-  const { activeOrders } = useTradeRecord();
+  const activeOrders = useTradeRecord((s) => s.activeOrders);
   const [cancelLoading, setCancelLoading] = useState<{ [key: string]: boolean }>({});
 
   /*

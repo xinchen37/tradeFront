@@ -126,18 +126,25 @@ function Trade() {
         activeChart.current = tvWidgetRef.current.activeChart();
       }
 
-      activeChart.current?.onIntervalChanged().subscribe(null, (interval) => {
+      const handleIntervalChange = (interval: ResolutionString) => {
         // console.log('interval:', interval);
         if (symbolRef.current) {
           subKlineData({ symbol: symbolRef.current, interval: interval });
         }
-      });
+      };
+
+      activeChart.current?.onIntervalChanged().subscribe(null, handleIntervalChange);
+
+      return () => {
+        activeChart.current?.onIntervalChanged().unsubscribe(null, handleIntervalChange);
+      };
     });
     return () => {
       tvWidgetRef?.current?.remove();
       URL.revokeObjectURL(custom_css_url);
+      unSubKlineData();
     };
-  }, [subKlineData]);
+  }, [subKlineData, unSubKlineData]);
 
   useEffect(() => {
     if (!symbol && !!activeChart.current) return;

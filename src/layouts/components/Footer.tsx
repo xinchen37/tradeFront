@@ -69,8 +69,8 @@ function ToggleDisplayTypeMenu<T>({
 }
 
 function HoldPositions() {
-  const { activePositions } = useTradeRecord();
-  const { allTickersData } = useMarketPubData();
+  const activePositions = useTradeRecord((s) => s.activePositions);
+  const allTickersData = useMarketPubData((s) => s.allTickersData);
 
   const displayList = useMemo(() => {
     return activePositions.map((item) => {
@@ -125,7 +125,7 @@ function HoldPositions() {
 
 function Favorites() {
   const { userFavoriteSymbolList } = usePerpSymbol();
-  const { allTickersData } = useMarketPubData();
+  const allTickersData = useMarketPubData((s) => s.allTickersData);
   const displayList = useMemo(() => {
     return userFavoriteSymbolList.map((item) => ({
       ...item,
@@ -163,7 +163,7 @@ function Favorites() {
 
 function PopularPerp() {
   const { recommendSymbolList } = usePerpSymbol();
-  const { allTickersData } = useMarketPubData();
+  const allTickersData = useMarketPubData((s) => s.allTickersData);
   const displayList = useMemo(() => {
     return recommendSymbolList.map((item) => ({
       ...item,

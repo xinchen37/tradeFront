@@ -14,7 +14,7 @@ import { formatNumber } from '@/utils/number';
 import { safeSplit } from '@/utils/string';
 
 export default function OrderHistoryTable() {
-  const { orderHistory } = useTradeRecord();
+  const orderHistory = useTradeRecord((s) => s.orderHistory);
 
   return (
     <StyledPaper>

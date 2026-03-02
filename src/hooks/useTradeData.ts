@@ -7,12 +7,10 @@ import { useMarketPubData } from '@/stores/useMarketPubData';
 import type { SideType } from '@/types/common';
 
 export const useTradeData = () => {
-  const {
-    allTickersData: allTickers,
-    markPriceData,
-    latestTradeDeal,
-    depthData,
-  } = useMarketPubData();
+  const allTickers = useMarketPubData((s) => s.allTickersData);
+  const markPriceData = useMarketPubData((s) => s.markPriceData);
+  const latestTradeDeal = useMarketPubData((s) => s.latestTradeDeal);
+  const depthData = useMarketPubData((s) => s.depthData);
 
   /**
    * @description: 标记价格

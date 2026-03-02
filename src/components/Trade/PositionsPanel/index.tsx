@@ -34,17 +34,15 @@ const TabList = {
 
 export default function PositionsPanel() {
   const { isLogin } = useAccount();
-  const {
-    updatePositions,
-    updateOpenOrders,
-    updateOrderHistory,
-    updateOrderTradeHistory,
-    // updateRealizedPnlList,
-    updateFundingHistory,
-    updateTransactionHistory,
-    updateChainHistory,
-    reset,
-  } = useTradeRecord();
+  const updatePositions = useTradeRecord((s) => s.updatePositions);
+  const updateOpenOrders = useTradeRecord((s) => s.updateOpenOrders);
+  const updateOrderHistory = useTradeRecord((s) => s.updateOrderHistory);
+  const updateOrderTradeHistory = useTradeRecord((s) => s.updateOrderTradeHistory);
+  // const updateRealizedPnlList = useTradeRecord((s) => s.updateRealizedPnlList);
+  const updateFundingHistory = useTradeRecord((s) => s.updateFundingHistory);
+  const updateTransactionHistory = useTradeRecord((s) => s.updateTransactionHistory);
+  const updateChainHistory = useTradeRecord((s) => s.updateChainHistory);
+  const reset = useTradeRecord((s) => s.reset);
 
   const handleRecord = useCallback(async () => {
     await Promise.all([

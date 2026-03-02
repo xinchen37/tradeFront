@@ -26,7 +26,7 @@ import { ClosePositionBtn } from './ClosePosition';
 import { PositionTpSlBtn } from './PositionMarketTPSL';
 
 export default function PositionsTable({ pnlShowDecimal = 2 }: { pnlShowDecimal?: number }) {
-  const { activePositions } = useTradeRecord();
+  const activePositions = useTradeRecord((s) => s.activePositions);
   const { allTickers, midPrice } = useTradeData();
   const { getSymbolInfo } = useTradePerpSymbol();
 

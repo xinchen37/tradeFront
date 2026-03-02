@@ -27,7 +27,7 @@ const calcTotal = (list: Pick<IDepthItem, 'price' | 'quantity'>[]) => {
 };
 
 export const useDepthData = () => {
-  const { depthData: raw } = useMarketPubData();
+  const raw = useMarketPubData((s) => s.depthData);
 
   const data = useMemo(() => {
     const depthData = {

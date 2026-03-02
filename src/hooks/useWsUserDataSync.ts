@@ -53,6 +53,7 @@ export const useWsUserDataSync = () => {
 
     return () => {
       connectionSub.unsubscribe();
+      managerUnsubscribe();
     };
   }, [token]);
 
