@@ -38,9 +38,10 @@ type TradingPairProps = {
   icon?: string;
   leverage: NumberLike;
   symbol: string;
+  onSelect?: (symbol: string) => void;
 };
 
-function TradingPair({ isFavorite = false, label, icon, symbol }: TradingPairProps) {
+function TradingPair({ isFavorite = false, label, icon, symbol, onSelect }: TradingPairProps) {
   const { mutateAsync: addFavoriteSymbol } = useMutation({
     mutationFn: () => commonSymbolAdd({ symbol }),
   });
@@ -64,8 +65,14 @@ function TradingPair({ isFavorite = false, label, icon, symbol }: TradingPairPro
   }, [addFavoriteSymbol, isFavorite, removeFavoriteSymbol]);
 
   return (
-    <Box className="flex items-center">
-      <Box className="mr-4 cursor-pointer" onClick={handleToggleFavorite}>
+    <Box className="flex cursor-pointer items-center" onClick={() => onSelect?.(symbol)}>
+      <Box
+        className="mr-4 cursor-pointer"
+        onClick={(e) => {
+          e.stopPropagation();
+          handleToggleFavorite();
+        }}
+      >
         {isFavorite ? <IconStarSolid /> : <IconStarOutline />}
       </Box>
       <Box component={'img'} src={icon} className="mr-1 h-4 w-4"></Box>

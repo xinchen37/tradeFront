@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router';
 
 import Box from '@mui/material/Box';
 import Popover, { type PopoverProps } from '@mui/material/Popover';
@@ -18,6 +19,7 @@ import { MarketSearchBox, type Order, TradingPair } from './src/StyledComponents
 type Props = PopoverProps & {};
 
 export default function MarketsPanel(props: Props) {
+  const navigate = useNavigate();
   const { list, userFavoriteSymbolList, classifyAll } = usePerpSymbol();
 
   const categories = useMemo(() => {
@@ -61,6 +63,7 @@ export default function MarketsPanel(props: Props) {
   }, [userFavoriteSymbolList]);
 
   const combinedList = useMemo(() => {
+    const normalizedSearch = searchKey.trim().toLowerCase();
     return (
       list
         .filter((symbol) => {
@@ -71,6 +74,15 @@ export default function MarketsPanel(props: Props) {
           } else {
             return symbol.categoryIds.includes(curTabIndex);
           }
+        })
+        .filter((symbol) => {
+          if (!normalizedSearch) return true;
+          return (
+            symbol.symbol.toLowerCase().includes(normalizedSearch) ||
+            symbol.showSymbol.toLowerCase().includes(normalizedSearch) ||
+            symbol.tradeCoin.toLowerCase().includes(normalizedSearch) ||
+            symbol.settleCoin.toLowerCase().includes(normalizedSearch)
+          );
         })
         .map((symbol) => {
           return {
@@ -120,7 +132,7 @@ export default function MarketsPanel(props: Props) {
           volume: item.volume ? formatNumber(item.volume) : '-',
         }))
     );
-  }, [list, coinMap, userFavoriteSymbolMap, allTickersMap, orderParams, curTabIndex]);
+  }, [list, coinMap, userFavoriteSymbolMap, allTickersMap, orderParams, curTabIndex, searchKey]);
 
   useEffect(() => {
     if (!props.open) return;
@@ -156,6 +168,9 @@ export default function MarketsPanel(props: Props) {
               icon={symbol.icon}
               label={symbol.symbol}
               leverage={20}
+              onSelect={(targetSymbol) => {
+                navigate({ pathname: `/trade/${targetSymbol}` });
+              }}
             />,
             `${symbol.lastPrice}`,
             <Box component={'span'} className="text-short">

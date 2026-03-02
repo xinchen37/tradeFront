@@ -60,6 +60,7 @@ const PositionRow = memo(
     }, [markPrice, item.entryPrice, item.posQty, item.side]);
 
     const pnlAmtFormat = formatNumber(pnlAmt, { decimals: pnlShowDecimal });
+    const pnlColor = Number(pnlAmt) > 0 ? 'long' : Number(pnlAmt) < 0 ? 'short' : 'textSecondary';
 
     return (
       <TableRow>
@@ -97,10 +98,10 @@ const PositionRow = memo(
         </StyleTbCell>
         <StyleTbCell>
           <Box className="flex flex-col">
-            <Typography variant="body2" color={'long'} className="font-medium">
+            <Typography variant="body2" color={pnlColor} className="font-medium">
               {pnlAmtFormat}
             </Typography>
-            <Typography variant="body2" color={'long'} className="font-medium">
+            <Typography variant="body2" color={pnlColor} className="font-medium">
               {Number(pnlRate) * 100}%
             </Typography>
           </Box>
