@@ -119,7 +119,7 @@ const OrderBookRow = memo(function OrderBookRow({
   return (
     <Box className="relative flex h-4 cursor-pointer items-center justify-between hover:brightness-75">
       <Box
-        className="pointer-none absolute right-0 z-0 h-full opacity-20"
+        className="pointer-events-none absolute right-0 z-0 h-full opacity-20"
         sx={(t) => {
           const color =
             orderBookGridType === OrderBookGrid.long ? t.palette.long.main : t.palette.short.main;

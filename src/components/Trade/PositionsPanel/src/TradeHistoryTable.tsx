@@ -57,7 +57,7 @@ export default function TradeHistoryTable() {
                   </StyleTbCell>
                   <StyleTbCell>{formatNumber(item.quantity) || '-'}</StyleTbCell>
 
-                  <StyleTbCell>{formatNumber(item.amount) || '-'}</StyleTbCell>
+                  <StyleTbCell>{formatNumber(item.averagePrice) || '-'}</StyleTbCell>
                   <StyleTbCell>{formatNumber(item.feeAmount) || '-'}</StyleTbCell>
                 </TableRow>
               ))}

@@ -77,13 +77,17 @@ export default function TransactionHistoryTable() {
                   <StyleTbCell>{chainCoinMap.get(item.chainId)?.chainShowName || '-'} </StyleTbCell>
 
                   <StyleTbCell>
-                    <Link
-                      href={`${chainCoinMap.get(item.chainId)?.explorerUrl}/tx/${item.transHash}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {limitWords(item.transHash)}
-                    </Link>
+                    {chainCoinMap.get(item.chainId)?.explorerUrl ? (
+                      <Link
+                        href={`${chainCoinMap.get(item.chainId)?.explorerUrl}/tx/${item.transHash}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {limitWords(item.transHash)}
+                      </Link>
+                    ) : (
+                      <Typography variant="subtitle1">{limitWords(item.transHash)}</Typography>
+                    )}
                   </StyleTbCell>
                 </TableRow>
               ))}

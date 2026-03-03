@@ -68,7 +68,7 @@ export default function TransactionHistoryTable() {
                   <StyleTbCell>{formatNumber(item.accountAmount)}</StyleTbCell>
 
                   <StyleTbCell>
-                    {item.txHash ? (
+                    {item.txHash && chainCoinMap.get(item.chainId)?.explorerUrl ? (
                       <Link
                         href={`${chainCoinMap.get(item.chainId)?.explorerUrl}/tx/${item.txHash}`}
                         target="_blank"
@@ -77,7 +77,9 @@ export default function TransactionHistoryTable() {
                         {limitWords(item.txHash)}
                       </Link>
                     ) : (
-                      <Typography variant="subtitle1">{item.symbol}</Typography>
+                      <Typography variant="subtitle1">
+                        {item.txHash ? limitWords(item.txHash) : item.symbol}
+                      </Typography>
                     )}
                   </StyleTbCell>
                 </TableRow>

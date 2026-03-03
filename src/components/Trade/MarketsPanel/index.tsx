@@ -72,7 +72,7 @@ export default function MarketsPanel(props: Props) {
           } else if (curTabIndex === 'favorite') {
             return userFavoriteSymbolMap.has(symbol.symbol);
           } else {
-            return symbol.categoryIds.includes(curTabIndex);
+            return symbol.categoryIds.split(',').some((id) => id.trim() === curTabIndex);
           }
         })
         .filter((symbol) => {
@@ -161,6 +161,7 @@ export default function MarketsPanel(props: Props) {
             { label: '24H %', align: 'right', sortable: true },
             { label: 'Volume', align: 'right', sortable: true },
           ]}
+          rowKeys={combinedList.map((symbol) => symbol.symbol)}
           data={combinedList.map((symbol) => [
             <TradingPair
               isFavorite={symbol.isFavorite}
@@ -173,7 +174,16 @@ export default function MarketsPanel(props: Props) {
               }}
             />,
             `${symbol.lastPrice}`,
-            <Box component={'span'} className="text-short">
+            <Box
+              component={'span'}
+              className={
+                symbol.change24h === undefined
+                  ? 'text-text-secondary'
+                  : Number(symbol.change24h) >= 0
+                    ? 'text-long'
+                    : 'text-short'
+              }
+            >
               {symbol.change24h?.toPercent()}
             </Box>,
             `${symbol.volume}`,

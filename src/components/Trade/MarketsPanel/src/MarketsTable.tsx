@@ -17,6 +17,7 @@ type MarketTablesProps = {
     sortable?: boolean;
   }[];
   data: ReactNode[][];
+  rowKeys?: Array<string | number>;
   onRequestSort?: (order: Order | null, orderBy: number | null) => void;
   order?: Order | null;
   orderBy?: number | null;
@@ -25,6 +26,7 @@ type MarketTablesProps = {
 export default function MarketTables({
   ths,
   data,
+  rowKeys,
   onRequestSort,
   order,
   orderBy,
@@ -71,7 +73,7 @@ export default function MarketTables({
         </TableHead>
         <TableBody>
           {data.map((tds, i) => (
-            <TableRow key={i}>
+            <TableRow key={rowKeys?.[i] ?? i}>
               {tds.map((td, j) => (
                 <StyleTbCell key={`${i}-${j}`} align={ths[j].align}>
                   {td}

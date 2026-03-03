@@ -137,9 +137,23 @@ function DragBar({ children }: PropsWithChildren) {
 
   useEffect(() => {
     if ($toolBarRef.current) {
-      const { x, y } = JSON.parse(localStorage.getItem(PositionStoreKey) ?? '{"x":"0","y":"0"}');
-      $toolBarRef.current.style.left = togglePx(isHide ? 0 : x);
-      $toolBarRef.current.style.top = togglePx(y);
+      let x: number | string = '0';
+      let y: number | string = '0';
+      try {
+        const parsed = JSON.parse(
+          localStorage.getItem(PositionStoreKey) ?? '{"x":"0","y":"0"}',
+        ) as {
+          x?: number | string;
+          y?: number | string;
+        };
+        x = parsed.x ?? '0';
+        y = parsed.y ?? '0';
+      } catch {
+        x = '0';
+        y = '0';
+      }
+      $toolBarRef.current.style.left = togglePx(isHide ? 0 : Number(x));
+      $toolBarRef.current.style.top = togglePx(Number(y));
     }
     localStorage.setItem(IsHideStoreKey, isHide.toString());
   }, [isHide]);
