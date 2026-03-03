@@ -95,10 +95,10 @@ export const useOpenOrderLiqPrice = () => {
       if (!position) return size;
       const { side: positionSide, posQty } = position;
       if (positionSide === side) {
-        const qty = Decimal(size).sub(posQty).abs().toFixed();
+        const qty = Decimal(size).add(posQty).toFixed();
         return qty;
       } else {
-        const qty = Decimal(size).add(posQty).toFixed();
+        const qty = Decimal(size).sub(posQty).abs().toFixed();
         return qty;
       }
     },
