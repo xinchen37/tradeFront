@@ -148,9 +148,9 @@ function Trade() {
   }, [subKlineData, unSubKlineData]);
 
   useEffect(() => {
-    if (!symbol && !!activeChart.current) return;
+    if (!symbol) return;
     const resolution = activeChart.current?.resolution() ?? DefaultInterval;
-    subKlineData({ symbol: symbol!, interval: resolution });
+    subKlineData({ symbol, interval: resolution });
     return () => {
       unSubKlineData();
     };

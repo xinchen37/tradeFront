@@ -36,68 +36,6 @@ export default function FundingHistoryTable() {
                 },
               }}
             >
-              <TableRow>
-                <StyleTbCell>
-                  <Box className="flex flex-col gap-y-1">
-                    <Box className="flex items-center gap-x-1">
-                      <Typography variant="subtitle1">{'BTC'}</Typography>
-                      <Typography variant="tag" color="textDisabled">
-                        Cro.
-                      </Typography>
-                    </Box>
-                    <Typography variant="body2" color={'long'}>
-                      long 10x
-                    </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>2</StyleTbCell>
-
-                <StyleTbCell>116,625.5</StyleTbCell>
-                <StyleTbCell>116,625.5</StyleTbCell>
-                <StyleTbCell>116,625.5</StyleTbCell>
-                <StyleTbCell>
-                  <Box className="flex flex-col">
-                    <Typography variant="body2" color={'long'} className="font-medium">
-                      {'1214.00'}
-                    </Typography>
-                    <Typography variant="body2" color={'long'} className="font-medium">
-                      {'0.52%'}
-                    </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>115,320.3</StyleTbCell>
-              </TableRow>
-              <TableRow>
-                <StyleTbCell>
-                  <Box className="flex flex-col gap-y-1">
-                    <Box className="flex items-center gap-x-1">
-                      <Typography variant="subtitle1">{'BTC'}</Typography>
-                      <Typography variant="tag" color="textDisabled">
-                        Cro.
-                      </Typography>
-                    </Box>
-                    <Typography variant="body2" color={'long'}>
-                      long 10x
-                    </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>2</StyleTbCell>
-
-                <StyleTbCell>233,251.00</StyleTbCell>
-                <StyleTbCell>116,018.0</StyleTbCell>
-                <StyleTbCell>116,625.5</StyleTbCell>
-                <StyleTbCell>
-                  <Box className="flex flex-col">
-                    <Typography variant="body2" color={'long'} className="font-medium">
-                      {'1214.00'}
-                    </Typography>
-                    <Typography variant="body2" color={'long'} className="font-medium">
-                      {'0.52%'}
-                    </Typography>
-                  </Box>
-                </StyleTbCell>
-                <StyleTbCell>115,320.3</StyleTbCell>
-              </TableRow>
               {fundingHistory.map((item) => (
                 <TableRow key={item.id}>
                   <StyleTbCell>

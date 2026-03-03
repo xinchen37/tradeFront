@@ -81,7 +81,7 @@ const OrderSummary = ({
             Taker {`${Decimal.mul(takerFeeRate || 0, 100).toFixed()}%`}
           </DisplayValue>
           <Typography variant="subtitle2">/</Typography>
-          <DisplayValue value={takerFeeRate}>
+          <DisplayValue value={markFeeRate}>
             Maker {`${Decimal.mul(markFeeRate || 0, 100).toFixed()}%`}
           </DisplayValue>
         </Box>
