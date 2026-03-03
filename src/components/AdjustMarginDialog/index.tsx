@@ -1,4 +1,4 @@
-import { type PropsWithChildren, useCallback, useState } from 'react';
+import { type PropsWithChildren, useCallback, useEffect, useState } from 'react';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -51,6 +51,10 @@ export default function AdjustMarginDialog({
   const { openToast } = useToast();
 
   const [curSelect, setCurSelect] = useState<EnumValue<typeof OptionMap>>(marginType);
+
+  useEffect(() => {
+    setCurSelect(marginType);
+  }, [marginType]);
 
   const [loading, setLoading] = useState(false);
   const handleConfirm = useCallback(async () => {

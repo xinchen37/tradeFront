@@ -52,6 +52,7 @@ export const useInitialize = () => {
    */
 
   useEffect(() => {
+    if (!symbol) return;
     const token = useUserData.getState().token;
     const userList = token
       ? [useUserData.getState().updateUserSymbolSettings({ symbol: symbol! })]
