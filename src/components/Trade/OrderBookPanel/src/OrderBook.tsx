@@ -157,8 +157,12 @@ function OrderBookList({
 
   return (
     <Box className="flex w-full flex-col gap-y-2">
-      {records.map((props, i) => (
-        <OrderBookRow {...props} orderBookGridType={orderBookGridType} key={i} />
+      {records.map((props) => (
+        <OrderBookRow
+          {...props}
+          orderBookGridType={orderBookGridType}
+          key={`${orderBookGridType}-${props.price}-${props.size}`}
+        />
       ))}
     </Box>
   );

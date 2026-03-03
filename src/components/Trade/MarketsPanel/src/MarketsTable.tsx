@@ -57,8 +57,8 @@ export default function MarketTables({
             {ths.map((th, i) => (
               <StyleThCell key={i} align={th.align}>
                 <Box
-                  className="inline-flex cursor-pointer items-center"
-                  onClick={() => handleToggleOrder(i)}
+                  className={`inline-flex items-center ${th.sortable ? 'cursor-pointer' : ''}`}
+                  onClick={th.sortable ? () => handleToggleOrder(i) : undefined}
                 >
                   <Box component={'span'}>{th.label}</Box>
                   {th.sortable ? (
