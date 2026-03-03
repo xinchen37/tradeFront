@@ -62,7 +62,8 @@ export const usePositionsMargin = () => {
         crossPositions.forEach((el) => {
           // const holdMarginRate = getHoldMarginRate(el.contractPairId);
           const positionAmount = Decimal.mul(el.posQty, el.entryPrice)
-
+            //  仓位维持保证金率，还没有配置，等配置好再计算
+            // holdMarginRate 当前合约维持保证金率临时占位
             .mul(holdMarginRate)
             .toFixed();
           sum = Decimal.add(sum, positionAmount).toFixed();
@@ -141,8 +142,8 @@ export const usePositionsMargin = () => {
           dicProfit =
             positionInfo?.side === SIDE_TYPE.long ? profit : Decimal.sub(0, profit).toFixed();
         }
-        result = Decimal.add(positionInfo?.posQty || '0', dicProfit)
-
+        result = Decimal.add(positionInfo?.margin || '0', positionInfo?.marginExtra || '0')
+          .add(dicProfit)
           .toFixed();
       }
       return result;
