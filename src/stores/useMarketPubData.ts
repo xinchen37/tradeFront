@@ -19,8 +19,9 @@ type MarketPubData = {
   setMarkPriceData: (data: MarkPriceData) => void;
   latestTradeDeal: TradeDealData | null;
   setLatestTradeDeal: (data: TradeDealData) => void;
+  getMarkPrice: (symbol: string) => MarkPriceData | null;
 };
-export const useMarketPubData = create<MarketPubData>((set) => ({
+export const useMarketPubData = create<MarketPubData>((set, get) => ({
   allTickersData: new Map(),
   depthData: null,
   ticker24hData: null,
@@ -31,4 +32,19 @@ export const useMarketPubData = create<MarketPubData>((set) => ({
   setTicker24Data: (data) => set({ ticker24hData: data }),
   setMarkPriceData: (data) => set({ markPriceData: data }),
   setLatestTradeDeal: (data) => set({ latestTradeDeal: data }),
+  getMarkPrice: (symbol) => {
+    const { markPriceData, allTickersData } = get();
+    if (markPriceData && markPriceData.symbol === symbol) {
+      return markPriceData;
+    }
+    const ticker = allTickersData.get(symbol);
+    if (ticker) {
+      return {
+        markPrice: ticker.markPrice,
+        symbol: ticker.symbol,
+        timestamp: ticker.timestamp,
+      };
+    }
+    return null;
+  },
 }));

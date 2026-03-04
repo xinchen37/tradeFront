@@ -7,7 +7,6 @@ import '@fontsource/ibm-plex-sans/500.css';
 import '@fontsource/ibm-plex-sans/700.css';
 
 import '@/i18n';
-import '@/prototypes/number';
 import '@/theme/global.css';
 
 import App from './App';

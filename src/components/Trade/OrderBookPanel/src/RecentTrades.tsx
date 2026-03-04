@@ -10,8 +10,8 @@ import { sampleTime } from 'rxjs';
 
 import { markTrades } from '@/api/mark';
 import type { MarkTradesResponse } from '@/api/mark/mark-dto';
-import { useDecimalFormat } from '@/hooks/useDecimalFormate';
-import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
+import { useTradePerpSymbol } from '@/hooks/market/usePerpSymbol';
+import { useDecimalFormat } from '@/hooks/utils/useDecimalFormate';
 import { marketDataService } from '@/lib/ws/market-data';
 
 function RecentTradeRecord({ isLong, price, quantity, timestamp }: MarkTradesResponse) {

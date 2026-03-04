@@ -8,7 +8,7 @@ import Typography from '@mui/material/Typography';
 // import { MARGIN_TYPE } from '@/common/trade';
 import { orderCancelAll } from '@/api/order';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
-import { useToast } from '@/hooks/useToast';
+import { useToast } from '@/hooks/ui/useToast';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 
 type Props = DialogProps & {

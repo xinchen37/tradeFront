@@ -21,8 +21,8 @@ import TooltipSelect from '@/components/Tooltip/TooltipSelect';
 import OrderConfirmDialog from '@/components/Trade/TradeFormPanel/src/OrderConfirmDialog';
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
-import { useToast } from '@/hooks/useToast';
-import { useTradePrice } from '@/hooks/useTradePrice';
+import { useTradePrice } from '@/hooks/market/useTradePrice';
+import { useToast } from '@/hooks/ui/useToast';
 import { marketDataService } from '@/lib/ws/market-data';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import type { OpenOrderProps, TimeInForceType, TpslTriggerType } from '@/types/common';
@@ -55,8 +55,8 @@ const slotProps = {
 function LimitMarket({
   type = 'limit',
   isLogin,
-  price,
-  size,
+  price: propsPrice,
+  size: propsSize,
   tpTriggerPrice,
   slTriggerPrice,
   symbolCoins,
@@ -93,8 +93,8 @@ function LimitMarket({
     formState: { errors },
   } = useForm<FormValues>({
     defaultValues: {
-      size: size,
-      price: price,
+      size: propsSize,
+      price: propsPrice,
       tpTriggerPrice: tpTriggerPrice,
       slTriggerPrice: slTriggerPrice,
     },
@@ -108,9 +108,9 @@ function LimitMarket({
 
   const [openOrderConfirmDialog, setOpenOrderConfirmDialog] = useState(false);
 
-  const [stopPrice, lossPrice] = useWatch({
+  const [stopPrice, lossPrice, price, size] = useWatch({
     control,
-    name: ['tpTriggerPrice', 'slTriggerPrice'],
+    name: ['tpTriggerPrice', 'slTriggerPrice', 'price', 'size'],
   });
 
   const quantityDecimals = useMemo(() => {

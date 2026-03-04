@@ -5,7 +5,7 @@ import type { Address } from 'viem';
 import { useConfig } from 'wagmi';
 import { getBalance } from 'wagmi/actions';
 
-import { useContract } from '@/hooks/useContract';
+import { useContract } from '@/hooks/utils/useContract';
 
 export const useBalance = () => {
   const config = useConfig();

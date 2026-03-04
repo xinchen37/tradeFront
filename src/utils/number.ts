@@ -91,6 +91,16 @@ export const inputNumberFormat = (value: string | number, opts: InputNumberForma
 /**
  * 将数值转换为百分比字符串
  * @param value - 要转换的数值
+ * @param fractionDigits - 保留的小数位数，默认为2位
+ * @returns 返回格式化后的百分比字符串
+ */
+export const formatPercent = (value: number, fractionDigits = 2): string => {
+  return (value * 100).toFixed(fractionDigits) + '%';
+};
+
+/**
+ * 将数值转换为百分比字符串（基于总数）
+ * @param value - 要转换的数值
  * @param total - 总数，用于计算百分比
  * @param decimal - 保留的小数位数，默认为2位
  * @returns 返回格式化后的百分比字符串

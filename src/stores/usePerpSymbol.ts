@@ -24,7 +24,7 @@ interface PerpSymbolStore {
   /**
    * @description 更新交易对所有分类
    */
-  updateClassify(): Promise<void>;
+  updateClassify(): Promise<CommonClassifyAllResponse[]>;
   /**
    * @description 所有交易对列表
    */
@@ -36,7 +36,7 @@ interface PerpSymbolStore {
   /**
    * @description 更新所有交易对列表
    */
-  updatePerpSymbolList(): Promise<void>;
+  updatePerpSymbolList(): Promise<CommonPerpSymbolResponse[]>;
   /**
    * @description 用户自选交易对
    */
@@ -44,7 +44,7 @@ interface PerpSymbolStore {
   /**
    *  @description 更新用户自选交易对
    */
-  updateUserFavoriteSymbolList(): Promise<void>;
+  updateUserFavoriteSymbolList(): Promise<CommonPerpSymbolSettingResponse[]>;
   /**
    * @description 推荐的交易对
    */
@@ -52,13 +52,15 @@ interface PerpSymbolStore {
   /**
    * @description 更新推荐的交易对
    */
-  updateRecommendSymbolList(): Promise<void>;
+  updateRecommendSymbolList(): Promise<CommonPerpSymbolRecommendResponse[]>;
 
   /**
    * @description 获取交易对仓位等级配置
    */
   positionTierConfigs: CommonPositionTierConfigsRequest | null;
-  updatePositionTierConfigs: (params: { symbol: string }) => Promise<void>;
+  updatePositionTierConfigs: (params: {
+    symbol: string;
+  }) => Promise<CommonPositionTierConfigsRequest | null>;
 }
 /**
  * @description 交易对 store
@@ -75,37 +77,46 @@ export const usePerpSymbol = create<PerpSymbolStore>()((set) => ({
     try {
       const { data: classifyAll } = await commonClassifyAll();
       set({ classifyAll });
+      return classifyAll;
     } catch (error) {
       console.log('error:', error);
+      return [];
     }
   },
   async updatePerpSymbolList() {
     try {
       const { data: list } = await commonPerpSymbolList();
       set({ list, symbolMap: new Map(list.map((item) => [item.symbol, item])) });
+      return list;
     } catch (error) {
       console.log('error:', error);
+      return [];
     }
   },
   async updateUserFavoriteSymbolList() {
     try {
       const { data: userFavoriteSymbolList } = await commonSymbolList();
       set({ userFavoriteSymbolList });
+      return userFavoriteSymbolList;
     } catch (error) {
       console.log('error:', error);
+      return [];
     }
   },
   async updateRecommendSymbolList() {
     try {
       const { data: recommendSymbolList } = await commonPerpSymbolRecommendList();
       set({ recommendSymbolList });
+      return recommendSymbolList;
     } catch (error) {
       console.log('error:', error);
+      return [];
     }
   },
   async updatePositionTierConfigs(params: { symbol: string }) {
     const [err, res] = await tryit(commonUserPositionTierConfigs)(params);
-    if (err) return;
+    if (err) return null;
     set({ positionTierConfigs: res.data });
+    return res.data;
   },
 }));

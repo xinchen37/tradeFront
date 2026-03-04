@@ -16,20 +16,7 @@ export const useMarketPubSnapshotData = () => {
   const ticker24hData = useMarketPubData((s) => s.ticker24hData);
   const setTicker24Data = useMarketPubData((s) => s.setTicker24Data);
 
-  // const hasMarkPrice = useMarketPubData((s) => !!s.markPriceData);
-  const setMarkPriceData = useMarketPubData((s) => s.setMarkPriceData);
-
   const { symbol } = useParams();
-
-  // Optimized selector for mark price fallback to avoid re-rendering on every allTickers update
-  // Only returns data if markPrice for current symbol is missing and we have it in allTickers
-  const markPriceFallback = useMarketPubData((s) =>
-    symbol &&
-    (!s.markPriceData || s.markPriceData.symbol !== symbol) &&
-    s.allTickersData.has(symbol)
-      ? s.allTickersData.get(symbol)
-      : null,
-  );
 
   const { curTick } = useGlobalData();
 
@@ -85,14 +72,4 @@ export const useMarketPubSnapshotData = () => {
       setTicker24Data(ticker24hSnapshot);
     }
   }, [ticker24hData, ticker24hSnapshot, setTicker24Data, symbol]);
-
-  useEffect(() => {
-    if (markPriceFallback && symbol) {
-      setMarkPriceData({
-        markPrice: markPriceFallback.markPrice,
-        symbol: symbol!,
-        timestamp: markPriceFallback.timestamp,
-      });
-    }
-  }, [markPriceFallback, symbol, setMarkPriceData]);
 };

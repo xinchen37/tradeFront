@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from 'react';
 
 import { MARGIN_TYPE, SIDE_TYPE, estimateClosePositionPnl } from '@/common/trade';
-import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
-import { useTradeData } from '@/hooks/useTradeData';
+import { useTradePerpSymbol } from '@/hooks/market/usePerpSymbol';
+import { useTradeData } from '@/hooks/market/useTradeData';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { useUserData } from '@/stores/useUserData';
 import type { SideType } from '@/types/common';

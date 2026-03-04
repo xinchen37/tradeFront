@@ -4,8 +4,8 @@ import { useConnect, useConnectors, useSignMessage } from 'wagmi';
 
 import { commonLoginNonce, commonLoginToken } from '@/api/common';
 import { walletConnectConfig } from '@/common';
-import { useAccount } from '@/hooks/useAccount';
-import { useToast } from '@/hooks/useToast';
+import { useToast } from '@/hooks/ui/useToast';
+import { useAccount } from '@/hooks/user/useAccount';
 
 export type WalletConnectBtn = (typeof walletConnectConfig)[number];
 

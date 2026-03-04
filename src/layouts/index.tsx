@@ -3,10 +3,10 @@ import { Outlet } from 'react-router';
 import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 
-import { useInitialize } from '@/hooks/useInitialize';
-import { useMarketPubDataSync } from '@/hooks/useMarketPubDataSync';
-import { useMarketPubSnapshotData } from '@/hooks/useMarketPubSnapshotData';
-import { useWsUserDataSync } from '@/hooks/useWsUserDataSync';
+import { useMarketPubDataSync } from '@/hooks/market/useMarketPubDataSync';
+import { useMarketPubSnapshotData } from '@/hooks/market/useMarketPubSnapshotData';
+import { useWsUserDataSync } from '@/hooks/user/useWsUserDataSync';
+import { useInitialize } from '@/hooks/utils/useInitialize';
 import Header from '@/layouts/components/Header';
 
 import Footer from './components/Footer';

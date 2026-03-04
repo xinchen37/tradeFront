@@ -5,7 +5,7 @@ import { Box, Typography } from '@mui/material';
 import { COIN } from '@/common/config';
 import { MARGIN_TYPE } from '@/common/trade';
 import TooltipSelect from '@/components/Tooltip/TooltipSelect';
-import { usePositionsMargin } from '@/hooks/usePositionsMargin';
+import { usePositionsMargin } from '@/hooks/trade/usePositionsMargin';
 import { Decimal, formatNumber } from '@/utils/number';
 
 type Props = {

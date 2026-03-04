@@ -4,7 +4,7 @@ import { useParams } from 'react-router';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
-import { useSubMarketData } from '@/hooks/useSubMarketData';
+import { useSubMarketData } from '@/hooks/market/useSubMarketData';
 import { useGlobalData } from '@/stores/useGlobalData';
 
 import OrderBook from './src/OrderBook';

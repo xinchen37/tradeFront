@@ -11,7 +11,7 @@ import { throttleTime } from 'rxjs';
 import { marketDataService } from '@/lib/ws/market-data';
 import type { AllTickersData } from '@/lib/ws/market-data-dto';
 import { useChainCoinList, usePerpSymbol } from '@/stores';
-import { formatNumber } from '@/utils';
+import { formatNumber, formatPercent } from '@/utils';
 
 import MarketTables from './src/MarketsTable';
 import { MarketSearchBox, type Order, TradingPair } from './src/StyledComponents';
@@ -184,7 +184,7 @@ export default function MarketsPanel(props: Props) {
                     : 'text-short'
               }
             >
-              {symbol.change24h?.toPercent()}
+              {formatPercent(Number(symbol.change24h))}
             </Box>,
             `${symbol.volume}`,
           ])}

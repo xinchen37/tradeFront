@@ -26,7 +26,7 @@ import IconSetting from '@/assets/icons/icon-setting.svg?react';
 import { walletConnectConfig } from '@/common';
 import ConnectWalletButton from '@/components/WalletButton';
 import { useAccount } from '@/hooks';
-import { useToast } from '@/hooks/useToast';
+import { useToast } from '@/hooks/ui/useToast';
 import { useUserData } from '@/stores';
 import { limitWords } from '@/utils';
 

@@ -15,20 +15,22 @@ type ChainCoinList = {
    * @key 币种简称
    */
   coinMap: Map<CommonCoinResponse['coin'], CommonCoinResponse>;
-  updateChainCoinList: () => Promise<void>;
-  updateCoinList: () => Promise<void>;
+  updateChainCoinList: () => Promise<CommonChainCoinResponse[]>;
+  updateCoinList: () => Promise<CommonCoinResponse[]>;
 };
 export const useChainCoinList = create<ChainCoinList>()((set) => ({
   chainCoinList: [],
   coinMap: new Map(),
   updateChainCoinList: async () => {
     const [err, res] = await tryit(commonChainCoinList)();
-    if (err) return;
+    if (err) return [];
     set({ chainCoinList: res?.data ?? [] });
+    return res?.data ?? [];
   },
   updateCoinList: async () => {
     const [err, res] = await tryit(commonCoinList)();
-    if (err) return;
+    if (err) return [];
     set({ coinMap: new Map(res.data.map((coin) => [coin.coin, coin])) });
+    return res?.data ?? [];
   },
 }));

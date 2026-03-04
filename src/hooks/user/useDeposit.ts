@@ -6,7 +6,7 @@ import { useSwitchChain } from 'wagmi';
 
 import DepositWithdrawAbi from '@/abi/DepositWithdraw.json';
 import type { chainCoinListInfo } from '@/api/common/common-dto';
-import { useContract } from '@/hooks/useContract';
+import { useContract } from '@/hooks/utils/useContract';
 import { useChainCoinList } from '@/stores';
 import { signExpire } from '@/utils';
 import { Decimal } from '@/utils';

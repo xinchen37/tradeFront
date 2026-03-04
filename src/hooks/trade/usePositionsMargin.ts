@@ -2,9 +2,9 @@ import { useCallback, useMemo } from 'react';
 
 import type { PosPositionResponse } from '@/api/position/position-dto';
 import { MARGIN_TYPE, SIDE_TYPE } from '@/common/trade';
-import { useAccount } from '@/hooks/useAccount';
-import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
-import { useTradeData } from '@/hooks/useTradeData';
+import { useTradePerpSymbol } from '@/hooks/market/usePerpSymbol';
+import { useTradeData } from '@/hooks/market/useTradeData';
+import { useAccount } from '@/hooks/user/useAccount';
 import { useTradeRecord } from '@/stores/useTradeRecord';
 import { Decimal } from '@/utils/number';
 

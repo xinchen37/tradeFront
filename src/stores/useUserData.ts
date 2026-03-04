@@ -31,13 +31,13 @@ interface UserData {
    */
 
   accountAssetList: BizAssetBalancesResponse[];
-  updateAccountAssetList: () => Promise<void>;
+  updateAccountAssetList: () => Promise<BizAssetBalancesResponse[]>;
 
   /**
    *   用户主帐记 和 子帐集合列表
    */
   userList: CommonUserListResponse[];
-  updateUserList: () => Promise<void>;
+  updateUserList: () => Promise<CommonUserListResponse[]>;
 
   /**
    * 当前用户 1-资金账户, coin: 'USD1' 用户的资产
@@ -54,7 +54,9 @@ interface UserData {
    * 当前用户币种设置状态
    */
   userSymbolSettings: CommonSymbolSettingsResponse | null;
-  updateUserSymbolSettings: (params: CommonPerpSymbolSettingRequest) => Promise<void>;
+  updateUserSymbolSettings: (
+    params: CommonPerpSymbolSettingRequest,
+  ) => Promise<CommonSymbolSettingsResponse | null>;
 
   /**
    * 当前用户币种设置状态
@@ -65,7 +67,7 @@ interface UserData {
    * 当前用户所有币种资产
    */
   subAccountBalanceList: BizOwnerAllBalancesResponse[];
-  updateSubAccountBalanceList: () => Promise<void>;
+  updateSubAccountBalanceList: () => Promise<BizOwnerAllBalancesResponse[]>;
 
   /**
    * 当前用户币种资产
@@ -117,7 +119,7 @@ export const useUserData = create<UserData>()(
           accountType: USER_ACCOUNT_TYPE,
           coin: COIN,
         });
-        if (err) return;
+        if (err) return [];
         const data = res.data;
         set({ accountAssetList: data });
         const curAccountInfo = data[0];
@@ -129,22 +131,25 @@ export const useUserData = create<UserData>()(
           );
           set({ accountInfo: curAccountInfo, curAccountAsset: curAccountAsset });
         }
+        return data;
       },
       updateUserList: async () => {
         const [err, res] = await tryit(commonUserList)();
-        if (err) return;
+        if (err) return [];
         const data = res.data;
         const curUser = data.find((item) => item.name === get().userName);
         set({ userList: data, userName: curUser?.name });
+        return data;
       },
       updateSubAccountBalanceList: async () => {
         const [err, res] = await tryit(bizOwnerAllBalances)({
           accountType: USER_ACCOUNT_TYPE,
           coin: COIN,
         });
-        if (err) return;
+        if (err) return [];
         const data = res.data;
         set({ subAccountBalanceList: data });
+        return data;
       },
 
       modifyUserSymbolSettings: async (params: CommonSettingModifyRequest) => {
@@ -154,12 +159,13 @@ export const useUserData = create<UserData>()(
 
       updateUserSymbolSettings: async (params: CommonPerpSymbolSettingRequest) => {
         const [err, res] = await tryit(commonSymbolSettings)(params);
-        if (err) return;
+        if (err) return null;
         set({
           userSymbolSettings: res.data,
           marginType: res.data.marginType || MARGIN_TYPE.iso,
           lever: res.data.lever ?? 10,
         });
+        return res.data;
       },
 
       setAccountInfo: (accountInfo) => set({ accountInfo }),

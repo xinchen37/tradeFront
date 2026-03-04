@@ -2,7 +2,7 @@ import { Box, Typography } from '@mui/material';
 
 import { DepositBtn, WithdrawalBtn } from '@/components/DepositWithdrawalDialog/Button';
 import DisplayValue from '@/components/DisplayValue';
-import { useAccount } from '@/hooks/useAccount';
+import { useAccount } from '@/hooks/user/useAccount';
 import { formatNumber } from '@/utils/number';
 
 const AccountSummary = ({

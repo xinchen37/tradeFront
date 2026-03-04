@@ -15,7 +15,7 @@ import { estimateClosePositionPnl } from '@/common/trade';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 import LeverageSlider from '@/components/LeverageSlider';
 import TradeInput from '@/components/Trade/TradeInput';
-import { useToast } from '@/hooks/useToast';
+import { useToast } from '@/hooks/ui/useToast';
 import { Decimal, formatNumber } from '@/utils/number';
 import { signExpire } from '@/utils/serverTime';
 import { safeSplit } from '@/utils/string';

@@ -11,15 +11,14 @@ import {
   calcIsolatedLiquidationPrice,
   getMarginBySize,
 } from '@/common/trade';
-import { useOpenOrderLiqPrice } from '@/hooks/useOpenOrderLiqPrice';
+import { useTradePerpSymbol } from '@/hooks/market/usePerpSymbol';
+import { useOpenOrderLiqPrice } from '@/hooks/trade/useOpenOrderLiqPrice';
+import { useAccount } from '@/hooks/user/useAccount';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import { useUserData } from '@/stores/useUserData';
 import type { TpslTriggerType } from '@/types/common';
 import { Decimal } from '@/utils/number';
 import { signExpire } from '@/utils/serverTime';
-
-import { useAccount } from './useAccount';
-import { useTradePerpSymbol } from './usePerpSymbol';
 
 export const orderTabs = {
   Limit: 0,

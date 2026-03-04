@@ -12,7 +12,7 @@ import {
   widget,
 } from 'charting_library';
 
-import { useSubMarketData } from '@/hooks/useSubMarketData';
+import { useSubMarketData } from '@/hooks/market/useSubMarketData';
 import { datafeed } from '@/lib/tradingview/datafeed';
 import { theme } from '@/theme/mui-theme';
 

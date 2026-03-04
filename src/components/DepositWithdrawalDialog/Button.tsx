@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Button from '@mui/material/Button';
 
 import DepositWithdrawalDialog from '@/components/DepositWithdrawalDialog';
-import { useAccount } from '@/hooks/useAccount';
+import { useAccount } from '@/hooks/user/useAccount';
 
 export const DepositBtn = () => {
   const [open, setOpen] = useState(false);

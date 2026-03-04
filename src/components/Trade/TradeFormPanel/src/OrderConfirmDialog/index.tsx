@@ -6,7 +6,7 @@ import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
-import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
+import { useTradePerpSymbol } from '@/hooks/market/usePerpSymbol';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import { Decimal, formatNumber } from '@/utils/number';
 

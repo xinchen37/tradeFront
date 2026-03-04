@@ -5,11 +5,11 @@ import Box from '@mui/material/Box';
 
 import { throttle } from 'radash';
 
-import { type IDepthItem, useDepthData } from '@/hooks/useDepthData';
-import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
+import { type IDepthItem, useDepthData } from '@/hooks/market/useDepthData';
+import { useTradePerpSymbol } from '@/hooks/market/usePerpSymbol';
 import { useGlobalData } from '@/stores/useGlobalData';
 import { theme } from '@/theme/mui-theme';
-import { Decimal, formatNumber } from '@/utils';
+import { Decimal, formatNumber, formatPercent } from '@/utils';
 
 import ChartFloatTip from './ChartFloatTip';
 import { ResizableContainer, type Size } from './ResizableContainer';
@@ -271,8 +271,8 @@ export default function DepthChart(props: DepthChartProps) {
     (p: Decimal.Value) => {
       const result = Decimal.sub(p, curPrice).div(curPrice);
       return result.gt(0)
-        ? '+' + Number(result.toFixed(4)).toPercent(2)
-        : Number(result.toFixed(4)).toPercent(2);
+        ? '+' + formatPercent(Number(result.toFixed(4)), 2)
+        : formatPercent(Number(result.toFixed(4)), 2);
     },
     [curPrice],
   );

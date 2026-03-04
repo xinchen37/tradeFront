@@ -10,7 +10,7 @@ import { useSignMessage } from 'wagmi';
 // import { MARGIN_TYPE } from '@/common/trade';
 import { orderCloseCancelAll } from '@/api/order';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
-import { useToast } from '@/hooks/useToast';
+import { useToast } from '@/hooks/ui/useToast';
 import { useTradeOrder } from '@/stores/useTradeOrder';
 import { signExpire } from '@/utils/serverTime';
 

@@ -13,9 +13,9 @@ interface userCommon {
   curPortfolioInfo: CommonUserListResponse | null;
   feeRateConfig: CommonFeeRateTierConfigsResponse | null;
   hasNonMainUser: boolean; // 新增字段：判断是否存在 isMain 为 false 的用户
-  updateUserList: () => void;
+  updateUserList: () => Promise<CommonUserListResponse[]>;
   updateCurPortfolioInfo: (info: CommonUserListResponse) => void;
-  updateFeeRateConfig: () => void;
+  updateFeeRateConfig: () => Promise<CommonFeeRateTierConfigsResponse | null>;
   // reset: () => void;
 }
 export const useCommon = create<userCommon>((set) => ({
@@ -41,18 +41,21 @@ export const useCommon = create<userCommon>((set) => ({
         set({ userName: mainUser.name }); // 假设主账户用户名需要同步到全局状态
         set({ curPortfolioInfo: mainUser });
       }
-      console.log(response);
+      return userList;
     } catch (error) {
       console.error('获取用户列表失败:', error);
       set({ userListData: [], hasNonMainUser: false });
+      return [];
     }
   },
   updateFeeRateConfig: async () => {
     try {
       const response = await commonFeeRateTierConfigs();
       set({ feeRateConfig: response.data });
+      return response.data;
     } catch (error) {
       console.error('获取失败:', error);
+      return null;
     }
   },
 }));

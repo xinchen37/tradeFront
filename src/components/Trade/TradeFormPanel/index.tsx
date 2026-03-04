@@ -6,8 +6,8 @@ import Divider from '@mui/material/Divider';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 
-import { orderTabs, useOpenOrder } from '@/hooks/useOpenOrder';
-import { useTradePrice } from '@/hooks/useTradePrice';
+import { useTradePrice } from '@/hooks/market/useTradePrice';
+import { orderTabs, useOpenOrder } from '@/hooks/trade/useOpenOrder';
 import { theme } from '@/theme/mui-theme';
 
 import AccountSummary from './src/AccountSummary';

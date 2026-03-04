@@ -7,7 +7,7 @@ import Typography from '@mui/material/Typography';
 import IconHook from '@/assets/icons/icon-hook.svg?react';
 import { MARGIN_TYPE } from '@/common/trade';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
-import { useToast } from '@/hooks/useToast';
+import { useToast } from '@/hooks/ui/useToast';
 import { useUserData } from '@/stores/useUserData';
 import type { MarginType } from '@/types/common';
 

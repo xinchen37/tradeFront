@@ -9,7 +9,7 @@ import DepositWithdrawAbi from '@/abi/DepositWithdraw.json';
 import { bizWithdraw, bizWithdrawLimitInfo } from '@/api/biz';
 import type { BizWithdrawLimitInfoRequest, BizWithdrawLimitInfoResponse } from '@/api/biz/biz-dto';
 import type { chainCoinListInfo } from '@/api/common/common-dto';
-import { useContract } from '@/hooks/useContract';
+import { useContract } from '@/hooks/utils/useContract';
 import { useChainCoinList } from '@/stores';
 import { Decimal, signExpire, unpackEIP712 } from '@/utils';
 

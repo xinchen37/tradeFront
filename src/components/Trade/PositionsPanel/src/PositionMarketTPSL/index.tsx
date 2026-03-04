@@ -25,7 +25,7 @@ import {
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 // import LeverageSlider from '@/components/LeverageSlider';
 import TradeInput from '@/components/Trade/TradeInput';
-import { useToast } from '@/hooks/useToast';
+import { useToast } from '@/hooks/ui/useToast';
 import type { TpslTriggerType } from '@/types/common';
 import {
   Decimal,

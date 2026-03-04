@@ -15,9 +15,9 @@ import { debounce, throttle } from 'radash';
 
 import IconChevron from '@/assets/icons/icon-chevron-outline.svg?react';
 import IconClose from '@/assets/icons/icon-close-dialog.svg?react';
-import { useOpenOrder } from '@/hooks/useOpenOrder';
-import { useTradePerpSymbol } from '@/hooks/usePerpSymbol';
-import { useTradeData } from '@/hooks/useTradeData';
+import { useTradePerpSymbol } from '@/hooks/market/usePerpSymbol';
+import { useTradeData } from '@/hooks/market/useTradeData';
+import { useOpenOrder } from '@/hooks/trade/useOpenOrder';
 import { inputNumberFormat } from '@/utils';
 
 function togglePx(v: number): string;

@@ -10,9 +10,9 @@ import ClearableTextField from '@/components/ClearableTextField';
 // import { MARGIN_TYPE } from '@/common/trade';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 import LeverageSlider from '@/components/LeverageSlider';
-import { usePositionsMargin } from '@/hooks/usePositionsMargin';
-import { useToast } from '@/hooks/useToast';
-import { useTradeData } from '@/hooks/useTradeData';
+import { useTradeData } from '@/hooks/market/useTradeData';
+import { usePositionsMargin } from '@/hooks/trade/usePositionsMargin';
+import { useToast } from '@/hooks/ui/useToast';
 import { useUserData } from '@/stores/useUserData';
 import { Decimal, formatNumber } from '@/utils/number';
 

@@ -17,10 +17,10 @@ import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import ClearableTextfield from '@/components/ClearableTextField';
 import Dialog, { type Props as DialogProps } from '@/components/Dialog';
 import { useAccount } from '@/hooks';
-import { useBalance } from '@/hooks/useBalance';
-import { useDeposit, useDepositAsset } from '@/hooks/useDeposit';
-import { useToast } from '@/hooks/useToast';
-import { useWithdraw, useWithdrawAsset } from '@/hooks/useWithdraw';
+import { useToast } from '@/hooks/ui/useToast';
+import { useBalance } from '@/hooks/user/useBalance';
+import { useDeposit, useDepositAsset } from '@/hooks/user/useDeposit';
+import { useWithdraw, useWithdrawAsset } from '@/hooks/user/useWithdraw';
 import { Decimal, formatNumber } from '@/utils';
 
 function StyledTabs({

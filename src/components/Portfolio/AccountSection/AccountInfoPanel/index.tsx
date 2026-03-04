@@ -10,7 +10,7 @@ import Typography from '@mui/material/Typography';
 import type { CommonUserListResponse } from '@/api/common/common-dto';
 import IconChevronOutline from '@/assets/icons/icon-chevron-outline.svg?react';
 import { COIN, COIN_DECIMAL } from '@/common/config';
-import { useAccount } from '@/hooks/useAccount';
+import { useAccount } from '@/hooks/user/useAccount';
 import { useCommon } from '@/stores/common';
 import { usePortfolio } from '@/stores/usePortfolio';
 import { limitWords } from '@/utils';
