@@ -62,6 +62,12 @@ export default function LeverageSlider(props: SliderProps) {
           borderRadius: 0,
           bgcolor: 'transparent',
           boxShadow: 'none !important',
+          '&::before': {
+            boxShadow: 'none !important',
+          },
+          '&:hover, &.Mui-focusVisible, &.Mui-active': {
+            boxShadow: 'none !important',
+          },
         },
       })}
     />
