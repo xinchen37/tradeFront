@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 
 import { Checkbox, Divider, FormControlLabel, FormGroup } from '@mui/material';
 import Box from '@mui/material/Box';
@@ -25,7 +25,7 @@ type Props = DialogProps & {
   onFinish?(): void;
 };
 
-export default function OrderConfirmDialog({
+function OrderConfirmDialog({
   side,
   lever,
   price,
@@ -240,3 +240,5 @@ export default function OrderConfirmDialog({
     </Dialog>
   );
 }
+
+export default memo(OrderConfirmDialog);
