@@ -29,6 +29,7 @@ import DepositWithdrawalDialog from '@/components/DepositWithdrawalDialog';
 import ConnectWalletButton from '@/components/WalletButton';
 import { useAccount } from '@/hooks';
 import { useToast } from '@/hooks/ui/useToast';
+import SettingsDrawer from '@/layouts/components/SettingsDrawer';
 import { useUserData } from '@/stores';
 import { limitWords } from '@/utils';
 
@@ -360,6 +361,7 @@ export default function Header() {
   const { connection, isLogin, accountAddress, logout, setToken, setUserName, userName } =
     useAccount();
   const [openDepositDialog, setOpenDepositDialog] = useState(false);
+  const [openSettingDrawer, setOpenSettingDrawer] = useState(false);
   const isMoreMenu = false;
   const MenuList: { label: string; to: To }[] = [
     {
@@ -439,9 +441,10 @@ export default function Header() {
         <IconButton>
           <IconBell />
         </IconButton>
-        <IconButton>
+        <IconButton onClick={() => setOpenSettingDrawer(true)}>
           <IconSetting />
         </IconButton>
+        <SettingsDrawer open={openSettingDrawer} onClose={() => setOpenSettingDrawer(false)} />
       </Box>
     </Box>
   );
