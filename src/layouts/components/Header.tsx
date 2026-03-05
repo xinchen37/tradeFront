@@ -196,8 +196,8 @@ const AccountMenu = ({
         onClose={handleClose}
         slotProps={{
           paper: {
-            sx: (t) => ({
-              border: `1px solid ${t.palette.layer.main}`,
+            sx: () => ({
+              border: `1px solid transparent`,
               transform: 'translateY(10px) !important',
             }),
           },
