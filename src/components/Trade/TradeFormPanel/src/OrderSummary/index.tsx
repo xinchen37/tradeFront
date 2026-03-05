@@ -1,6 +1,7 @@
 import { Box, Typography } from '@mui/material';
 
 import DisplayValue from '@/components/DisplayValue';
+import { safeSplit } from '@/utils';
 import { Decimal, formatNumber } from '@/utils/number';
 
 type Props = {
@@ -13,6 +14,7 @@ type Props = {
   quantityDecimal: number;
   priceDecimal: number;
   amountDecimal: number;
+  symbol: string;
 };
 
 const OrderSummary = ({
@@ -25,6 +27,7 @@ const OrderSummary = ({
   quantityDecimal,
   priceDecimal,
   amountDecimal,
+  symbol,
 }: Props) => {
   return (
     <Box className="flex flex-col gap-y-4 py-4">
@@ -34,12 +37,12 @@ const OrderSummary = ({
         </Typography>
         <Box className="flex gap-x-1">
           <DisplayValue value={margin} color="long">
-            {formatNumber(margin, { decimals: amountDecimal })}
+            {formatNumber(margin, { decimals: amountDecimal })} {safeSplit(symbol, { index: 1 })}
           </DisplayValue>
           <Typography variant="subtitle2">/</Typography>
 
           <DisplayValue value={margin} color="short">
-            {formatNumber(margin, { decimals: amountDecimal })}
+            {formatNumber(margin, { decimals: amountDecimal })} {safeSplit(symbol, { index: 1 })}
           </DisplayValue>
         </Box>
       </Box>
@@ -49,12 +52,12 @@ const OrderSummary = ({
         </Typography>
         <Box className="flex gap-x-1">
           <DisplayValue value={max} color="long">
-            {formatNumber(max, { decimals: quantityDecimal })}
+            {formatNumber(max, { decimals: quantityDecimal })} {safeSplit(symbol, { index: 0 })}
           </DisplayValue>
           <Typography variant="subtitle2">/</Typography>
 
           <DisplayValue value={max} color="short">
-            {formatNumber(max, { decimals: quantityDecimal })}
+            {formatNumber(max, { decimals: quantityDecimal })} {safeSplit(symbol, { index: 0 })}
           </DisplayValue>
         </Box>
       </Box>

@@ -182,6 +182,7 @@ function TradeFormPanel() {
           quantityDecimal={quantityDecimal}
           priceDecimal={priceDecimal}
           amountDecimal={amountDecimal}
+          symbol={symbol}
         />
       </Box>
 

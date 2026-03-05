@@ -454,10 +454,11 @@ function LimitMarket({
         const bidPrice = up[0]?.price || '0';
         const mid = Decimal(askPrice).add(bidPrice).div(2).toFixed();
         setValue('price', mid);
+        setPrice?.(mid);
       });
 
     return () => subMarketData.unsubscribe(); // Cleanup function
-  }, [symbol, setValue]);
+  }, [symbol, setValue, setPrice]);
 
   const handleTimeInForceChange = useCallback(
     (v: number | string) => {
