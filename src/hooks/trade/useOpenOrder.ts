@@ -164,51 +164,56 @@ export const useOpenOrder = () => {
   }, [symbol]);
 
   // Calculate Liquidation Price
-  const orderLiqPrice = useMemo(() => {
-    const params = {
+  const liqParams = useMemo(() => {
+    return {
       entryPrice: price,
       qty: quantity,
       leverage: lever,
       maintenanceRate: holdMarginRate,
     };
-    const { longLongEquity, shortLongEquity } = getCrossMarginEquityExclPosition({
+  }, [holdMarginRate, lever, price, quantity]);
+
+  const isoOrderLiqPrice = useMemo(() => {
+    const longLiqPrice = calcIsolatedLiquidationPrice({ ...liqParams, side: SIDE_TYPE.long });
+    const shortLiqPrice = calcIsolatedLiquidationPrice({ ...liqParams, side: SIDE_TYPE.short });
+    return {
+      longLiqPrice,
+      shortLiqPrice,
+    };
+  }, [liqParams]);
+
+  const crossEquity = useMemo(() => {
+    if (marginType !== MARGIN_TYPE.cross) return null;
+    return getCrossMarginEquityExclPosition({
       frozenMargin,
       availableAmount: accountAvbAmount,
     });
-    if (marginType === MARGIN_TYPE.cross) {
-      const longLiqPrice = calcCrossLiquidationPrice({
-        ...params,
-        side: SIDE_TYPE.long,
-        totalEquity: longLongEquity,
-      });
-      const shortLiqPrice = calcCrossLiquidationPrice({
-        ...params,
-        side: SIDE_TYPE.short,
-        totalEquity: shortLongEquity,
-      });
-      return {
-        longLiqPrice,
-        shortLiqPrice,
-      };
-    } else {
-      const longLiqPrice = calcIsolatedLiquidationPrice({ ...params, side: SIDE_TYPE.long });
-      const shortLiqPrice = calcIsolatedLiquidationPrice({ ...params, side: SIDE_TYPE.short });
+  }, [accountAvbAmount, frozenMargin, getCrossMarginEquityExclPosition, marginType]);
 
-      return {
-        longLiqPrice,
-        shortLiqPrice,
-      };
+  const crossOrderLiqPrice = useMemo(() => {
+    if (!crossEquity) return null;
+    const longLiqPrice = calcCrossLiquidationPrice({
+      ...liqParams,
+      side: SIDE_TYPE.long,
+      totalEquity: crossEquity.longLongEquity,
+    });
+    const shortLiqPrice = calcCrossLiquidationPrice({
+      ...liqParams,
+      side: SIDE_TYPE.short,
+      totalEquity: crossEquity.shortLongEquity,
+    });
+    return {
+      longLiqPrice,
+      shortLiqPrice,
+    };
+  }, [crossEquity, liqParams]);
+
+  const orderLiqPrice = useMemo(() => {
+    if (marginType === MARGIN_TYPE.cross) {
+      return crossOrderLiqPrice ?? { longLiqPrice: '0', shortLiqPrice: '0' };
     }
-  }, [
-    accountAvbAmount,
-    frozenMargin,
-    getCrossMarginEquityExclPosition,
-    holdMarginRate,
-    lever,
-    marginType,
-    price,
-    quantity,
-  ]);
+    return isoOrderLiqPrice;
+  }, [crossOrderLiqPrice, isoOrderLiqPrice, marginType]);
 
   // Trade Fee Rate
   const tradeFeeRate = useMemo(() => {
