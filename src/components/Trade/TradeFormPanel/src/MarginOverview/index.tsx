@@ -84,13 +84,13 @@ const MarginOverview = ({ isLogin }: Props) => {
   const positionsMenus = useMemo(() => {
     const menus = isolatedPositions.map((el) => {
       return {
-        name: `${el.symbol} Iso.`,
+        name: `${el.symbol} Isolated`,
         value: el.symbol,
       };
     });
     if (crossPositions.length > 0) {
       menus.push({
-        name: `${COIN} Cro.`,
+        name: `${COIN} Cross`,
         value: COIN,
       });
     }
