@@ -1,6 +1,7 @@
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 
+import { CircularProgress } from '@mui/material';
 import Box from '@mui/material/Box';
 
 import {
@@ -40,12 +41,14 @@ function Trade() {
   }, [symbol]);
 
   const chartContainerRef = useRef<HTMLDivElement>(null);
+  const [isChartReady, setIsChartReady] = useState(false);
 
   const tvWidgetRef = useRef<IChartingLibraryWidget | null>(null);
 
   const activeChart = useRef<IChartWidgetApi | null>(null);
 
   useEffect(() => {
+    setIsChartReady(false);
     const custom_css_url = genCustomCssUrl(theme);
     let clearIntervalListener: (() => void) | undefined;
     const widgetOptions: ChartingLibraryWidgetOptions = {
@@ -123,6 +126,7 @@ function Trade() {
     widgetSymbolRef.current = widgetOptions.symbol;
 
     tvWidgetRef.current.onChartReady(() => {
+      setIsChartReady(true);
       if (tvWidgetRef.current) {
         activeChart.current = tvWidgetRef.current.activeChart();
       }
@@ -179,6 +183,23 @@ function Trade() {
     }
   }, [symbol]);
 
-  return <Box ref={chartContainerRef} className="h-full w-full" />;
+  return (
+    <Box
+      className="relative h-full w-full"
+      sx={{ backgroundColor: theme.palette.background.default }}
+    >
+      {!isChartReady && (
+        <Box
+          className="absolute inset-0 z-10 flex items-center justify-center"
+          sx={{
+            background: theme.palette.background.default,
+          }}
+        >
+          <CircularProgress size={40} thickness={4} color="primary" />
+        </Box>
+      )}
+      <Box ref={chartContainerRef} className="h-full w-full" />
+    </Box>
+  );
 }
 export default memo(Trade);
