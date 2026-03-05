@@ -1,4 +1,4 @@
-import { type MouseEventHandler, useCallback, useEffect, useMemo, useState } from 'react';
+import { type MouseEventHandler, memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 
 import { CircularProgress } from '@mui/material';
@@ -151,7 +151,7 @@ const SelectChainCard = ({
 
 // 最小存款
 const minDepositAmount = 1;
-export default function DepositWithdrawalDialog({ type, onClose, ...props }: Props) {
+function DepositWithdrawalDialog({ type, onClose, ...props }: Props) {
   const { depositList, depositFirstChain } = useDepositAsset();
   const { withdrawList, withdrawFirstChain } = useWithdrawAsset();
   const { handlerDeposit } = useDeposit();
@@ -473,3 +473,5 @@ export default function DepositWithdrawalDialog({ type, onClose, ...props }: Pro
     </Dialog>
   );
 }
+
+export default memo(DepositWithdrawalDialog);

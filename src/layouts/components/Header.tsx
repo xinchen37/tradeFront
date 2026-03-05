@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 
 import { Avatar, CircularProgress, Divider, List, ListItem, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Popover from '@mui/material/Popover';
 
@@ -24,6 +25,7 @@ import IconPhone from '@/assets/icons/icon-phone.svg?react';
 import IconSelected from '@/assets/icons/icon-selected.svg?react';
 import IconSetting from '@/assets/icons/icon-setting.svg?react';
 import { walletConnectConfig } from '@/common';
+import DepositWithdrawalDialog from '@/components/DepositWithdrawalDialog';
 import ConnectWalletButton from '@/components/WalletButton';
 import { useAccount } from '@/hooks';
 import { useToast } from '@/hooks/ui/useToast';
@@ -357,6 +359,7 @@ const AccountMenu = ({
 export default function Header() {
   const { connection, isLogin, accountAddress, logout, setToken, setUserName, userName } =
     useAccount();
+  const [openDepositDialog, setOpenDepositDialog] = useState(false);
   const isMoreMenu = false;
   const MenuList: { label: string; to: To }[] = [
     {
@@ -403,14 +406,29 @@ export default function Header() {
       </Box>
       <Box className="flex items-center gap-x-6 px-4 pr-2">
         {isLogin ? (
-          <AccountMenu
-            connection={connection}
-            account={accountAddress}
-            logout={logout}
-            userName={userName}
-            setToken={setToken}
-            setAccountName={setUserName}
-          />
+          <>
+            <Button
+              size="small"
+              className="font-bold"
+              onClick={() => setOpenDepositDialog(true)}
+              color="primary"
+            >
+              Deposit
+            </Button>
+            <AccountMenu
+              connection={connection}
+              account={accountAddress}
+              logout={logout}
+              userName={userName}
+              setToken={setToken}
+              setAccountName={setUserName}
+            />
+            <DepositWithdrawalDialog
+              open={openDepositDialog}
+              type="Deposit"
+              onClose={() => setOpenDepositDialog(false)}
+            />
+          </>
         ) : (
           <ConnectWalletButton />
         )}
