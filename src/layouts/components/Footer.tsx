@@ -88,7 +88,7 @@ function HoldPositions() {
   return (
     <>
       {displayList.map((item) => (
-        <Box className="flex gap-x-1" key={item.symbol}>
+        <Box className="flex items-center gap-x-1" key={item.symbol}>
           <Box
             component={'span'}
             className={`typography-body3 font-medium whitespace-nowrap uppercase ${item.isProfit ? 'text-long' : 'text-short'}`}
@@ -221,7 +221,7 @@ function SliderWrap({ children }: PropsWithChildren) {
   }, []);
 
   return (
-    <Box className="h-full flex-1 overflow-hidden">
+    <Box className="flex h-full flex-1 items-center overflow-hidden">
       <Box
         ref={sliderRef}
         className={`inline-flex items-center`}
