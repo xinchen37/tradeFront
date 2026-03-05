@@ -17,7 +17,7 @@ import { SIDE_TYPE, SYMBOL_COINS, getMarginBySize, getSizeByMargin } from '@/com
 import { TpSlTriggerMenus, timeInForceMenus } from '@/common/trade';
 import { calcPnlFromPrice } from '@/common/trade';
 import LeverageSlider from '@/components/LeverageSlider';
-import TooltipSelect from '@/components/Tooltip/TooltipSelect';
+import MenuSelect from '@/components/Menu/MenuSelect';
 import OrderConfirmDialog from '@/components/Trade/TradeFormPanel/src/OrderConfirmDialog';
 import TradeInput from '@/components/Trade/TradeInput';
 import WalletButton from '@/components/WalletButton';
@@ -642,7 +642,7 @@ function LimitMarket({
               </FormGroup>
 
               {type === 'limit' && (
-                <TooltipSelect
+                <MenuSelect
                   trigger="click"
                   value={timeInForce}
                   menus={timeInForceMenus}

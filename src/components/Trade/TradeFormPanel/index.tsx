@@ -106,7 +106,7 @@ function TradeFormPanel() {
           />
           {/* <Tab
             label={
-              <TooltipSelect
+              <MenuSelect
                 value={stopIndex}
                 menus={stopMenus}
                 onChange={(v) => {

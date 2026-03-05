@@ -4,7 +4,7 @@ import { Box, Typography } from '@mui/material';
 
 import { COIN } from '@/common/config';
 import { MARGIN_TYPE } from '@/common/trade';
-import TooltipSelect from '@/components/Tooltip/TooltipSelect';
+import MenuSelect from '@/components/Menu/MenuSelect';
 import { usePositionsMargin } from '@/hooks/trade/usePositionsMargin';
 import { Decimal, formatNumber } from '@/utils/number';
 
@@ -149,7 +149,7 @@ const MarginOverview = ({ isLogin }: Props) => {
       <Box className="flex justify-between">
         {isLogin && isPosition && value ? (
           // <Typography variant="button">USD1 Cross</Typography>
-          <TooltipSelect
+          <MenuSelect
             value={value}
             menus={positionsMenus}
             trigger="click"

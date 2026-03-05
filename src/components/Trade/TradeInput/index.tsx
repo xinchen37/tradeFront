@@ -5,7 +5,7 @@ import Divider from '@mui/material/Divider';
 import Typography from '@mui/material/Typography';
 
 import ClearableTextField, { type Props } from '@/components/ClearableTextField';
-import TooltipSelect from '@/components/Tooltip/TooltipSelect';
+import MenuSelect from '@/components/Menu/MenuSelect';
 import type { TooltipSelectMenu } from '@/types/common';
 
 type TradeInputProps = {
@@ -68,7 +68,7 @@ const TradeInput = ({
                 )}
 
                 {selectProps && (
-                  <TooltipSelect
+                  <MenuSelect
                     trigger="click"
                     value={selectProps.value}
                     menus={selectProps.menus}
