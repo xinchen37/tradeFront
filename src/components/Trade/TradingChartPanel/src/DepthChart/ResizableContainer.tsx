@@ -11,21 +11,38 @@ type Props = Omit<BoxProps<'div'>, 'onChange'> & { onChange?(size: Size): void }
 
 export function ResizableContainer({ children, onChange, ...props }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const handle = () => {
-      if (containerRef.current) {
-        onChange?.({
-          width: containerRef.current.clientWidth,
-          height: containerRef.current.clientHeight,
-        });
-      }
+    const emitSize = () => {
+      const node = containerRef.current;
+      if (!node) return;
+      onChange?.({
+        width: node.clientWidth,
+        height: node.clientHeight,
+      });
     };
 
-    window.addEventListener('resize', handle);
-    handle();
+    const scheduleEmit = () => {
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+      }
+      // Coalesce frequent resize events into one frame to reduce render pressure.
+      rafRef.current = requestAnimationFrame(emitSize);
+    };
+
+    const observer = new ResizeObserver(scheduleEmit);
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+
+    emitSize();
     return () => {
-      window.removeEventListener('resize', handle);
+      observer.disconnect();
+      if (rafRef.current !== null) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
     };
   }, [onChange]);
 
